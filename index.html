@@ -165,6 +165,12 @@
       .leader-line .me{ color:var(--me); } .leader-line .opp{ color:var(--opp); }
       .typing-line{ text-align:center; color:var(--muted); font-size:13.5px; font-weight:700; min-height:19px; margin-top:2px; }
 
+      /* Solo mode: one scorecard (yours), no leader/typing lines */
+      #screen-game.solo .scoreboard{ grid-template-columns:1fr; }
+      #screen-game.solo #statOpp{ display:none; }
+      #screen-game.solo .leader-line, #screen-game.solo .typing-line{ display:none; }
+      .card.solo-card{ border-color:rgba(166,226,46,.45); }
+
       /* Scoreboard: static maximum per player, no live bar */
       .scoreboard{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 14px 0; }
       .scorecard{ background:var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:10px 12px; min-width:0; }
@@ -253,6 +259,7 @@
         #screen-game{ max-width:1180px; }
         .topbar{ padding:16px 22px 12px; }
         .scoreboard{ padding:12px 22px 0; gap:14px; }
+        #screen-game.solo .scoreboard{ max-width:620px; }
         .scorecard{ padding:14px 18px; }
         .sc-rows{ grid-template-columns:repeat(4, 1fr); gap:6px 14px; font-size:13px; }
         .sc-rows b{ font-size:18px; }
@@ -334,6 +341,12 @@
       <div class="err hidden" id="startError" role="alert"></div>
 
       <div class="cards">
+        <section class="card solo-card" id="card-solo" style="grid-column:1 / -1">
+          <h2 id="soloTitle">⚡ Самому: замер скорости</h2>
+          <p class="sub" id="soloSub">Без напарника и без комнаты. Печатаешь сообщения — каждое сразу замеряется: время от первой буквы до отправки, символы и сим/мин. Твой максимум, средняя и платформа — на табло.</p>
+          <button class="btn btn-me" id="soloBtn">Печатать самому</button>
+        </section>
+
         <section class="card" id="card-create">
           <h2 id="createTitle">🟢 Создать комнату</h2>
           <p class="sub" id="createSub">Ты — первый игрок. Создай комнату, получи код и отправь его второму.</p>
@@ -394,13 +407,15 @@
     <div id="screen-game" class="hidden">
       <div class="topbar">
         <div class="roomline">
-          <span class="roomchip"><span id="roomLabel">Комната</span> <b id="roomChipCode">------</b></span>
+          <span class="roomchip" id="roomChip"><span id="roomLabel">Комната</span> <b id="roomChipCode">------</b></span>
+          <span class="roomchip hidden" id="soloChip"><span id="soloLabel">Соло-замер</span></span>
           <span class="spacer"></span>
           <span class="lang-switch mini" role="group" aria-label="Language / Язык">
             <button class="lang-btn" data-lang="ru">RU</button>
             <button class="lang-btn" data-lang="en">EN</button>
           </span>
           <button class="btn btn-ghost btn-small" id="resetBtn">↺ Сброс счёта</button>
+          <button class="btn btn-ghost btn-small hidden" id="backBtn">← На главную</button>
         </div>
 
         <div class="leader-line" id="leaderLine">Рекорд появится после первого отправленного сообщения</div>
@@ -483,7 +498,13 @@
     ru: {
       title: "Кто быстрее печатает",
       heroTitle: 'Кто быстрее<br /><span class="a">печатает</span> <span class="b">?</span>',
-      heroText: "Чат один на один для двух телефонов. Общаетесь как обычно — а игра замеряет каждое сообщение: от первой буквы до отправки, и показывает рекорд каждого.",
+      heroText: "Замер скорости печати: каждое сообщение — от первой буквы до отправки. Можно проверять себя самому, а можно сразиться в комнате на двоих и сравнить рекорды.",
+      soloTitle: "⚡ Самому: замер скорости",
+      soloSub: "Без напарника и без комнаты. Печатаешь сообщения — каждое сразу замеряется: время от первой буквы до отправки, символы и сим/мин. Твой максимум, средняя и платформа — на табло.",
+      soloBtn: "Печатать самому",
+      soloLabel: "Соло-замер", backBtn: "← На главную",
+      modalTextSolo: "Скорость, символы и число сообщений обнулятся. Сообщения в истории останутся.",
+      resetDoneSolo: "Счёт сброшен",
       createTitle: "🟢 Создать комнату",
       createSub: "Ты — первый игрок. Создай комнату, получи код и отправь его второму.",
       yourName: "Твоё имя",
@@ -548,7 +569,13 @@
     en: {
       title: "Who Types Faster",
       heroTitle: 'Who types<br /><span class="a">faster</span> <span class="b">?</span>',
-      heroText: "A one-on-one chat for two phones. Chat as usual — the game times every message from the first letter to the moment you send it, and shows each player's best record.",
+      heroText: "A typing-speed test: every message is timed from its first letter to the moment you send it. Test yourself solo, or battle in a two-player room and compare records.",
+      soloTitle: "⚡ Solo: test your speed",
+      soloSub: "No partner, no room. Type messages — each one is timed instantly: from the first letter to send, with characters and chars/min. Your maximum, average and platform are on the board.",
+      soloBtn: "Start typing solo",
+      soloLabel: "Solo run", backBtn: "← Home",
+      modalTextSolo: "Speed, characters and message count will be zeroed. The message history will stay.",
+      resetDoneSolo: "Score reset",
       createTitle: "🟢 Create a room",
       createSub: "You are the first player. Create a room, get the code and send it to the second player.",
       yourName: "Your name",
@@ -658,6 +685,7 @@
   var MY_PLATFORM = detectPlatform();
 
   var S = {
+    mode: null,            // 'solo' | 'room'
     role: null,            // 'host' | 'guest'
     peer: null, conn: null, connected: false,
     myName: "", oppName: "",
@@ -917,7 +945,23 @@
     }
   }
 
+  /* ---------------- Solo mode: no partner, no room ----------------
+     Same game screen and the same measurement as the room game;
+     sending simply has nowhere to go (send() no-ops without a
+     connection), so the scoreboard shows only your own card. */
+  function enterSolo(){
+    S.mode = "solo";
+    S.myName = "";
+    $("screen-game").classList.add("solo");
+    $("roomChip").classList.add("hidden");
+    $("soloChip").classList.remove("hidden");
+    $("backBtn").classList.remove("hidden");
+    showScreen("game");
+    renderStats();
+  }
+
   function enterGame(){
+    S.mode = "room";
     $("roomChipCode").textContent = S.code;
     showScreen("game");
     renderStats();
@@ -965,7 +1009,7 @@
       if (cpm > S.me.max) S.me.max = cpm;
     }
     S.me.msgs++;
-    addMessage(true, S.myName, text, now, pasted, cpm, sec, MY_PLATFORM);
+    addMessage(true, S.myName || t("you"), text, now, pasted, cpm, sec, MY_PLATFORM);
     send({ type:"chat", name: S.myName, text: text, ts: now, pasted: pasted, cpm: cpm, sec: sec, platform: platformWire() });
     inp.value = "";
     resetDraft();
@@ -1104,7 +1148,7 @@
       tl.textContent = t("noConn");
     }
 
-    $("statNameMe").textContent = myName + t("youSuffix");
+    $("statNameMe").textContent = S.mode === "solo" ? t("you") : myName + t("youSuffix");
     $("statNameOpp").textContent = opName;
     $("platMe").textContent = platIcon(MY_PLATFORM.d) + " " + platformText(MY_PLATFORM);
     $("platOpp").textContent = S.opp.platform ? ((typeof S.opp.platform === "object" && S.opp.platform.d) ? platIcon(S.opp.platform.d) + " " : "") + platformText(S.opp.platform) : t("platOppUnknown");
@@ -1127,12 +1171,15 @@
     if (notify){ send({ type:"reset" }); }
     renderStats(); forceStatsSend();
   }
-  $("resetBtn").addEventListener("click", function(){ $("resetModal").classList.remove("hidden"); });
+  $("resetBtn").addEventListener("click", function(){
+    $("modalText").textContent = S.mode === "solo" ? t("modalTextSolo") : t("modalText");
+    $("resetModal").classList.remove("hidden");
+  });
   $("resetCancel").addEventListener("click", function(){ $("resetModal").classList.add("hidden"); });
   $("resetConfirm").addEventListener("click", function(){
     $("resetModal").classList.add("hidden");
     doReset(true);
-    toast(t("resetDoneToast"));
+    toast(S.mode === "solo" ? t("resetDoneSolo") : t("resetDoneToast"));
   });
   $("resetModal").addEventListener("click", function(e){
     if (e.target === this) this.classList.add("hidden");
@@ -1153,6 +1200,8 @@
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
     toast(t("downloadToast"));
   });
+  $("soloBtn").addEventListener("click", enterSolo);
+  $("backBtn").addEventListener("click", function(){ window.location.assign(window.location.pathname); });
   $("createBtn").addEventListener("click", createRoom);
   $("joinBtn").addEventListener("click", joinRoom);
   $("copyCodeBtn").addEventListener("click", function(){ copyText(S.code, t("copyOk")); });
@@ -1210,6 +1259,11 @@
     }
     setHTML("heroTitle", t("heroTitle"));
     setText("heroText", t("heroText"));
+    setText("soloTitle", t("soloTitle"));
+    setText("soloSub", t("soloSub"));
+    setText("soloBtn", t("soloBtn"));
+    setText("soloLabel", t("soloLabel"));
+    setText("backBtn", t("backBtn"));
     setText("createTitle", t("createTitle"));
     setText("createSub", t("createSub"));
     setText("hostNameLabel", t("yourName"));
