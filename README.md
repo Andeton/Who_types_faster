@@ -25,3 +25,13 @@
 `https://<логин>.github.io/Who_types_faster/`, включи Pages один раз:
 **Settings → Pages → Build and deployment → Source: Deploy from a branch →
 Branch: MoodDiary_v2 / (root) → Save.** Через минуту страница появится по адресу выше.
+
+## Vercel + таблица рекордсменов
+
+Репозиторий деплоится на Vercel как есть: `index.html` в корне +
+serverless `api/scores.js`. Таблица хранится в Vercel Blob
+(`leaderboard.json`): в проекте Vercel нужно создать Blob store и
+подключить его к проекту — появится `BLOB_READ_WRITE_TOKEN`.
+Логин упрощённый: ник + случайный токен устройства в localStorage,
+без почты и пароля. На GitHub Pages таблица покажет, что доступна
+в Vercel-версии, сама игра там работает как раньше.

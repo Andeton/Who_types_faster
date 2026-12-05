@@ -61,8 +61,10 @@
         font-weight:800; font-size:13px; border-radius:999px; padding:7px 14px; min-height:36px;
       }
       .lang-btn.on{ background:var(--text); color:var(--bg); border-color:var(--text); }
+      .lang-btn.small{ font-size:10px; padding:4px 9px; min-height:28px; align-self:center; }
       .lang-switch.mini{ margin:0; }
       .lang-switch.mini .lang-btn{ padding:4px 10px; min-height:30px; font-size:12px; }
+      .lang-switch.mini .lang-btn.small{ font-size:9px; padding:2px 7px; min-height:24px; }
 
       .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 40px; }
 
@@ -190,6 +192,12 @@
       .sc-max small{ font-size:11.5px; color:var(--muted); font-weight:700; line-height:1.25; }
       .sc-rows{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:12px; color:var(--muted); font-weight:700; margin-top:8px; }
       .sc-rows b{ display:block; color:var(--text); font-family:"JetBrains Mono",monospace; font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .sc-extra{ font-size:11px; color:var(--muted); font-weight:700; margin-top:6px; line-height:1.45; }
+      .sc-extra:empty{ display:none; }
+      .sparkwrap{ display:inline-flex; align-items:center; background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:2px 7px; color:var(--muted); }
+      .msg.me .sparkwrap{ color:var(--me); }
+      .msg.opp .sparkwrap{ color:var(--opp); }
+      .spark{ width:64px; height:18px; display:block; }
       .draft-line{ display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:12.5px; font-weight:700; min-height:17px; margin-bottom:4px; }
       .draft-line .timer{ font-family:"JetBrains Mono",monospace; }
       .draft-line .timer.on{ color:var(--text); }
@@ -218,7 +226,8 @@
         font-size:11.5px; font-weight:800; color:var(--muted); background:var(--bg2);
         border:1px solid var(--line); border-radius:999px; padding:2.5px 8px; font-family:"JetBrains Mono",monospace;
       }
-      .chip.paste{ color:#ffb3b3; border-color:rgba(255,93,93,.5); font-family:"Manrope",sans-serif; }
+      .chip.paste, .chip.invalid{ color:#ffb3b3; border-color:rgba(255,93,93,.5); font-family:"Manrope",sans-serif; }
+      .msg.invalid .bubble{ opacity:.68; }
       .sysmsg{ align-self:center; color:var(--muted); font-size:13px; font-weight:700; background:var(--bg2); border:1px solid var(--line); padding:6px 12px; border-radius:999px; }
 
       .composer{ border-top:1px solid var(--line); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:var(--bg); }
@@ -318,19 +327,31 @@
            (name, platform, maximum) so the chat keeps visible height
            and the composer stays right above the keyboard. */
         body.kb .sc-rows,
+        body.kb .sc-extra,
         body.kb .leader-line,
         body.kb .typing-line{ display:none; }
         body.kb .scorecard{ padding:6px 9px; }
         body.kb .topbar{ padding-bottom:2px; }
       }
+    
+      .lb-table{ width:100%; border-collapse:collapse; font-size:15px; }
+      .lb-table td,.lb-table th{ padding:6px 8px; text-align:left; border-bottom:1px solid rgba(255,255,255,.08); }
+      .lb-table td.cpm{ font-weight:800; text-align:right; white-space:nowrap; }
+      .lb-table td.rank{ width:34px; opacity:.75; }
+      .lb-table td.plat{ opacity:.7; font-size:13px; }
+      .lb-table td.date{ opacity:.6; font-size:13px; white-space:nowrap; }
+      .lb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0}
+      .lb-row label{flex:1 1 180px}
+      .lb-note{opacity:.75;font-size:14px}
     </style>
   </head>
   <body>
     <!-- ======== START SCREEN ======== -->
     <main class="wrap" id="screen-start">
-      <div class="lang-switch" role="group" aria-label="Language / Язык">
-        <button class="lang-btn" data-lang="ru">RU</button>
+      <div class="lang-switch" role="group" aria-label="Language / Мова / Язык">
         <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="uk">UK</button>
+        <button class="lang-btn small" data-lang="ru">RU</button>
       </div>
       <div class="hero">
         <div class="keys" aria-hidden="true">⌨️ 🏁 ⌨️</div>
@@ -369,6 +390,19 @@
         </section>
       </div>
 
+
+      <div class="howto" id="lbCard">
+        <h3 id="lbTitle">🏆 Таблица рекордсменов</h3>
+        <p class="lb-note" id="lbSub">Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.</p>
+        <div class="lb-row">
+          <label class="f"><span id="lbNickLabel">Твой ник</span>
+            <input type="text" id="lbNick" maxlength="20" autocomplete="off" placeholder="Например, Босс" />
+          </label>
+          <button class="btn btn-me" id="lbSave">Сохранить ник</button>
+        </div>
+        <div id="lbBody"><p class="lb-note" id="lbLoading">Загружаю рекорды…</p></div>
+      </div>
+
       <div class="howto">
         <h3 id="howtoTitle">Как считается скорость</h3>
         <ol>
@@ -376,6 +410,8 @@
           <li id="howto2">Наверху — не бегущая шкала, а максимум каждого: скорость его лучшего сообщения за игру. Рядом — последнее сообщение, средняя, символы и число сообщений.</li>
           <li id="howto3">У каждого игрока подписана платформа, с которой он печатает: устройство, система и браузер. Та же подпись стоит у каждого сообщения в чате.</li>
           <li id="howto4">Вставленный текст (paste) в скорость не идёт и помечается в чате — читерить не выйдет.</li>
+          <li id="howto5">Проверяются слова: сообщение из случайных букв («абракадабра» от тапов по одной клавише) в рекорд и статистику не идёт и помечается в чате. Засчитываются только сообщения из настоящих слов.</li>
+          <li id="howto6">Под каждым сообщением — детали замера: средний интервал между нажатиями, самый быстрый рывок, ритм, слова в минуту, исправления (⌫) и точность, плюс график скорости по ходу сообщения. Те же итоги — одной строкой в карточке игрока.</li>
         </ol>
       </div>
 
@@ -410,9 +446,10 @@
           <span class="roomchip" id="roomChip"><span id="roomLabel">Комната</span> <b id="roomChipCode">------</b></span>
           <span class="roomchip hidden" id="soloChip"><span id="soloLabel">Соло-замер</span></span>
           <span class="spacer"></span>
-          <span class="lang-switch mini" role="group" aria-label="Language / Язык">
-            <button class="lang-btn" data-lang="ru">RU</button>
+          <span class="lang-switch mini" role="group" aria-label="Language / Мова / Язык">
             <button class="lang-btn" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="uk">UK</button>
+            <button class="lang-btn small" data-lang="ru">RU</button>
           </span>
           <button class="btn btn-ghost btn-small" id="resetBtn">↺ Сброс счёта</button>
           <button class="btn btn-ghost btn-small hidden" id="backBtn">← На главную</button>
@@ -433,6 +470,7 @@
             <div><span class="js-lab-total">Символов</span><b id="stMeTotal">0</b></div>
             <div><span class="js-lab-msgs">Сообщений</span><b id="stMeMsgs">0</b></div>
           </div>
+          <div class="sc-extra" id="exMe"></div>
         </div>
         <div class="scorecard opp" id="statOpp">
           <div class="sc-head"><span class="who" id="statNameOpp">Соперник</span><span class="badge-leader js-badge-record">Рекорд выше</span></div>
@@ -444,6 +482,7 @@
             <div><span class="js-lab-total">Символов</span><b id="stOppTotal">0</b></div>
             <div><span class="js-lab-msgs">Сообщений</span><b id="stOppMsgs">0</b></div>
           </div>
+          <div class="sc-extra" id="exOpp"></div>
         </div>
       </div>
 
@@ -493,7 +532,7 @@
   function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 
   /* ---------------- State ---------------- */
-  /* ---------------- i18n: Russian / English ---------------- */
+  /* ---------------- i18n: English / Ukrainian / Russian ---------------- */
   var STR = {
     ru: {
       title: "Кто быстрее печатает",
@@ -520,6 +559,10 @@
       howto2: "Наверху — не бегущая шкала, а максимум каждого: скорость его лучшего сообщения за игру. Рядом — последнее сообщение, средняя, символы и число сообщений.",
       howto3: "У каждого игрока подписана платформа, с которой он печатает: устройство, система и браузер. Та же подпись стоит у каждого сообщения в чате.",
       howto4: "Вставленный текст (paste) в скорость не идёт и помечается в чате — читерить не выйдет.",
+      howto5: "Проверяются слова: сообщение из случайных букв («абракадабра» от тапов по одной клавише) в рекорд и статистику не идёт и помечается в чате. Засчитываются только сообщения из настоящих слов.",
+      howto6: "Под каждым сообщением — детали замера: средний интервал между нажатиями, самый быстрый рывок, ритм, слова в минуту, исправления (⌫) и точность, плюс график скорости по ходу сообщения. Те же итоги — одной строкой в карточке игрока.",
+      exWpm: "слов/мин", exInt: "инт.", exMs: "мс", exBurst: "рывок", exRhythm: "ритм", exAcc: "точн.",
+      wpmUnit: " слов/мин", chipInt: "интервал",
       takeTitle: "Забрать игру с собой",
       takeText1: 'Вся игра — один файл: код страницы и библиотека связи уже внутри, свой сервер не нужен — игроки соединяются напрямую, а знакомит их публичный сервис PeerJS. Скачай файл и положи его на любой хостинг статических страниц — например, GitHub Pages: создай репозиторий, загрузи файл под именем <code>index.html</code> и включи Pages в настройках (Settings → Pages → ветка main). Игра заработает по адресу вида <code>имя.github.io/репозиторий</code> — оттуда создавай комнату и присылай второму игроку её код.',
       downloadBtn: "⬇ Скачать игру одним файлом (.html)",
@@ -542,6 +585,9 @@
       modalCancel: "Отмена", modalConfirm: "Сбросить",
       you: "Ты", youSuffix: " (ты)", opponent: "Соперник",
       cpmUnit: " сим/мин", secUnit: " с", typedIn: "писал(а)", pasteChip: "вставка · вне зачёта",
+      invalidChip: "не засчитано · не слова",
+      invalidNote: "Похоже на набор случайных букв — такое в зачёт не пойдёт. Пиши настоящими словами.",
+      invalidToast: "Не засчитано: нужны настоящие слова",
       charsWord: " симв.", timerRun: "⏱ Замер идёт: {t} — остановится при отправке",
       leaderPrefix: "Рекорд выше у: ", leaderNone: "Рекорд появится после первого отправленного сообщения",
       leaderTie: "Рекорды равны — по {max} сим/мин",
@@ -591,6 +637,10 @@
       howto2: "At the top there is no running bar — just each player's maximum: the speed of their best message of the game. Next to it: the last message, the average, characters and message count.",
       howto3: "Each player is labeled with the platform they type from: device, system and browser. The same label is stamped on every chat message.",
       howto4: "Pasted text does not count toward speed and is marked in the chat — no cheating.",
+      howto5: "Words are checked: a message of random letters (gibberish from mashing keys) doesn't count toward the record or stats and is marked in the chat. Only messages made of real words count.",
+      howto6: "Under each message — the measurement details: average interval between keystrokes, the fastest burst, rhythm, words per minute, corrections (⌫) and accuracy, plus a sparkline of speed across the message. The same totals appear as one line in the player's card.",
+      exWpm: "wpm", exInt: "int.", exMs: "ms", exBurst: "burst", exRhythm: "rhythm", exAcc: "acc.",
+      wpmUnit: " wpm", chipInt: "interval",
       takeTitle: "Take the game with you",
       takeText1: 'The whole game is a single file: the page code and the connection library are already inside, no server of your own is needed — players connect directly, introduced by the public PeerJS service. Download the file and put it on any static hosting — for example GitHub Pages: create a repository, upload the file as <code>index.html</code> and enable Pages in settings (Settings → Pages → main branch). The game will run at an address like <code>name.github.io/repository</code> — create a room there and send its code to the second player.',
       downloadBtn: "⬇ Download the game as one file (.html)",
@@ -613,6 +663,9 @@
       modalCancel: "Cancel", modalConfirm: "Reset",
       you: "You", youSuffix: " (you)", opponent: "Opponent",
       cpmUnit: " chars/min", secUnit: " s", typedIn: "typed in", pasteChip: "paste · doesn't count",
+      invalidChip: "not counted · not real words",
+      invalidNote: "This looks like random letters — it won't count. Type real words.",
+      invalidToast: "Not counted: real words only",
       charsWord: " chars", timerRun: "⏱ Timing: {t} — stops when you send",
       leaderPrefix: "Best record: ", leaderNone: "The record appears after the first sent message",
       leaderTie: "Records are tied — {max} chars/min each",
@@ -636,6 +689,84 @@
       copyOk: "Room code copied", copyFail: "Copying failed — copy it manually",
       downloadToast: "Game file downloaded — that is the whole game",
       invitedSub: "You were invited to room {code}. Enter your name — and join."
+    },
+    uk: {
+      title: "Хто швидше друкує",
+      heroTitle: 'Хто швидше<br /><span class="a">друкує</span> <span class="b">?</span>',
+      heroText: "Замір швидкості друку: кожне повідомлення — від першої літери до надсилання. Можна перевіряти себе самому, а можна позмагатися в кімнаті на двох і порівняти рекорди.",
+      soloTitle: "⚡ Самому: замір швидкості",
+      soloSub: "Без напарника і без кімнати. Друкуєш повідомлення — кожне одразу заміряється: час від першої літери до надсилання, символи й сим/хв. Твій максимум, середня і платформа — на табло.",
+      soloBtn: "Друкувати самому",
+      soloLabel: "Соло-замір", backBtn: "← На головну",
+      modalTextSolo: "Швидкість, символи та кількість повідомлень обнуляться. Повідомлення в історії залишаться.",
+      resetDoneSolo: "Рахунок скинуто",
+      createTitle: "🟢 Створити кімнату",
+      createSub: "Ти — перший гравець. Створи кімнату, отримай код і надішли його другому.",
+      yourName: "Твоє імʼя",
+      hostPh: "Наприклад, Антон",
+      guestPh: "Наприклад, Марина",
+      createBtn: "Створити кімнату", creating: "Створюємо…",
+      joinTitle: "🟠 Увійти за кодом",
+      joinSub: "Ти — другий гравець. Введи код кімнати, який надіслав перший.",
+      codeLabel: "Код кімнати",
+      joinBtn: "Підключитися", joining: "Підключаємося…",
+      howtoTitle: "Як рахується швидкість",
+      howto1: "Час повідомлення рахується від першої набраної літери до натискання «Надіслати». Швидкість повідомлення — його довжина, поділена на цей час.",
+      howto2: "Зверху — не бігуча шкала, а максимум кожного: швидкість його найкращого повідомлення за гру. Поруч — останнє повідомлення, середня, символи та кількість повідомлень.",
+      howto3: "У кожного гравця підписана платформа, з якої він друкує: пристрій, система і браузер. Той самий підпис стоїть у кожного повідомлення в чаті.",
+      howto4: "Вставлений текст (paste) у швидкість не йде і позначається в чаті — читерити не вийде.",
+      howto5: "Перевіряються слова: повідомлення з випадкових літер («абракадабра» від тапів по одній клавіші) у рекорд і статистику не йде і позначається в чаті. Зараховуються лише повідомлення зі справжніх слів.",
+      howto6: "Під кожним повідомленням — деталі заміру: середній інтервал між натисканнями, найшвидший ривок, ритм, слова за хвилину, виправлення (⌫) і точність, плюс графік швидкості по ходу повідомлення. Ті самі підсумки — одним рядком у картці гравця.",
+      exWpm: "слів/хв", exInt: "інт.", exMs: "мс", exBurst: "ривок", exRhythm: "ритм", exAcc: "точн.",
+      wpmUnit: " слів/хв", chipInt: "інтервал",
+      takeTitle: "Забрати гру з собою",
+      takeText1: 'Вся гра — один файл: код сторінки і бібліотека звʼязку вже всередині, власний сервер не потрібен — гравці зʼєднуються напряму, а знайомить їх публічний сервіс PeerJS. Завантаж файл і поклади його на будь-який хостинг статичних сторінок — наприклад, GitHub Pages: створи репозиторій, завантаж файл під імʼям <code>index.html</code> і увімкни Pages у налаштуваннях (Settings → Pages → гілка main). Гра запрацює за адресою виду <code>імʼя.github.io/репозиторій</code> — звідти створюй кімнату і надсилай другому гравцю її код.',
+      downloadBtn: "⬇ Завантажити гру одним файлом (.html)",
+      takeText2: "Той самий файл можна просто відкрити в браузері на компʼютері — гра запуститься і так, потрібен лише інтернет: через нього сервіс PeerJS зводить гравців, а далі повідомлення йдуть напряму між пристроями.",
+      waitCreatedTitle: "Кімнату створено!",
+      waitCreatedText: "Надішли другому гравцю код кімнати. Щойно він підключиться, чат відкриється сам.",
+      waitJoinTitle: "Підключаємося…",
+      waitJoinText: "Шукаємо кімнату {code} і стукаємо до суперника.",
+      copyCode: "Копіювати код", cancelWait: "Скасувати і назад",
+      roomLabel: "Кімната", resetBtn: "↺ Скинути рахунок",
+      badgeRecord: "Рекорд вищий",
+      maxLabel: "симв/хв — максимум<br />(найкраще повідомлення)",
+      labLast: "Останнє", labAvg: "Середня", labTotal: "Символів", labMsgs: "Повідомлень",
+      discText: "⚠️ Суперник відключився. Зʼєднання втрачено.", discBtn: "Нова кімната",
+      chatEmpty: "Повідомлень поки немає. Напиши перше: час піде з першої літери і зупиниться в момент надсилання.",
+      draftIdle: "Час повідомлення піде з першої літери",
+      inputPh: "Пиши сюди…", sendAria: "Надіслати",
+      modalTitle: "Скинути рахунок?",
+      modalText: "Швидкість, символи та кількість повідомлень обнуляться в обох гравців. Повідомлення в чаті залишаться.",
+      modalCancel: "Скасувати", modalConfirm: "Скинути",
+      you: "Ти", youSuffix: " (ти)", opponent: "Суперник",
+      cpmUnit: " сим/хв", secUnit: " с", typedIn: "писав(ла)", pasteChip: "вставка · поза заліком",
+      invalidChip: "не зараховано · не слова",
+      invalidNote: "Схоже на набір випадкових літер — таке в залік не піде. Пиши справжніми словами.",
+      invalidToast: "Не зараховано: потрібні справжні слова",
+      charsWord: " симв.", timerRun: "⏱ Замір іде: {t} — зупиниться при надсиланні",
+      leaderPrefix: "Рекорд вищий у: ", leaderNone: "Рекорд зʼявиться після першого надісланого повідомлення",
+      leaderTie: "Рекорди рівні — по {max} сим/хв",
+      typingSuffix: " друкує…", noConn: "Немає зʼєднання із суперником",
+      platOppUnknown: "Платформа суперника: —",
+      dev_phone: "Телефон", dev_tablet: "Планшет", dev_computer: "Компʼютер",
+      errName: "Спочатку введи своє імʼя — суперник має знати, з ким грає.",
+      errCodeLen: "Код кімнати — 6 символів. Перевір код, який надіслав перший гравець.",
+      errLib: "Не вдалося завантажити бібліотеку звʼязку (PeerJS). Перевір інтернет і онови сторінку.",
+      errWebrtc: "Браузер не підтримує WebRTC-зʼєднання. Спробуй інший браузер.",
+      errBrokerCreate: "Сервер PeerJS не відповідає — не вдалося створити кімнату. Перевір інтернет і спробуй ще раз.",
+      errBrokerJoin: "Не вдалося підключитися: сервер PeerJS не відповідає або кімната недоступна. Перевір інтернет і код, потім спробуй ще раз.",
+      errRoomNotFound: "Кімнату з таким кодом не знайдено. Можливо, перший гравець ще не створив її або вже закрив сторінку. Перевір код і спробуй знову.",
+      errRetry: "Не вдалося підключитися. Спробуй ще раз.",
+      errNetwork: "Сервер PeerJS зараз недоступний — зʼєднання не встановилося. Перевір інтернет і спробуй за хвилину.",
+      errIncompat: "Цей браузер не підтримує WebRTC. Відкрий сторінку в сучасному Chrome, Safari або Firefox.",
+      connectedToast: "Зʼєднання встановлено!",
+      inGame: " у грі", oppDisconnected: "Суперник відключився",
+      oppResetToast: "Суперник скинув рахунок", resetDoneToast: "Рахунок скинуто в обох",
+      pasteNote: "Вставлений текст у швидкість не зараховується і буде позначений у чаті.",
+      copyOk: "Код кімнати скопійовано", copyFail: "Не вийшло скопіювати — скопіюй вручну",
+      downloadToast: "Файл гри завантажено — це вся гра цілком",
+      invitedSub: "Тебе запросили до кімнати {code}. Введи своє імʼя — і підключайся."
     }
   };
   var LANG = "ru";
@@ -691,14 +822,16 @@
     myName: "", oppName: "",
     code: "",
     me: freshStats(),
-    opp: { name:"", max:0, last:0, lastSec:0, avg:0, total:0, msgs:0, typing:false, typingAt:0, platform:"" },
+    opp: { name:"", max:0, last:0, lastSec:0, avg:0, total:0, msgs:0, typing:false, typingAt:0, platform:"", avgInt:0, burst:0, rhythm:0, acc:0, corr:0 },
     // Current draft measurement: starts at the FIRST typed letter,
-    // stops at send. Nothing is scored live.
-    draft: { startAt: 0, pasted: false },
+    // stops at send. Nothing is scored live. keys[] holds the timestamp
+    // of every inserted character (for interval/burst/rhythm stats),
+    // corr counts backspaces, ins counts insertions (for accuracy).
+    draft: { startAt: 0, pasted: false, keys: [], corr: 0, ins: 0, kdDelTs: 0 },
     lastTypingSentAt: 0, lastTypingState: false,
     brokerTimer: null
   };
-  function freshStats(){ return { total:0, totalMs:0, msgs:0, max:0, last:0, lastSec:0 }; }
+  function freshStats(){ return { total:0, totalMs:0, msgs:0, max:0, last:0, lastSec:0, intSum:0, intCount:0, burst:0, rhythmSum:0, rhythmN:0, corr:0, ins:0 }; }
 
   function avgSpeed(st){
     if (!st.total || st.totalMs < 300) return 0;
@@ -710,13 +843,90 @@
   }
   // Called on every real character insertion into the draft.
   function noteTyped(){
-    if (!S.draft.startAt){ S.draft.startAt = Date.now(); }
+    var now = Date.now();
+    if (!S.draft.startAt){ S.draft.startAt = now; }
+    S.draft.keys.push(now);
+    S.draft.ins++;
     maybeSendTyping();
     renderDraftLine();
   }
   function resetDraft(){
     S.draft.startAt = 0;
     S.draft.pasted = false;
+    S.draft.keys = [];
+    S.draft.corr = 0;
+    S.draft.ins = 0;
+    S.draft.kdDelTs = 0;
+  }
+
+  /* ---------------- Keystroke metrics ----------------
+     Computed at send from the draft's key timestamps:
+     - avgInt: mean interval between keystrokes, ms
+     - burst: peak speed (chars/min) over the fastest 5-interval window
+     - rhythm: 100 = perfectly even intervals, drops as the spread
+       (coefficient of variation) of the intervals grows
+     - wpm: words per minute, the standard chars/5 conversion of cpm
+     - corr / acc: backspace count and accuracy = ins / (ins + corr)
+     - spark: per-interval speeds (capped), downsampled to <=24 points
+       for the mini sparkline under the message */
+  function draftMetrics(cpm){
+    var keys = S.draft.keys, iv = [], i, j, d, sum = 0;
+    for (i=1;i<keys.length;i++){
+      d = keys[i] - keys[i-1];
+      if (d > 0){ iv.push(d); sum += d; }
+    }
+    var avgInt = iv.length ? Math.round(sum / iv.length) : 0;
+    var burst = 0;
+    if (iv.length){
+      var W = Math.min(5, iv.length), best = Infinity, run = 0;
+      for (i=0;i<iv.length;i++){
+        run += iv[i];
+        if (i >= W) run -= iv[i-W];
+        if (i >= W-1 && run < best) best = run;
+      }
+      if (best === Infinity) best = sum;
+      burst = Math.round(W * 60000 / best);
+    }
+    var rhythm = 0;
+    if (iv.length >= 3){
+      var mean = sum / iv.length, sq = 0;
+      for (i=0;i<iv.length;i++){ d = iv[i] - mean; sq += d * d; }
+      var cv = mean > 0 ? Math.sqrt(sq / iv.length) / mean : 0;
+      rhythm = Math.max(0, Math.min(100, Math.round(100 * (1 - Math.min(cv, 1)))));
+    }
+    var spark = [];
+    for (i=0;i<iv.length;i++){ spark.push(Math.min(1600, Math.round(60000 / Math.max(iv[i], 1)))); }
+    if (spark.length > 24){
+      var out = [], chunk = Math.ceil(spark.length / 24);
+      for (i=0;i<spark.length;i+=chunk){
+        var a = 0, n = 0;
+        for (j=i;j<Math.min(i+chunk, spark.length);j++){ a += spark[j]; n++; }
+        out.push(Math.round(a / n));
+      }
+      spark = out;
+    }
+    var total = S.draft.ins + S.draft.corr;
+    var acc = total > 0 ? Math.round(S.draft.ins / total * 100) : 100;
+    return { avgInt: avgInt, burst: burst, rhythm: rhythm, wpm: Math.round(cpm / 5),
+             corr: S.draft.corr, acc: acc, spark: spark, intSum: sum, intCount: iv.length };
+  }
+  function myAvgInt(){ return S.me.intCount ? Math.round(S.me.intSum / S.me.intCount) : 0; }
+  function myRhythm(){ return S.me.rhythmN ? Math.round(S.me.rhythmSum / S.me.rhythmN) : 0; }
+  function myAcc(){
+    var tt = S.me.ins + S.me.corr;
+    return tt ? Math.round(S.me.ins / tt * 100) : 0;
+  }
+  // One compact line for the scorecard: WPM of the record, mean interval,
+  // best burst, rhythm, accuracy, corrections.
+  function extraLine(maxCpm, avgInt, burst, rhythm, acc, corr){
+    var parts = [];
+    if (maxCpm > 0) parts.push(Math.round(maxCpm / 5) + " " + t("exWpm"));
+    if (avgInt > 0) parts.push(t("exInt") + " " + avgInt + " " + t("exMs"));
+    if (burst > 0) parts.push(t("exBurst") + " " + burst);
+    if (rhythm > 0) parts.push(t("exRhythm") + " " + rhythm + "%");
+    if (acc > 0) parts.push(t("exAcc") + " " + acc + "%");
+    if (corr > 0) parts.push("⌫ " + corr);
+    return parts.join(" · ");
   }
 
   /* ---------------- UI helpers ---------------- */
@@ -754,7 +964,7 @@
     } else { fallback(); }
   }
   function fmtTime(ts){
-    return new Date(ts).toLocaleTimeString(LANG === "en" ? "en-US" : "ru-RU", { hour:"2-digit", minute:"2-digit" });
+    return new Date(ts).toLocaleTimeString(LANG === "en" ? "en-US" : (LANG === "uk" ? "uk-UA" : "ru-RU"), { hour:"2-digit", minute:"2-digit" });
   }
 
   /* ---------------- PeerJS loading (fallback CDN) ---------------- */
@@ -929,6 +1139,8 @@
       S.opp.max = +data.max || 0; S.opp.last = +data.last || 0; S.opp.lastSec = +data.lastSec || 0;
       S.opp.avg = +data.avg || 0;
       S.opp.total = +data.total || 0; S.opp.msgs = +data.msgs || 0;
+      S.opp.avgInt = +data.avgInt || 0; S.opp.burst = +data.burst || 0; S.opp.rhythm = +data.rhythm || 0;
+      S.opp.acc = +data.acc || 0; S.opp.corr = +data.corr || 0;
       if (data.platform) S.opp.platform = normPlatform(data.platform);
       renderStats();
     } else if (data.type === "typing"){
@@ -937,7 +1149,19 @@
       renderStats();
     } else if (data.type === "chat"){
       if (data.platform){ S.opp.platform = normPlatform(data.platform); }
-      addMessage(false, String(data.name || S.oppName || t("opponent")), String(data.text || ""), +data.ts || Date.now(), !!data.pasted, +data.cpm || 0, +data.sec || 0, data.platform ? normPlatform(data.platform) : S.opp.platform);
+      var om = null;
+      if ((+data.cpm || 0) > 0){
+        var sp = [];
+        if (Array.isArray(data.spark)){
+          for (var spi=0; spi<Math.min(data.spark.length, 32); spi++){
+            var sv = +data.spark[spi];
+            sp.push(isFinite(sv) ? Math.max(0, Math.min(2000, Math.round(sv))) : 0);
+          }
+        }
+        om = { wpm: +data.wpm || 0, avgInt: +data.avgInt || 0, burst: +data.burst || 0,
+               rhythm: +data.rhythm || 0, corr: +data.corr || 0, acc: +data.acc || 0, spark: sp };
+      }
+      addMessage(false, String(data.name || S.oppName || t("opponent")), String(data.text || ""), +data.ts || Date.now(), !!data.pasted, +data.cpm || 0, +data.sec || 0, data.platform ? normPlatform(data.platform) : S.opp.platform, !!data.invalid, om);
       renderStats();
     } else if (data.type === "reset"){
       doReset(false);
@@ -968,6 +1192,189 @@
     forceStatsSend();
   }
 
+  /* ---------------- Word validation (anti key-mashing) ----------------
+     A message only counts toward the score if it is made of real words.
+     Two layers: built-in lists of frequent Russian and English words,
+     plus heuristics that catch mashing — repeated substrings, one-key
+     runs, keyboard-row walks, missing vowels, absurd vowel ratios and
+     long spaceless "words" that are in no dictionary. A typo'd but
+     plausible word still passes; pure gibberish does not. */
+  function wordSet(str){
+    var o = Object.create(null);
+    var parts = str.split(/\s+/);
+    for (var i=0;i<parts.length;i++){ if (parts[i]) o[parts[i]] = true; }
+    return o;
+  }
+  var DICT_RU = wordSet(
+    "я ты он она оно мы вы они меня тебя его ее нас вас их мне тебе ему ей нам вам им мной тобой мой моя мое мои твой твоя твое твои наш наша наше наши ваш ваша ваше ваши этот эта это эти тот та то те кто что кого чего кому чему кем чем где когда куда откуда почему зачем как так вот тут там здесь сейчас потом тогда всегда никогда иногда часто редко уже еще только тоже очень совсем почти просто " +
+    "в на с к по для от до из у о об про при над под за перед между через без и а но или чтобы если пока потому поэтому однако же ведь даже лишь бы не ни да нет ну " +
+    "быть есть был была было были будет буду будешь будем будут хочу хочешь хочет хотим хотите хотят могу можешь может можем могут надо нужно можно нельзя должен должна должны знаю знаешь знает знаем делаю делаешь делает делаем делаете делают сказать сказал сказала говорю говоришь говорит говорим думаю думаешь думает понимаю понимаешь понимает люблю любит любим нравится нравятся иду идешь идет идем идете идут еду едешь едет едем едете едут пишу пишешь пишет пишем пишете пишут печатаю печатаешь печатает печатаем печатаете печатают печатать писать читать читаю читаешь читает работаю работаешь работает смотрю смотришь смотрит слушаю слушаешь слушает играю играет играем живу живешь живет помню помнишь помнит вижу видишь видит слышу слышишь слышит жду ждешь ждет сижу сидишь сидит стою стоишь стоит лежу лежит спать сплю спит пить пью пьешь пьет ем ешь ест дать дал дала взять взял взяла пошел пошла пришел пришла уехал начать начал начала помогать помогаю помогает спросить спросил спросила ответить ответил ответила позвонить купить купил купила забыть забыл забыла открыть открыл закрыл показать показал любить хотеть знать говорить рассказать видеть слышать ждать сидеть стоять работать отдыхать учиться учить готовить смотрит давай давайте подожди подождите смотри смотрите слушай слушайте здравствуй здравствуйте " +
+    "время день ночь утро вечер сегодня завтра вчера неделя месяц год час минута секунда дом дома домой работа друг друзья мама папа брат сестра сын дочь дети ребенок человек люди мужчина женщина подруга семья жизнь слово слова текст сообщение сообщения буква буквы скорость рекорд игра игрок комната чат телефон компьютер клавиатура экран кнопка рука руки палец пальцы стол стул окно дверь улица город деревня машина погода солнце дождь снег ветер море река гора лес поле небо земля вода огонь хлеб молоко чай кофе сок пиво вино мясо рыба сыр сахар соль магазин школа университет больница врач учитель студент книга фильм музыка песня вопрос ответ дело деньги цена адрес имя фамилия страна россия америка украина мир история " +
+    "быстрый быстро медленный медленно хороший хорошо плохой плохо большой маленький новый старый первый второй третий последний настоящий разный другой такой какой каждый весь вся все много мало долго давно скоро рано поздно легко трудно важно понятно интересно весело сильный слабый горячий холодный теплый красивый умный добрый злой веселый грустный счастливый готов готова готовы правда вместе один одна одно одни сам сама само сами " +
+    "привет пока спасибо пожалуйста извини извините молодец отлично супер класс ура ага угу ок ладно ясно конечно наверное может еще раз два три четыре пять шесть семь восемь девять десять сто тысяча удачи счастья здоровья добрый доброе доброй спокойной мыла раму кошка собака птица " +
+    "антон марина ева петя глеб ильяс искандер мариам александр алексей дмитрий сергей андрей михаил иван николай владимир ольга татьяна наталья елена анна мария юлия екатерина анастасия дарья ксения"
+  );
+  var DICT_EN = wordSet(
+    "the be to of and a in that it is was for on are as with his they i at this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who its now find long down day did get come made may part over new sound take only little work know place year live me back give most very after thing our just name good sentence man think say great where help through much before line right too mean old any same tell boy follow came want show also around form three small set put end does another well large must big even such because turn here why ask went men read need land different home us move try kind hand picture again change off play spell air away animal house point page letter mother answer found study still learn should world high every near add food between own below country plant last school father keep tree never start city earth eye light thought head under story saw left few while along might close something seem next hard open example begin life always those both paper together got group often run " +
+    "hello hi hey thanks thank you please yes no ok okay well great nice fast faster fastest slow slower typing type typed message messages words speed record game room chat phone computer keyboard screen today tomorrow yesterday morning evening night home work friend friends family mother father brother sister son daughter child children people man woman life time day year hand part eye place world story point love lives lived likes liked wants wanted needs needed goes going gone comes coming sees know knows knew thinks thought takes took gives gave finds found tells told asks asked feels felt tries tried leaves left calls called helps helped talks talked turns turned starts started shows showed hears heard plays played runs ran moves moved brings brought happens happened writes wrote sits sat stands stood loses lost pays paid meets met reads sets puts means meant keeps kept lets begin began really just now then here there when where why how who whom this that these those am is are was were have has had having do does did doing will would shall should can could may might must you he she it we they me him her us them my your his her its our their mine yours ours im youre dont cant wont isnt arent didnt doesnt havent hasnt couldnt shouldnt wouldnt yeah yep nope sorry excuse welcome goodbye bye goodnight afternoon happy sad angry tired hungry busy free ready sure right wrong true false quick quickly easy hard difficult simple strong weak big small large little young old new hot cold warm cool beautiful pretty ugly clean dirty cheap expensive rich poor full empty open closed glad " +
+    "anton marina eva petya gleb"
+  );
+  var DICT_UK = wordSet(
+    "я ти він вона воно ми ви вони мене тебе його її нас вас їх мені тобі йому їй нам вам їм мною тобою мій моя моє мої твій твоя твоє твої наш наша наше наші ваш ваша ваше ваші цей ця це ці той та те ті хто що кого чого кому чому ким чим де коли куди звідки навіщо як так ось тут там зараз потім тоді завжди ніколи іноді часто рідко вже ще тільки теж дуже зовсім майже просто " +
+    "в на з до від у о об про при над під за перед між через без і а але або щоб якщо поки тому однак же адже навіть лише би не ні ну " +
+    "бути є був була було були буде буду будеш будемо будуть хочу хочеш хоче хочемо хочете хочуть можу можеш може можемо можуть треба потрібно можна повинен повинна повинні знаю знаєш знає знаємо роблю робиш робить робимо робите роблять сказати сказав сказала кажу кажеш каже кажемо думаю думаєш думає розумію розумієш розуміє люблю любить любимо подобається подобаються йду йдеш йде йдемо їду їдеш їде їдемо пишу пишеш пише пишемо пишете пишуть друкую друкуєш друкує друкуємо друкуєте друкують друкувати писати читати читаю читаєш читає працюю працюєш працює дивлюся дивишся дивиться слухаю слухаєш слухає граю грає граємо живу живеш живе памʼятаю памʼятаєш памʼятає бачу бачиш бачить чую чуєш чує чекаю чекаєш чекає сиджу сидиш сидить стою стоїш стоїть сплю спить пити пʼю пʼєш пʼє їм їси їсть дати дав дала взяти взяв взяла пішов пішла прийшов прийшла поїхав почати почав почала допомагати допомагаю допомагає спитати спитав спитала відповісти відповів відповіла зателефонувати купити купив купила забути забув забула відкрити відкрив закрив показати показав любити хотіти знати казати розповісти бачити чути чекати сидіти стояти працювати відпочивати вчитися вчити готувати давай давайте зачекай зачекайте дивись дивіться слухай слухайте вітаю " +
+    "час день ніч ранок вечір сьогодні завтра вчора тиждень місяць рік година хвилина секунда дім дому додому робота друг друзі мама тато брат сестра син донька дочка діти дитина людина люди чоловік жінка подруга сімʼя життя слово слова текст повідомлення буква букви швидкість рекорд гра гравець кімната чат телефон компʼютер клавіатура екран кнопка рука руки палець пальці стіл стілець вікно двері вулиця місто село машина погода сонце дощ сніг вітер море річка гора ліс поле небо земля вода вогонь хліб молоко чай кава сік пиво вино мʼясо риба сир цукор сіль магазин школа університет лікарня лікар вчитель студент книга фільм музика пісня питання відповідь справа гроші ціна адреса імʼя прізвище країна україна америка світ історія київ " +
+    "швидкий швидко повільний повільно гарний добре поганий погано великий маленький новий старий перший другий третій останній справжній різний інший такий який кожен весь вся всі багато мало довго давно скоро рано пізно легко важко важливо зрозуміло цікаво весело сильний слабкий гарячий холодний теплий красивий розумний добрий злий веселий сумний щасливий готовий готова готові правда разом один одна одне одні сам сама само самі " +
+    "привіт бувай дякую будь ласка вибач вибачте молодець чудово супер клас ура ага угу ок гаразд ясно звісно мабуть ще раз два три чотири пʼять шість сім вісім девʼять десять сто тисяча удачі щастя здоровʼя доброго спокійної кішка собака птах " +
+    "антон марина єва петя гліб ільяс іскандер маріам олександр олексій дмитро сергій андрій михайло іван микола володимир ольга тетяна наталія олена ганна марія юлія катерина анастасія дарʼя ксенія"
+  );
+  // First-5-letter stems of longer dictionary words: an inflected form
+  // (печатаешь, быстрее…) counts as a real word via its stem.
+  var STEM5 = Object.create(null);
+  (function(){
+    var w, i;
+    for (w in DICT_RU){ if (w.length >= 6) STEM5[w.slice(0,5)] = true; }
+    for (w in DICT_EN){ if (w.length >= 6) STEM5[w.slice(0,5)] = true; }
+    for (w in DICT_UK){ if (w.length >= 6) STEM5[w.slice(0,5)] = true; }
+  })();
+  var RU_VOWELS = "аеиоуыэюя";
+  var UK_VOWELS = "аеєиіїоуюя";
+  var EN_VOWELS = "aeiou";
+  var KB_ROWS = ["qwertyuiop","asdfghjkl","zxcvbnm","йцукенгшщзхъ","фывапролджэ","ячсмитьбю","йцукенгшщзхї","фівапролджє"];
+
+  function isVowel(ch){ return RU_VOWELS.indexOf(ch) >= 0 || UK_VOWELS.indexOf(ch) >= 0 || EN_VOWELS.indexOf(ch) >= 0; }
+
+  function hasKeyboardRun(w){
+    var i, row, rev;
+    // A short "word" that is just a slice of a keyboard row: asdf, фыва…
+    if (w.length >= 3 && w.length <= 7){
+      for (i=0;i<KB_ROWS.length;i++){
+        row = KB_ROWS[i]; rev = row.split("").reverse().join("");
+        if (row.indexOf(w) >= 0 || rev.indexOf(w) >= 0) return true;
+      }
+    }
+    // A 5+ run along a row inside a longer string: asdfgh, йцукен…
+    if (w.length >= 5){
+      for (var s=0; s+4<w.length; s++){
+        var sub = w.substr(s,5);
+        for (i=0;i<KB_ROWS.length;i++){
+          row = KB_ROWS[i]; rev = row.split("").reverse().join("");
+          if (row.indexOf(sub) >= 0 || rev.indexOf(sub) >= 0) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function isRepetition(w){
+    var L = w.length, p, i, ok;
+    for (p=1; p<=4; p++){
+      if (L < p*3 && L < p*2 + Math.ceil(p/2)) continue;
+      ok = true;
+      for (i=p;i<L;i++){ if (w.charAt(i) !== w.charAt(i-p)){ ok = false; break; } }
+      if (ok) return true;
+    }
+    return false;
+  }
+  // Word-shape stats shared by the gibberish and plausibility checks.
+  function wordShape(w){
+    var v = 0, cons = 0, maxCons = 0, same = 1, maxSame = 1, sameCons = 0, maxSameCons = 0, prev = "", ch, i;
+    var distinct = Object.create(null), nd = 0;
+    for (i=0;i<w.length;i++){
+      ch = w.charAt(i);
+      if (!distinct[ch]){ distinct[ch] = true; nd++; }
+      if (isVowel(ch)){ v++; cons = 0; sameCons = 0; }
+      else {
+        cons++; if (cons > maxCons) maxCons = cons;
+        if (ch === prev){ sameCons++; } else { sameCons = 1; }
+        if (sameCons > maxSameCons) maxSameCons = sameCons;
+      }
+      if (ch === prev){ same++; if (same > maxSame) maxSame = same; } else { same = 1; }
+      prev = ch;
+    }
+    return { vowels: v, ratio: w.length ? v/w.length : 0, maxCons: maxCons, maxSame: maxSame, maxSameCons: maxSameCons, distinct: nd };
+  }
+  function isGibberishWord(w, sh){
+    var L = w.length;
+    if (L >= 3 && sh.vowels === 0) return true;              // врбып: no vowels at all
+    if (sh.maxSame >= 4) return true;                        // ааааа: one key held down
+    if (sh.maxSameCons >= 3) return true;                    // бббб: same consonant mashed
+    if (L >= 5 && (sh.ratio < 0.18 || sh.ratio > 0.82)) return true; // absurd vowel balance
+    if (sh.maxCons >= 5) return true;                        // sdfgh: consonant wall
+    if (L >= 9 && sh.distinct / L < 0.4) return true;        // few keys tapped over and over
+    if (isRepetition(w)) return true;                        // бырбырбыр: one pattern looped
+    if (hasKeyboardRun(w)) return true;                      // asdfgh / йцукен: row walk
+    return false;
+  }
+  function isPlausibleWord(w, sh){
+    if (w.length === 1) return false; // single letters count only via the dictionary (я, а, I…)
+    if (w.length === 2) return sh.vowels >= 1 && w.charAt(0) !== w.charAt(1);
+    return sh.vowels >= 1 && sh.ratio >= 0.19 && sh.ratio <= 0.78 && sh.maxCons <= 4 && sh.maxSame <= 2;
+  }
+  function enStemInDict(w){
+    var cands = [w], L = w.length;
+    if (L > 4 && w.slice(-3) === "ies") cands.push(w.slice(0,-3) + "y");
+    if (L > 5 && w.slice(-3) === "ing"){ cands.push(w.slice(0,-3)); cands.push(w.slice(0,-3) + "e"); }
+    if (L > 4 && w.slice(-2) === "ed"){ cands.push(w.slice(0,-2)); cands.push(w.slice(0,-1)); }
+    if (L > 3 && w.slice(-2) === "es") cands.push(w.slice(0,-2));
+    if (L > 3 && w.slice(-1) === "s") cands.push(w.slice(0,-1));
+    if (L > 4 && w.slice(-2) === "ly") cands.push(w.slice(0,-2));
+    if (L > 4 && w.slice(-2) === "er") cands.push(w.slice(0,-2));
+    if (L > 5 && w.slice(-3) === "est") cands.push(w.slice(0,-3));
+    for (var i=0;i<cands.length;i++){ if (DICT_EN[cands[i]]) return true; }
+    return false;
+  }
+  // 1 = known real word, 0.9 = known stem, 0.5 = plausible word shape, 0 = gibberish
+  function wordScore(w){
+    if (DICT_RU[w] || DICT_EN[w] || DICT_UK[w]) return 1;
+    if (/^[a-z]+$/.test(w) && enStemInDict(w)) return 1;
+    var sh = wordShape(w);
+    if (isGibberishWord(w, sh)) return 0;
+    if (w.length >= 5 && STEM5[w.slice(0,5)]) return 0.9;
+    if (w.length >= 4 && (DICT_RU[w.slice(0,4)] || DICT_EN[w.slice(0,4)] || DICT_UK[w.slice(0,4)])) return 0.9;
+    if (isPlausibleWord(w, sh)) return 0.5;
+    return 0;
+  }
+  function validateMessage(text){
+    var norm = String(text || "").toLowerCase().replace(/ё/g, "е").replace(/['’]/g, "ʼ");
+    var rawWords = norm.match(/[a-zа-яіїєґʼ]+/g) || [];
+    var words = [];
+    for (var wi=0; wi<rawWords.length; wi++){
+      var rw = rawWords[wi].replace(/^ʼ+|ʼ+$/g, "");
+      if (rw) words.push(rw);
+    }
+    if (!words.length) return { valid: false, reason: "nowords" };
+    var i, w, s, letters = 0, gibLetters = 0, scoreSum = 0, gib = 0, known = 0;
+    var distinctWords = Object.create(null), ndw = 0;
+    for (i=0;i<words.length;i++){
+      w = words[i];
+      letters += w.length;
+      s = wordScore(w);
+      scoreSum += s;
+      if (s === 0){ gib++; gibLetters += w.length; }
+      if (s >= 0.9) known++;
+      if (!distinctWords[w]){ distinctWords[w] = true; ndw++; }
+    }
+    // The same "word" stamped over and over is not a message.
+    if (words.length >= 4 && ndw / words.length < 0.34) return { valid: false, reason: "repeat" };
+    if (words.length === 1){
+      w = words[0]; s = wordScore(w);
+      if (s >= 0.9) return { valid: true };
+      // One plausible word is fine — unless it is a long spaceless
+      // string nobody can find in a dictionary (the tap-tap record).
+      if (s === 0.5 && w.length <= 11) return { valid: true };
+      return { valid: false, reason: "oneword" };
+    }
+    if (gib / words.length > 0.5) return { valid: false, reason: "gibberish" };
+    // One real word must not whitewash a long gibberish tail:
+    // most of the message's letters have to be in real/plausible words.
+    if (letters >= 8 && gibLetters / letters > 0.4) return { valid: false, reason: "gibberish" };
+    if (letters >= 18 && known === 0) return { valid: false, reason: "noknown" };
+    var avg = scoreSum / words.length;
+    if (avg >= 0.5) return { valid: true };
+    if (avg >= 0.4 && known >= 1) return { valid: true };
+    return { valid: false, reason: "score" };
+  }
+
   /* ---------------- Chat ---------------- */
   function sysMsg(text){
     var chat = $("chat");
@@ -975,16 +1382,49 @@
     chat.appendChild(e);
     chat.scrollTop = chat.scrollHeight;
   }
-  function addMessage(mine, name, text, ts, pasted, cpm, sec, platform){
+  function addMessage(mine, name, text, ts, pasted, cpm, sec, platform, invalid, metrics){
     var chat = $("chat");
     var empty = $("chatEmpty"); if (empty) empty.remove();
-    var m = el("div", "msg " + (mine ? "me" : "opp"));
+    var m = el("div", "msg " + (mine ? "me" : "opp") + (invalid ? " invalid" : ""));
     m.appendChild(el("div", "meta", name + " · " + fmtTime(ts)));
     m.appendChild(el("div", "bubble", text));
     var foot = el("div", "foot");
     if (cpm > 0){ foot.appendChild(el("span", "chip", cpm + t("cpmUnit"))); }
+    if (metrics && metrics.wpm > 0){ foot.appendChild(el("span", "chip", metrics.wpm + t("wpmUnit"))); }
     if (sec > 0){ foot.appendChild(el("span", "chip", t("typedIn") + " " + fmtSec(sec*1000))); }
+    if (metrics && metrics.avgInt > 0){ foot.appendChild(el("span", "chip", t("chipInt") + " " + metrics.avgInt + " " + t("exMs"))); }
+    if (metrics && metrics.burst > 0){ foot.appendChild(el("span", "chip", t("exBurst") + " " + metrics.burst)); }
+    if (metrics && metrics.rhythm > 0){ foot.appendChild(el("span", "chip", t("exRhythm") + " " + metrics.rhythm + "%")); }
+    if (metrics && metrics.corr > 0){ foot.appendChild(el("span", "chip", "⌫ " + metrics.corr + " · " + metrics.acc + "%")); }
+    if (metrics && metrics.spark && metrics.spark.length >= 2){
+      var NS = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 76 22");
+      svg.setAttribute("class", "spark");
+      svg.setAttribute("aria-hidden", "true");
+      var mx = 0, si;
+      for (si=0; si<metrics.spark.length; si++){ if (metrics.spark[si] > mx) mx = metrics.spark[si]; }
+      if (mx <= 0) mx = 1;
+      var pts = [];
+      for (si=0; si<metrics.spark.length; si++){
+        var x = 2 + si * (72 / (metrics.spark.length - 1));
+        var y = 20 - (metrics.spark[si] / mx) * 17;
+        pts.push(x.toFixed(1) + "," + y.toFixed(1));
+      }
+      var pl = document.createElementNS(NS, "polyline");
+      pl.setAttribute("points", pts.join(" "));
+      pl.setAttribute("fill", "none");
+      pl.setAttribute("stroke", "currentColor");
+      pl.setAttribute("stroke-width", "1.6");
+      pl.setAttribute("stroke-linejoin", "round");
+      pl.setAttribute("stroke-linecap", "round");
+      svg.appendChild(pl);
+      var sw = el("span", "sparkwrap");
+      sw.appendChild(svg);
+      foot.appendChild(sw);
+    }
     if (pasted){ foot.appendChild(el("span", "chip paste", t("pasteChip"))); }
+    if (invalid){ foot.appendChild(el("span", "chip invalid", t("invalidChip"))); }
     if (platform){ foot.appendChild(el("span", "chip", platformText(platform))); }
     if (foot.childNodes.length) m.appendChild(foot);
     chat.appendChild(m);
@@ -999,18 +1439,31 @@
     var now = Date.now();
     var elapsedMs = S.draft.startAt ? (now - S.draft.startAt) : 0;
     var pasted = S.draft.pasted;
-    var cpm = 0, sec = 0;
-    if (!pasted && elapsedMs >= 300){
+    // Word check: gibberish from mashing keys is shown in the chat but
+    // marked as not counted — it never touches the record or the stats.
+    var invalid = !validateMessage(text).valid;
+    var cpm = 0, sec = 0, metrics = null;
+    if (!pasted && !invalid && elapsedMs >= 300){
       sec = elapsedMs/1000;
       cpm = Math.round(text.length / (elapsedMs/60000));
       S.me.total += text.length;
       S.me.totalMs += elapsedMs;
       S.me.last = cpm; S.me.lastSec = sec;
       if (cpm > S.me.max) S.me.max = cpm;
+      S.me.msgs++;
+      // Keystroke metrics from this draft, folded into the totals.
+      metrics = draftMetrics(cpm);
+      S.me.intSum += metrics.intSum; S.me.intCount += metrics.intCount;
+      if (metrics.burst > S.me.burst) S.me.burst = metrics.burst;
+      if (metrics.rhythm > 0){ S.me.rhythmSum += metrics.rhythm; S.me.rhythmN++; }
+      S.me.corr += metrics.corr; S.me.ins += S.draft.ins;
     }
-    S.me.msgs++;
-    addMessage(true, S.myName || t("you"), text, now, pasted, cpm, sec, MY_PLATFORM);
-    send({ type:"chat", name: S.myName, text: text, ts: now, pasted: pasted, cpm: cpm, sec: sec, platform: platformWire() });
+    addMessage(true, S.myName || t("you"), text, now, pasted, cpm, sec, MY_PLATFORM, invalid, metrics);
+    send({ type:"chat", name: S.myName, text: text, ts: now, pasted: pasted, invalid: invalid, cpm: cpm, sec: sec, platform: platformWire(),
+           wpm: metrics ? metrics.wpm : 0, avgInt: metrics ? metrics.avgInt : 0, burst: metrics ? metrics.burst : 0,
+           rhythm: metrics ? metrics.rhythm : 0, corr: metrics ? metrics.corr : 0, acc: metrics ? metrics.acc : 0,
+           spark: metrics ? metrics.spark : null });
+    if (invalid) toast(t("invalidToast"));
     inp.value = "";
     resetDraft();
     sendTyping(false);
@@ -1018,6 +1471,7 @@
     autoGrow();
     renderDraftLine();
     renderStats(); forceStatsSend();
+    if (cpm > 0 && window.__lbSubmit) window.__lbSubmit(cpm, platformText(MY_PLATFORM));
     inp.focus();
   }
 
@@ -1033,6 +1487,10 @@
     var it = e.inputType || "";
     if (it === "insertText" || it === "insertCompositionText" || it === "insertLineBreak" || it === "insertParagraph"){
       if (!S.draft.startAt) S.draft.startAt = Date.now();
+    } else if (it.indexOf("delete") === 0){
+      // Correction (backspace). On desktop the keydown handler fires
+      // first and stamps kdDelTs — don't count the same press twice.
+      if (Date.now() - S.draft.kdDelTs > 80){ S.draft.corr++; }
     }
   });
   input.addEventListener("input", function(e){
@@ -1064,6 +1522,7 @@
   });
   input.addEventListener("keydown", function(e){
     if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+    else if (e.key === "Backspace"){ S.draft.corr++; S.draft.kdDelTs = Date.now(); }
   });
   $("sendBtn").addEventListener("click", sendMessage);
 
@@ -1091,6 +1550,18 @@
       dt.classList.remove("on");
       dc.textContent = "";
     }
+    // Live word-check hint while typing: warn before sending that a
+    // gibberish draft will not count (the paste note has priority).
+    var pn = $("pasteNote");
+    if (pn && !S.draft.pasted){
+      var dv = input.value.trim();
+      var warn = t("invalidNote");
+      if (dv.length >= 5 && !validateMessage(dv).valid){
+        if (pn.textContent !== warn) pn.textContent = warn;
+      } else if (pn.textContent === warn){
+        pn.textContent = "";
+      }
+    }
   }
   setInterval(function(){
     if ($("screen-game").classList.contains("hidden")) return;
@@ -1104,7 +1575,8 @@
     return {
       type:"stats", name: S.myName, platform: platformWire(),
       max: S.me.max, last: S.me.last, lastSec: S.me.lastSec, avg: avgSpeed(S.me),
-      total: S.me.total, msgs: S.me.msgs
+      total: S.me.total, msgs: S.me.msgs,
+      avgInt: myAvgInt(), burst: S.me.burst, rhythm: myRhythm(), acc: myAcc(), corr: S.me.corr
     };
   }
   function forceStatsSend(){ send(myPayload()); }
@@ -1160,6 +1632,8 @@
     $("stOppAvg").textContent = S.opp.avg;
     $("stMeTotal").textContent = S.me.total; $("stMeMsgs").textContent = S.me.msgs;
     $("stOppTotal").textContent = S.opp.total; $("stOppMsgs").textContent = S.opp.msgs;
+    $("exMe").textContent = extraLine(S.me.max, myAvgInt(), S.me.burst, myRhythm(), myAcc(), S.me.corr);
+    $("exOpp").textContent = extraLine(S.opp.max, S.opp.avgInt, S.opp.burst, S.opp.rhythm, S.opp.acc, S.opp.corr);
   }
 
   /* ---------------- Reset ---------------- */
@@ -1276,6 +1750,8 @@
     setText("howtoTitle", t("howtoTitle"));
     setText("howto1", t("howto1")); setText("howto2", t("howto2"));
     setText("howto3", t("howto3")); setText("howto4", t("howto4"));
+    setText("howto5", t("howto5"));
+    setText("howto6", t("howto6"));
     setText("takeTitle", t("takeTitle"));
     setHTML("takeText1", t("takeText1"));
     setText("downloadLabel", t("downloadBtn"));
@@ -1320,8 +1796,9 @@
     try {
       var q = new URLSearchParams(window.location.search);
       var lp = (q.get("lang") || "").toLowerCase();
-      if (lp === "en" || lp === "ru"){ initial = lp; }
+      if (lp === "en" || lp === "uk" || lp === "ru"){ initial = lp; }
       else if ((navigator.language || "").toLowerCase().indexOf("en") === 0){ initial = "en"; }
+      else if ((navigator.language || "").toLowerCase().indexOf("uk") === 0){ initial = "uk"; }
     } catch(e){}
     var btns = document.querySelectorAll(".lang-btn");
     for (var i=0;i<btns.length;i++){
@@ -1347,5 +1824,72 @@
   })();
 })();
 </script>
-  </body>
+  
+<script>
+(function(){
+  var LB_STR = {
+    ru:{title:"🏆 Таблица рекордсменов",sub:"Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.",nick:"Твой ник",save:"Сохранить ник",ph:"Например, Босс",loading:"Загружаю рекорды…",empty:"Пока пусто — стань первым.",unavail:"Таблица доступна в Vercel-версии игры.",cpm:"сим/мин",saved:"Ник сохранён"},
+    en:{title:"🏆 Leaderboard",sub:"Pick a nickname once; this device remembers it. No email, no password.",nick:"Your nickname",save:"Save nickname",ph:"e.g. Boss",loading:"Loading records…",empty:"Empty so far — be the first.",unavail:"The leaderboard is available in the Vercel version.",cpm:"cpm",saved:"Nickname saved"},
+    uk:{title:"🏆 Таблиця рекордсменів",sub:"Нік вводиться один раз і запам'ятовується на цьому пристрої. Без пошти й пароля.",nick:"Твій нік",save:"Зберегти нік",ph:"Наприклад, Бос",loading:"Завантажую рекорди…",empty:"Поки порожньо — стань першим.",unavail:"Таблиця доступна у Vercel-версії гри.",cpm:"сим/хв",saved:"Нік збережено"}
+  };
+  function lang(){ var l=(document.documentElement.lang||"ru").slice(0,2); return LB_STR[l]?l:"ru"; }
+  function t(k){ return LB_STR[lang()][k]; }
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;} }
+  function token(){
+    var tk = store("wtf_token");
+    if(!tk){ tk = "d"+Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2);
+      store("wtf_token",tk); }
+    return tk;
+  }
+  function nick(){ return (store("wtf_nick")||"").trim(); }
+  var scores = null, loadFailed = false;
+  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function render(){
+    var title=document.getElementById("lbTitle"); if(!title) return;
+    title.textContent=t("title");
+    document.getElementById("lbSub").textContent=t("sub");
+    document.getElementById("lbNickLabel").textContent=t("nick");
+    document.getElementById("lbSave").textContent=t("save");
+    var inp=document.getElementById("lbNick"); inp.placeholder=t("ph");
+    if(document.activeElement!==inp) inp.value=nick();
+    var body=document.getElementById("lbBody");
+    if(loadFailed){ body.innerHTML='<p class="lb-note">'+esc(t("unavail"))+"</p>"; return; }
+    if(!scores){ body.innerHTML='<p class="lb-note">'+esc(t("loading"))+"</p>"; return; }
+    if(!scores.length){ body.innerHTML='<p class="lb-note">'+esc(t("empty"))+"</p>"; return; }
+    var rows=scores.map(function(s,i){
+      var d=s.date?new Date(s.date).toLocaleDateString():"";
+      return "<tr><td class='rank'>"+(i+1)+"</td><td>"+esc(s.nick)+"</td><td class='plat'>"+esc(s.platform)+
+        "</td><td class='date'>"+esc(d)+"</td><td class='cpm'>"+esc(s.cpm)+" "+esc(t("cpm"))+"</td></tr>";
+    }).join("");
+    body.innerHTML="<table class='lb-table'><tbody>"+rows+"</tbody></table>";
+  }
+  function load(){
+    fetch("/api/scores",{cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error(r.status); return r.json();
+    }).then(function(d){ scores=d.scores||[]; loadFailed=false; render(); })
+      .catch(function(){ loadFailed=true; render(); });
+  }
+  var bestSent = Number(store("wtf_best_sent")||0);
+  window.__lbSubmit = function(cpm, platform){
+    if(!nick() || !cpm || cpm<=bestSent) return;
+    bestSent=cpm; store("wtf_best_sent",String(cpm));
+    fetch("/api/scores",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({nick:nick(),token:token(),cpm:cpm,platform:platform||""})})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ scores=d.scores||scores; loadFailed=false; render(); })
+      .catch(function(){});
+  };
+  document.addEventListener("DOMContentLoaded",function(){
+    var save=document.getElementById("lbSave");
+    if(save) save.addEventListener("click",function(){
+      var v=document.getElementById("lbNick").value.trim().slice(0,20);
+      if(v){ store("wtf_nick",v); token(); }
+      render();
+    });
+    render(); load();
+    new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  });
+})();
+</script>
+</body>
 </html>
