@@ -50,8 +50,18 @@
         -webkit-font-smoothing:antialiased;
       }
       button, input, textarea{ font-family:inherit; }
+      body{ overflow-x:hidden; }
+      #chat{ min-height:0; -webkit-overflow-scrolling:touch; }
       button{ cursor:pointer; }
       .hidden{ display:none !important; }
+      .lang-switch{ display:flex; gap:6px; justify-content:flex-end; margin-bottom:4px; }
+      .lang-btn{
+        border:1px solid var(--line); background:var(--panel); color:var(--muted);
+        font-weight:800; font-size:13px; border-radius:999px; padding:7px 14px; min-height:36px;
+      }
+      .lang-btn.on{ background:var(--text); color:var(--bg); border-color:var(--text); }
+      .lang-switch.mini{ margin:0; }
+      .lang-switch.mini .lang-btn{ padding:4px 10px; min-height:30px; font-size:12px; }
 
       .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 40px; }
 
@@ -115,7 +125,7 @@
         animation:spin 1s linear infinite;
       }
       @keyframes spin{ to{ transform:rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce){ .waitbox .pulse{ animation:none; } .tug-me,.tug-opp{ transition:none; } }
+      @media (prefers-reduced-motion: reduce){ .waitbox .pulse{ animation:none; } }
       .waitbox h2{ font-family:"Unbounded",sans-serif; font-size:21px; margin:0 0 8px; }
       .waitbox p{ color:var(--muted); font-weight:600; line-height:1.5; margin:0 auto 18px; max-width:440px; }
       .code-big{
@@ -128,7 +138,7 @@
       .linkrow .btn{ flex:0 0 auto; }
 
       /* ---------- Game ---------- */
-      #screen-game{ display:flex; flex-direction:column; height:100dvh; max-width:860px; margin:0 auto; }
+      #screen-game{ display:flex; flex-direction:column; height:100vh; height:100dvh; width:100%; max-width:860px; margin:0 auto; overflow:hidden; }
       .topbar{ padding:12px 14px 10px; background:linear-gradient(var(--bg), rgba(16,18,22,.92)); border-bottom:1px solid var(--line); }
       .roomline{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
       .roomchip{
@@ -139,45 +149,32 @@
       .roomline .spacer{ flex:1; }
       .btn-small{ min-height:40px; padding:8px 13px; font-size:13.5px; border-radius:11px; }
 
-      .tug-names{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; }
-      .tug-side{ min-width:0; }
-      .tug-side.right{ text-align:right; }
-      .tug-name{ font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:34vw; }
-      .tug-name .lead-dot{ display:none; }
-      .tug-side.leader .tug-name{ text-shadow:0 0 14px currentColor; }
-      .tug-side.me .tug-name{ color:var(--me); }
-      .tug-side.opp .tug-name{ color:var(--opp); }
-      .tug-cpm{ font-family:"JetBrains Mono",monospace; font-weight:800; font-size:clamp(20px,5.4vw,30px); line-height:1.05; }
-      .tug-cpm small{ font-size:11px; color:var(--muted); font-weight:600; font-family:"Manrope",sans-serif; }
-      .tug{
-        position:relative; display:flex; height:30px; border-radius:999px; overflow:hidden;
-        background:var(--bg2); border:1px solid var(--line); margin-top:8px;
-      }
-      .tug-me{ background:var(--me); width:50%; transition:width .35s ease; }
-      .tug-opp{ background:var(--opp); flex:1; transition:width .35s ease; }
-      .tug::after{
-        content:""; position:absolute; left:50%; top:0; bottom:0; width:2px;
-        background:rgba(255,255,255,.55); transform:translateX(-1px);
-      }
       .leader-line{ text-align:center; font-weight:800; font-size:14.5px; margin-top:8px; min-height:20px; }
       .leader-line .me{ color:var(--me); } .leader-line .opp{ color:var(--opp); }
       .typing-line{ text-align:center; color:var(--muted); font-size:13.5px; font-weight:700; min-height:19px; margin-top:2px; }
-      .typing-line .dots::after{ content:""; animation:dots 1.2s steps(4) infinite; }
-      @keyframes dots{ 0%{content:"";} 25%{content:".";} 50%{content:"..";} 75%{content:"...";} }
 
-      .statgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 14px 0; }
-      .statcard{ background:var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:10px 12px; }
-      .statcard.me{ border-color:rgba(166,226,46,.4); }
-      .statcard.opp{ border-color:rgba(255,159,67,.4); }
-      .statcard.leader.me{ box-shadow:0 0 0 1.5px var(--me), 0 6px 22px rgba(166,226,46,.15); }
-      .statcard.leader.opp{ box-shadow:0 0 0 1.5px var(--opp), 0 6px 22px rgba(255,159,67,.15); }
-      .statcard h3{ margin:0 0 6px; font-size:13px; font-weight:800; display:flex; justify-content:space-between; align-items:center; gap:6px; }
-      .statcard h3 .who{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .badge-leader{ font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:3px 8px; color:var(--muted); display:none; }
-      .statcard.leader .badge-leader{ display:inline-block; color:var(--text); }
-      .statrows{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:12.5px; color:var(--muted); font-weight:700; }
-      .statrows b{ display:block; color:var(--text); font-family:"JetBrains Mono",monospace; font-size:16px; font-weight:800; }
-      @media (max-width:420px){ .statrows b{ font-size:14px; } }
+      /* Scoreboard: static maximum per player, no live bar */
+      .scoreboard{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 14px 0; }
+      .scorecard{ background:var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:10px 12px; min-width:0; }
+      .scorecard.me{ border-color:rgba(166,226,46,.4); }
+      .scorecard.opp{ border-color:rgba(255,159,67,.4); }
+      .scorecard.leader.me{ box-shadow:0 0 0 1.5px var(--me); }
+      .scorecard.leader.opp{ box-shadow:0 0 0 1.5px var(--opp); }
+      .sc-head{ display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px; }
+      .sc-head .who{ font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+      .scorecard.me .sc-head .who{ color:var(--me); }
+      .scorecard.opp .sc-head .who{ color:var(--opp); }
+      .badge-leader{ flex:0 0 auto; font-size:10.5px; font-weight:800; letter-spacing:.04em; background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:3px 8px; color:var(--muted); display:none; }
+      .scorecard.leader .badge-leader{ display:inline-block; color:var(--text); }
+      .sc-platform{ font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:6px; }
+      .sc-max{ display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; }
+      .sc-max b{ font-family:"JetBrains Mono",monospace; font-weight:800; font-size:clamp(24px,6vw,32px); line-height:1; color:var(--text); }
+      .sc-max small{ font-size:11.5px; color:var(--muted); font-weight:700; line-height:1.25; }
+      .sc-rows{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:12px; color:var(--muted); font-weight:700; margin-top:8px; }
+      .sc-rows b{ display:block; color:var(--text); font-family:"JetBrains Mono",monospace; font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .draft-line{ display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:12.5px; font-weight:700; min-height:17px; margin-bottom:4px; }
+      .draft-line .timer{ font-family:"JetBrains Mono",monospace; }
+      .draft-line .timer.on{ color:var(--text); }
 
       .banner{
         margin:10px 14px 0; background:rgba(255,93,93,.13); border:1px solid rgba(255,93,93,.55);
@@ -243,11 +240,10 @@
         .wrap{ max-width:1120px; padding:28px 24px 48px; }
         #screen-game{ max-width:1180px; }
         .topbar{ padding:16px 22px 12px; }
-        .tug{ height:36px; }
-        .statgrid{ padding:12px 22px 0; gap:14px; }
-        .statcard{ padding:14px 18px; }
-        .statrows{ grid-template-columns:repeat(4, 1fr); gap:6px 14px; font-size:13px; }
-        .statrows b{ font-size:19px; }
+        .scoreboard{ padding:12px 22px 0; gap:14px; }
+        .scorecard{ padding:14px 18px; }
+        .sc-rows{ grid-template-columns:repeat(4, 1fr); gap:6px 14px; font-size:13px; }
+        .sc-rows b{ font-size:18px; }
         #chat{ padding:18px 22px; }
         .msg{ max-width:62%; }
         .msg .bubble{ font-size:16.5px; }
@@ -256,36 +252,78 @@
         .hero{ padding-top:44px; }
         .howto{ max-width:760px; margin-left:auto; margin-right:auto; }
       }
+
+      /* ---------- Mobile: compact, nothing overflows, chat gets the space ---------- */
+      @media (max-width: 640px){
+        .wrap{ padding:12px 10px 28px; }
+        .hero{ padding:14px 2px 2px; }
+        .hero .keys{ font-size:21px; letter-spacing:4px; }
+        .hero h1{ font-size:25px; margin:8px 0 8px; }
+        .hero p{ font-size:14.5px; }
+        .cards{ margin-top:16px; gap:12px; }
+        .card{ padding:14px; gap:10px; border-radius:14px; }
+        .card h2{ font-size:15px; }
+        .howto{ margin-top:14px; padding:13px 14px; border-radius:14px; }
+        .howto ol, .howto p{ font-size:13.5px; }
+        .btn{ min-height:50px; font-size:15px; }
+        .waitbox{ padding:18px 2px; }
+        .code-big{ font-size:34px; }
+        .topbar{ padding:8px 10px 6px; }
+        .roomline{ margin-bottom:6px; gap:6px; }
+        .roomchip{ font-size:12px; padding:5px 10px; }
+        .btn-small{ min-height:34px; padding:6px 10px; font-size:12.5px; border-radius:10px; }
+        .scoreboard{ padding:8px 10px 0; gap:8px; }
+        .scorecard{ padding:8px 10px; border-radius:12px; }
+        .sc-head .who{ font-size:13px; }
+        .sc-platform{ font-size:11px; margin-bottom:4px; }
+        .sc-max b{ font-size:24px; }
+        .sc-max small{ font-size:10.5px; }
+        .sc-rows{ margin-top:6px; font-size:11px; gap:3px 8px; }
+        .sc-rows b{ font-size:13.5px; }
+        .leader-line{ font-size:13px; margin-top:6px; min-height:18px; }
+        .typing-line{ font-size:12.5px; min-height:17px; }
+        .banner{ margin:8px 10px 0; padding:10px 12px; font-size:13.5px; }
+        #chat{ padding:10px; gap:8px; }
+        .msg{ max-width:88%; }
+        .msg .bubble{ font-size:15.5px; padding:9px 12px; }
+        .composer{ padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
+        #input{ min-height:50px; padding:12px; }
+        #sendBtn{ width:50px; height:50px; }
+      }
     </style>
   </head>
   <body>
     <!-- ======== START SCREEN ======== -->
     <main class="wrap" id="screen-start">
+      <div class="lang-switch" role="group" aria-label="Language / Язык">
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
       <div class="hero">
         <div class="keys" aria-hidden="true">⌨️ 🏁 ⌨️</div>
-        <h1>Кто быстрее<br /><span class="a">печатает</span> <span class="b">?</span></h1>
-        <p>Чат один на один для двух телефонов. Общаетесь как обычно — а игра в реальном времени считает, кто печатает быстрее.</p>
+        <h1 id="heroTitle">Кто быстрее<br /><span class="a">печатает</span> <span class="b">?</span></h1>
+        <p id="heroText">Чат один на один для двух телефонов. Общаетесь как обычно — а игра замеряет каждое сообщение: от первой буквы до отправки, и показывает рекорд каждого.</p>
       </div>
 
       <div class="err hidden" id="startError" role="alert"></div>
 
       <div class="cards">
         <section class="card" id="card-create">
-          <h2>🟢 Создать комнату</h2>
-          <p class="sub">Ты — первый игрок. Создай комнату, получи код и отправь его второму.</p>
-          <label class="f">Твоё имя
+          <h2 id="createTitle">🟢 Создать комнату</h2>
+          <p class="sub" id="createSub">Ты — первый игрок. Создай комнату, получи код и отправь его второму.</p>
+          <label class="f"><span id="hostNameLabel">Твоё имя</span>
             <input type="text" id="hostName" maxlength="20" placeholder="Например, Антон" autocomplete="off" />
           </label>
           <button class="btn btn-me" id="createBtn">Создать комнату</button>
         </section>
 
         <section class="card" id="card-join">
-          <h2>🟠 Войти по коду</h2>
-          <p class="sub">Ты — второй игрок. Введи код комнаты, который прислал первый.</p>
-          <label class="f">Твоё имя
+          <h2 id="joinTitle">🟠 Войти по коду</h2>
+          <p class="sub" id="joinSub">Ты — второй игрок. Введи код комнаты, который прислал первый.</p>
+          <label class="f"><span id="guestNameLabel">Твоё имя</span>
             <input type="text" id="guestName" maxlength="20" placeholder="Например, Марина" autocomplete="off" />
           </label>
-          <label class="f">Код комнаты
+          <label class="f"><span id="joinCodeLabel">Код комнаты</span>
             <input type="text" id="joinCode" class="code-in" maxlength="6" placeholder="------" autocomplete="off" autocapitalize="characters" />
           </label>
           <button class="btn btn-opp" id="joinBtn">Подключиться</button>
@@ -293,19 +331,20 @@
       </div>
 
       <div class="howto">
-        <h3>Как считается скорость</h3>
+        <h3 id="howtoTitle">Как считается скорость</h3>
         <ol>
-          <li>Считаются только символы, набранные клавишами. Backspace скорость не добавляет.</li>
-          <li>Вставленный текст (paste) в скорость не идёт и помечается в чате — читерить не выйдет.</li>
-          <li>Наверху — живая шкала: у кого выше скорость за последние 10 секунд, того и больше полоса.</li>
+          <li id="howto1">Время сообщения считается от первой набранной буквы до нажатия «Отправить». Скорость сообщения — его длина, делённая на это время.</li>
+          <li id="howto2">Наверху — не бегущая шкала, а максимум каждого: скорость его лучшего сообщения за игру. Рядом — последнее сообщение, средняя, символы и число сообщений.</li>
+          <li id="howto3">У каждого игрока подписана платформа, с которой он печатает: устройство, система и браузер. Та же подпись стоит у каждого сообщения в чате.</li>
+          <li id="howto4">Вставленный текст (paste) в скорость не идёт и помечается в чате — читерить не выйдет.</li>
         </ol>
       </div>
 
       <div class="howto">
-        <h3>Забрать игру с собой</h3>
-        <p>Вся игра — один файл: код страницы и библиотека связи уже внутри, свой сервер не нужен — игроки соединяются напрямую, а знакомит их публичный сервис PeerJS. Скачай файл и положи его на любой хостинг статических страниц — например, GitHub Pages: создай репозиторий, загрузи файл под именем <code>index.html</code> и включи Pages в настройках (Settings → Pages → ветка main). Игра заработает по адресу вида <code>имя.github.io/репозиторий</code> — оттуда создавай комнату и присылай второму игроку её код.</p>
-        <button class="btn btn-ghost" id="downloadBtn">⬇ Скачать игру одним файлом (.html)</button>
-        <p>Тот же файл можно просто открыть в браузере на компьютере — игра запустится и так, нужен только интернет: через него сервис PeerJS сводит игроков, а дальше сообщения идут напрямую между устройствами.</p>
+        <h3 id="takeTitle">Забрать игру с собой</h3>
+        <p id="takeText1">Вся игра — один файл: код страницы и библиотека связи уже внутри, свой сервер не нужен — игроки соединяются напрямую, а знакомит их публичный сервис PeerJS. Скачай файл и положи его на любой хостинг статических страниц — например, GitHub Pages: создай репозиторий, загрузи файл под именем <code>index.html</code> и включи Pages в настройках (Settings → Pages → ветка main). Игра заработает по адресу вида <code>имя.github.io/репозиторий</code> — оттуда создавай комнату и присылай второму игроку её код.</p>
+        <button class="btn btn-ghost" id="downloadBtn"><span id="downloadLabel">⬇ Скачать игру одним файлом (.html)</span></button>
+        <p id="takeText2">Тот же файл можно просто открыть в браузере на компьютере — игра запустится и так, нужен только интернет: через него сервис PeerJS сводит игроков, а дальше сообщения идут напрямую между устройствами.</p>
       </div>
     </main>
 
@@ -329,57 +368,55 @@
     <div id="screen-game" class="hidden">
       <div class="topbar">
         <div class="roomline">
-          <span class="roomchip">Комната <b id="roomChipCode">------</b></span>
+          <span class="roomchip"><span id="roomLabel">Комната</span> <b id="roomChipCode">------</b></span>
           <span class="spacer"></span>
+          <span class="lang-switch mini" role="group" aria-label="Language / Язык">
+            <button class="lang-btn" data-lang="ru">RU</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+          </span>
           <button class="btn btn-ghost btn-small" id="resetBtn">↺ Сброс счёта</button>
         </div>
 
-        <div class="tug-names">
-          <div class="tug-side me" id="tugSideMe">
-            <div class="tug-name" id="tugNameMe">Ты</div>
-            <div class="tug-cpm"><span id="tugCpmMe">0</span> <small>симв/мин</small></div>
-          </div>
-          <div class="tug-side opp right" id="tugSideOpp">
-            <div class="tug-name" id="tugNameOpp">Соперник</div>
-            <div class="tug-cpm"><span id="tugCpmOpp">0</span> <small>симв/мин</small></div>
-          </div>
-        </div>
-        <div class="tug" aria-hidden="true"><div class="tug-me" id="tugMe"></div><div class="tug-opp" id="tugOpp"></div></div>
-        <div class="leader-line" id="leaderLine">Начинайте печатать — шкала оживёт</div>
+        <div class="leader-line" id="leaderLine">Рекорд появится после первого отправленного сообщения</div>
         <div class="typing-line" id="typingLine"></div>
       </div>
 
-      <div class="statgrid">
-        <div class="statcard me" id="statMe">
-          <h3><span class="who" id="statNameMe">Ты</span><span class="badge-leader">Лидер</span></h3>
-          <div class="statrows">
-            <div>Сейчас<b id="stMeCur">0</b></div>
-            <div>Средняя<b id="stMeAvg">0</b></div>
-            <div>Символов<b id="stMeTotal">0</b></div>
-            <div>Сообщений<b id="stMeMsgs">0</b></div>
+      <div class="scoreboard">
+        <div class="scorecard me" id="statMe">
+          <div class="sc-head"><span class="who" id="statNameMe">Ты</span><span class="badge-leader js-badge-record">Рекорд выше</span></div>
+          <div class="sc-platform" id="platMe">Платформа: —</div>
+          <div class="sc-max"><b id="stMeMax">0</b><small class="js-max-label">симв/мин — максимум<br />(лучшее сообщение)</small></div>
+          <div class="sc-rows">
+            <div><span class="js-lab-last">Последнее</span><b id="stMeLast">—</b></div>
+            <div><span class="js-lab-avg">Средняя</span><b id="stMeAvg">0</b></div>
+            <div><span class="js-lab-total">Символов</span><b id="stMeTotal">0</b></div>
+            <div><span class="js-lab-msgs">Сообщений</span><b id="stMeMsgs">0</b></div>
           </div>
         </div>
-        <div class="statcard opp" id="statOpp">
-          <h3><span class="who" id="statNameOpp">Соперник</span><span class="badge-leader">Лидер</span></h3>
-          <div class="statrows">
-            <div>Сейчас<b id="stOppCur">0</b></div>
-            <div>Средняя<b id="stOppAvg">0</b></div>
-            <div>Символов<b id="stOppTotal">0</b></div>
-            <div>Сообщений<b id="stOppMsgs">0</b></div>
+        <div class="scorecard opp" id="statOpp">
+          <div class="sc-head"><span class="who" id="statNameOpp">Соперник</span><span class="badge-leader js-badge-record">Рекорд выше</span></div>
+          <div class="sc-platform" id="platOpp">Платформа: —</div>
+          <div class="sc-max"><b id="stOppMax">0</b><small class="js-max-label">симв/мин — максимум<br />(лучшее сообщение)</small></div>
+          <div class="sc-rows">
+            <div><span class="js-lab-last">Последнее</span><b id="stOppLast">—</b></div>
+            <div><span class="js-lab-avg">Средняя</span><b id="stOppAvg">0</b></div>
+            <div><span class="js-lab-total">Символов</span><b id="stOppTotal">0</b></div>
+            <div><span class="js-lab-msgs">Сообщений</span><b id="stOppMsgs">0</b></div>
           </div>
         </div>
       </div>
 
       <div class="banner hidden" id="discBanner">
-        <span>⚠️ Соперник отключился. Соединение потеряно.</span>
+        <span id="discText">⚠️ Соперник отключился. Соединение потеряно.</span>
         <button class="btn btn-me btn-small" id="discBtn">Новая комната</button>
       </div>
 
       <div id="chat">
-        <div class="chat-empty" id="chatEmpty">Сообщений пока нет. Напиши что-нибудь первым — скорость уже считается с первой клавиши.</div>
+        <div class="chat-empty" id="chatEmpty">Сообщений пока нет. Напиши первое: время пойдёт с первой буквы и остановится в момент отправки.</div>
       </div>
 
       <div class="composer">
+        <div class="draft-line"><span class="timer" id="draftTimer">Время сообщения пойдёт с первой буквы</span><span id="draftChars"></span></div>
         <div class="paste-note" id="pasteNote"></div>
         <div class="composer-row">
           <textarea id="input" rows="1" placeholder="Пиши сюда…" maxlength="2000"></textarea>
@@ -393,8 +430,8 @@
     <!-- ======== RESET CONFIRM MODAL ======== -->
     <div class="overlay hidden" id="resetModal">
       <div class="modal">
-        <h3>Сбросить счёт?</h3>
-        <p>Скорость, символы и число сообщений обнулятся у обоих игроков. Сообщения в чате останутся.</p>
+        <h3 id="modalTitle">Сбросить счёт?</h3>
+        <p id="modalText">Скорость, символы и число сообщений обнулятся у обоих игроков. Сообщения в чате останутся.</p>
         <div class="row">
           <button class="btn btn-ghost" id="resetCancel">Отмена</button>
           <button class="btn btn-opp" id="resetConfirm">Сбросить</button>
@@ -410,43 +447,222 @@
   var PREFIX = "kypech-";
   var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   var BROKER_TIMEOUT_MS = 12000;
-  var STATS_SEND_MS = 250;
 
   function $(id){ return document.getElementById(id); }
   function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 
   /* ---------------- State ---------------- */
+  /* ---------------- i18n: Russian / English ---------------- */
+  var STR = {
+    ru: {
+      title: "Кто быстрее печатает",
+      heroTitle: 'Кто быстрее<br /><span class="a">печатает</span> <span class="b">?</span>',
+      heroText: "Чат один на один для двух телефонов. Общаетесь как обычно — а игра замеряет каждое сообщение: от первой буквы до отправки, и показывает рекорд каждого.",
+      createTitle: "🟢 Создать комнату",
+      createSub: "Ты — первый игрок. Создай комнату, получи код и отправь его второму.",
+      yourName: "Твоё имя",
+      hostPh: "Например, Антон",
+      guestPh: "Например, Марина",
+      createBtn: "Создать комнату", creating: "Создаём…",
+      joinTitle: "🟠 Войти по коду",
+      joinSub: "Ты — второй игрок. Введи код комнаты, который прислал первый.",
+      codeLabel: "Код комнаты",
+      joinBtn: "Подключиться", joining: "Подключаемся…",
+      howtoTitle: "Как считается скорость",
+      howto1: "Время сообщения считается от первой набранной буквы до нажатия «Отправить». Скорость сообщения — его длина, делённая на это время.",
+      howto2: "Наверху — не бегущая шкала, а максимум каждого: скорость его лучшего сообщения за игру. Рядом — последнее сообщение, средняя, символы и число сообщений.",
+      howto3: "У каждого игрока подписана платформа, с которой он печатает: устройство, система и браузер. Та же подпись стоит у каждого сообщения в чате.",
+      howto4: "Вставленный текст (paste) в скорость не идёт и помечается в чате — читерить не выйдет.",
+      takeTitle: "Забрать игру с собой",
+      takeText1: 'Вся игра — один файл: код страницы и библиотека связи уже внутри, свой сервер не нужен — игроки соединяются напрямую, а знакомит их публичный сервис PeerJS. Скачай файл и положи его на любой хостинг статических страниц — например, GitHub Pages: создай репозиторий, загрузи файл под именем <code>index.html</code> и включи Pages в настройках (Settings → Pages → ветка main). Игра заработает по адресу вида <code>имя.github.io/репозиторий</code> — оттуда создавай комнату и присылай второму игроку её код.',
+      downloadBtn: "⬇ Скачать игру одним файлом (.html)",
+      takeText2: "Тот же файл можно просто открыть в браузере на компьютере — игра запустится и так, нужен только интернет: через него сервис PeerJS сводит игроков, а дальше сообщения идут напрямую между устройствами.",
+      waitCreatedTitle: "Комната создана!",
+      waitCreatedText: "Отправь второму игроку код комнаты. Как только он подключится, чат откроется сам.",
+      waitJoinTitle: "Подключаемся…",
+      waitJoinText: "Ищем комнату {code} и стучимся к сопернику.",
+      copyCode: "Копировать код", cancelWait: "Отменить и назад",
+      roomLabel: "Комната", resetBtn: "↺ Сброс счёта",
+      badgeRecord: "Рекорд выше",
+      maxLabel: "симв/мин — максимум<br />(лучшее сообщение)",
+      labLast: "Последнее", labAvg: "Средняя", labTotal: "Символов", labMsgs: "Сообщений",
+      discText: "⚠️ Соперник отключился. Соединение потеряно.", discBtn: "Новая комната",
+      chatEmpty: "Сообщений пока нет. Напиши первое: время пойдёт с первой буквы и остановится в момент отправки.",
+      draftIdle: "Время сообщения пойдёт с первой буквы",
+      inputPh: "Пиши сюда…", sendAria: "Отправить",
+      modalTitle: "Сбросить счёт?",
+      modalText: "Скорость, символы и число сообщений обнулятся у обоих игроков. Сообщения в чате останутся.",
+      modalCancel: "Отмена", modalConfirm: "Сбросить",
+      you: "Ты", youSuffix: " (ты)", opponent: "Соперник",
+      cpmUnit: " сим/мин", secUnit: " с", typedIn: "писал(а)", pasteChip: "вставка · вне зачёта",
+      charsWord: " симв.", timerRun: "⏱ Замер идёт: {t} — остановится при отправке",
+      leaderPrefix: "Рекорд выше у: ", leaderNone: "Рекорд появится после первого отправленного сообщения",
+      leaderTie: "Рекорды равны — по {max} сим/мин",
+      typingSuffix: " печатает…", noConn: "Нет соединения с соперником",
+      platOppUnknown: "Платформа соперника: —",
+      dev_phone: "Телефон", dev_tablet: "Планшет", dev_computer: "Компьютер",
+      errName: "Сначала введи своё имя — соперник должен знать, с кем играет.",
+      errCodeLen: "Код комнаты — 6 символов. Проверь код, который прислал первый игрок.",
+      errLib: "Не удалось загрузить библиотеку связи (PeerJS). Проверь интернет и обнови страницу.",
+      errWebrtc: "Браузер не поддерживает WebRTC-соединение. Попробуй другой браузер.",
+      errBrokerCreate: "Сервер PeerJS не отвечает — не удалось создать комнату. Проверь интернет и попробуй ещё раз.",
+      errBrokerJoin: "Не удалось подключиться: сервер PeerJS не отвечает или комната недоступна. Проверь интернет и код, затем попробуй ещё раз.",
+      errRoomNotFound: "Комната с таким кодом не найдена. Возможно, первый игрок ещё не создал её или уже закрыл страницу. Проверь код и попробуй снова.",
+      errRetry: "Не удалось подключиться. Попробуй ещё раз.",
+      errNetwork: "Сервер PeerJS сейчас недоступен — соединение не установилось. Проверь интернет и попробуй через минуту.",
+      errIncompat: "Этот браузер не поддерживает WebRTC. Открой страницу в современном Chrome, Safari или Firefox.",
+      connectedToast: "Соединение установлено!",
+      inGame: " в игре", oppDisconnected: "Соперник отключился",
+      oppResetToast: "Соперник сбросил счёт", resetDoneToast: "Счёт сброшен у обоих",
+      pasteNote: "Вставленный текст в скорость не засчитывается и будет помечен в чате.",
+      copyOk: "Код комнаты скопирован", copyFail: "Не вышло скопировать — скопируй вручную",
+      downloadToast: "Файл игры скачан — это вся игра целиком",
+      invitedSub: "Тебя пригласили в комнату {code}. Введи своё имя — и подключайся."
+    },
+    en: {
+      title: "Who Types Faster",
+      heroTitle: 'Who types<br /><span class="a">faster</span> <span class="b">?</span>',
+      heroText: "A one-on-one chat for two phones. Chat as usual — the game times every message from the first letter to the moment you send it, and shows each player's best record.",
+      createTitle: "🟢 Create a room",
+      createSub: "You are the first player. Create a room, get the code and send it to the second player.",
+      yourName: "Your name",
+      hostPh: "For example, Anton",
+      guestPh: "For example, Marina",
+      createBtn: "Create room", creating: "Creating…",
+      joinTitle: "🟠 Join with a code",
+      joinSub: "You are the second player. Enter the room code the first player sent you.",
+      codeLabel: "Room code",
+      joinBtn: "Join", joining: "Connecting…",
+      howtoTitle: "How speed is measured",
+      howto1: "A message is timed from the first letter you type until you tap Send. Its speed is its length divided by that time.",
+      howto2: "At the top there is no running bar — just each player's maximum: the speed of their best message of the game. Next to it: the last message, the average, characters and message count.",
+      howto3: "Each player is labeled with the platform they type from: device, system and browser. The same label is stamped on every chat message.",
+      howto4: "Pasted text does not count toward speed and is marked in the chat — no cheating.",
+      takeTitle: "Take the game with you",
+      takeText1: 'The whole game is a single file: the page code and the connection library are already inside, no server of your own is needed — players connect directly, introduced by the public PeerJS service. Download the file and put it on any static hosting — for example GitHub Pages: create a repository, upload the file as <code>index.html</code> and enable Pages in settings (Settings → Pages → main branch). The game will run at an address like <code>name.github.io/repository</code> — create a room there and send its code to the second player.',
+      downloadBtn: "⬇ Download the game as one file (.html)",
+      takeText2: "You can also just open the same file in a computer browser — the game runs that way too, it only needs internet: PeerJS introduces the players through it, and then messages go directly between the devices.",
+      waitCreatedTitle: "Room created!",
+      waitCreatedText: "Send the room code to the second player. As soon as they connect, the chat opens by itself.",
+      waitJoinTitle: "Connecting…",
+      waitJoinText: "Looking for room {code} and knocking on the opponent's door.",
+      copyCode: "Copy code", cancelWait: "Cancel and go back",
+      roomLabel: "Room", resetBtn: "↺ Reset score",
+      badgeRecord: "Higher record",
+      maxLabel: "chars/min — maximum<br />(best message)",
+      labLast: "Last", labAvg: "Average", labTotal: "Characters", labMsgs: "Messages",
+      discText: "⚠️ The opponent disconnected. The connection is lost.", discBtn: "New room",
+      chatEmpty: "No messages yet. Write the first one: the timer starts at the first letter and stops the moment you send it.",
+      draftIdle: "The message timer starts at the first letter",
+      inputPh: "Type here…", sendAria: "Send",
+      modalTitle: "Reset the score?",
+      modalText: "Speed, characters and message counts will be zeroed for both players. Chat messages will stay.",
+      modalCancel: "Cancel", modalConfirm: "Reset",
+      you: "You", youSuffix: " (you)", opponent: "Opponent",
+      cpmUnit: " chars/min", secUnit: " s", typedIn: "typed in", pasteChip: "paste · doesn't count",
+      charsWord: " chars", timerRun: "⏱ Timing: {t} — stops when you send",
+      leaderPrefix: "Best record: ", leaderNone: "The record appears after the first sent message",
+      leaderTie: "Records are tied — {max} chars/min each",
+      typingSuffix: " is typing…", noConn: "No connection to the opponent",
+      platOppUnknown: "Opponent's platform: —",
+      dev_phone: "Phone", dev_tablet: "Tablet", dev_computer: "Computer",
+      errName: "Enter your name first — your opponent should know who they are playing with.",
+      errCodeLen: "The room code is 6 characters. Check the code the first player sent you.",
+      errLib: "Could not load the connection library (PeerJS). Check your internet and reload the page.",
+      errWebrtc: "This browser does not support WebRTC connections. Try another browser.",
+      errBrokerCreate: "The PeerJS server is not responding — the room could not be created. Check your internet and try again.",
+      errBrokerJoin: "Could not connect: the PeerJS server is not responding or the room is unavailable. Check your internet and the code, then try again.",
+      errRoomNotFound: "No room with this code was found. The first player may not have created it yet or may have closed the page. Check the code and try again.",
+      errRetry: "Could not connect. Try again.",
+      errNetwork: "The PeerJS server is unavailable right now — the connection was not established. Check your internet and try again in a minute.",
+      errIncompat: "This browser does not support WebRTC. Open the page in a modern Chrome, Safari or Firefox.",
+      connectedToast: "Connected!",
+      inGame: " joined the game", oppDisconnected: "The opponent disconnected",
+      oppResetToast: "The opponent reset the score", resetDoneToast: "Score reset for both",
+      pasteNote: "Pasted text does not count toward speed and will be marked in the chat.",
+      copyOk: "Room code copied", copyFail: "Copying failed — copy it manually",
+      downloadToast: "Game file downloaded — that is the whole game",
+      invitedSub: "You were invited to room {code}. Enter your name — and join."
+    }
+  };
+  var LANG = "ru";
+  function t(key){ return (STR[LANG] && STR[LANG][key]) || STR.ru[key] || key; }
+
+  /* ---------------- Platform detection ----------------
+     Fixed once at load: device type, OS and browser of this player.
+     Shared with the opponent in hello/stats/chat, shown in the
+     scoreboard and stamped on every chat message. */
+  function detectPlatform(){
+    var ua = navigator.userAgent || "";
+    var plat = navigator.platform || "";
+    var touch = navigator.maxTouchPoints || 0;
+    var d = "computer", os = "";
+    if (/iPhone/i.test(ua)){ d = "phone"; os = "iPhone (iOS)"; }
+    else if (/iPad/i.test(ua) || (plat === "MacIntel" && touch > 1)){ d = "tablet"; os = "iPad (iPadOS)"; }
+    else if (/Android/i.test(ua)){ d = /Mobile/i.test(ua) ? "phone" : "tablet"; os = "Android"; }
+    else if (/Windows/i.test(ua)){ os = "Windows"; }
+    else if (/CrOS/i.test(ua)){ os = "ChromeOS"; }
+    else if (/Macintosh|Mac OS X/i.test(ua)){ os = "Mac (macOS)"; }
+    else if (/Linux/i.test(ua)){ os = "Linux"; }
+    var br = "";
+    if (/YaBrowser\//.test(ua)) br = "Yandex Browser";
+    else if (/Edg\//.test(ua)) br = "Edge";
+    else if (/OPR\/|Opera/i.test(ua)) br = "Opera";
+    else if (/Firefox\//.test(ua)) br = "Firefox";
+    else if (/Chrome\//.test(ua)) br = "Chrome";
+    else if (/Safari\//.test(ua)) br = "Safari";
+    return { d: d, os: os, br: br };
+  }
+  function platIcon(d){ return d === "phone" ? "\uD83D\uDCF1" : (d === "tablet" ? "\uD83D\uDCF2" : "\uD83D\uDDA5\uFE0F"); }
+  // p: {d, os, br} object (or a plain string from an older build)
+  function platformText(p){
+    if (!p) return "";
+    if (typeof p === "string") return p;
+    var parts = [t("dev_" + (p.d || "computer"))];
+    if (p.os) parts.push(p.os);
+    if (p.br) parts.push(p.br);
+    return parts.join(" · ");
+  }
+  function platformWire(){ return { d: MY_PLATFORM.d, os: MY_PLATFORM.os, br: MY_PLATFORM.br }; }
+  function normPlatform(p){
+    if (!p) return "";
+    if (typeof p === "string") return p.slice(0, 60);
+    return { d: String(p.d || "computer").slice(0, 12), os: String(p.os || "").slice(0, 30), br: String(p.br || "").slice(0, 30) };
+  }
+  var MY_PLATFORM = detectPlatform();
+
   var S = {
     role: null,            // 'host' | 'guest'
     peer: null, conn: null, connected: false,
     myName: "", oppName: "",
     code: "",
     me: freshStats(),
-    opp: { name:"", cur:0, avg:0, total:0, msgs:0, typing:false },
-    draftPasted: false,
-    lastStatsSent: "",
+    opp: { name:"", max:0, last:0, lastSec:0, avg:0, total:0, msgs:0, typing:false, typingAt:0, platform:"" },
+    // Current draft measurement: starts at the FIRST typed letter,
+    // stops at send. Nothing is scored live.
+    draft: { startAt: 0, pasted: false },
+    lastTypingSentAt: 0, lastTypingState: false,
     brokerTimer: null
   };
-  function freshStats(){ return { total:0, activeMs:0, lastKeyAt:0, msgs:0, events:[] }; }
+  function freshStats(){ return { total:0, totalMs:0, msgs:0, max:0, last:0, lastSec:0 }; }
 
-  function curSpeed(st){
-    var now = Date.now(), from = now - 10000, sum = 0, kept = [];
-    for (var i=0;i<st.events.length;i++){
-      if (st.events[i].t >= from){ sum += st.events[i].n; kept.push(st.events[i]); }
-    }
-    st.events = kept;
-    return Math.round(sum * 6); // chars per 10s -> per minute
-  }
   function avgSpeed(st){
-    if (!st.total || st.activeMs < 500) return 0;
-    return Math.round(st.total / (st.activeMs/60000));
+    if (!st.total || st.totalMs < 300) return 0;
+    return Math.round(st.total / (st.totalMs/60000));
   }
-  function registerTyped(n){
-    var now = Date.now();
-    if (S.me.lastKeyAt){ S.me.activeMs += Math.min(now - S.me.lastKeyAt, 2000); }
-    S.me.lastKeyAt = now;
-    S.me.total += n;
-    S.me.events.push({ t: now, n: n });
+  function fmtSec(ms){
+    var sec = ms/1000;
+    return (sec < 10 ? sec.toFixed(1) : Math.round(sec)) + t("secUnit");
+  }
+  // Called on every real character insertion into the draft.
+  function noteTyped(){
+    if (!S.draft.startAt){ S.draft.startAt = Date.now(); }
+    maybeSendTyping();
+    renderDraftLine();
+  }
+  function resetDraft(){
+    S.draft.startAt = 0;
+    S.draft.pasted = false;
   }
 
   /* ---------------- UI helpers ---------------- */
@@ -475,7 +691,7 @@
       tmp.value = text; tmp.style.position="fixed"; tmp.style.opacity="0";
       document.body.appendChild(tmp); tmp.select();
       try { document.execCommand("copy"); done(); }
-      catch(e){ toast("Не вышло скопировать — скопируй вручную"); }
+      catch(e){ toast(t("copyFail")); }
       document.body.removeChild(tmp);
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
@@ -483,7 +699,7 @@
     } else { fallback(); }
   }
   function fmtTime(ts){
-    return new Date(ts).toLocaleTimeString("ru-RU", { hour:"2-digit", minute:"2-digit" });
+    return new Date(ts).toLocaleTimeString(LANG === "en" ? "en-US" : "ru-RU", { hour:"2-digit", minute:"2-digit" });
   }
 
   /* ---------------- PeerJS loading (fallback CDN) ---------------- */
@@ -512,35 +728,36 @@
 
   /* ---------------- Host flow ---------------- */
   function setBusy(b){
+    S.busyState = b;
     $("createBtn").disabled = b; $("joinBtn").disabled = b;
-    $("createBtn").textContent = b && S.role==="host" ? "Создаём…" : "Создать комнату";
-    $("joinBtn").textContent = b && S.role==="guest" ? "Подключаемся…" : "Подключиться";
+    $("createBtn").textContent = b && S.role==="host" ? t("creating") : t("createBtn");
+    $("joinBtn").textContent = b && S.role==="guest" ? t("joining") : t("joinBtn");
   }
 
   function createRoom(){
     var name = $("hostName").value.trim();
-    if (!name){ startError("Сначала введи своё имя — соперник должен знать, с кем играет."); $("hostName").focus(); return; }
+    if (!name){ startError(t("errName")); $("hostName").focus(); return; }
     startError(null);
     S.role = "host"; S.myName = name.slice(0,20); S.code = makeCode();
     setBusy(true);
     ensurePeerLib(function(ok){
-      if (!ok){ brokerFail("Не удалось загрузить библиотеку связи (PeerJS). Проверь интернет и обнови страницу."); return; }
+      if (!ok){ brokerFail(t("errLib")); return; }
       var peer;
       try { peer = new Peer(peerIdFor(S.code)); }
-      catch(e){ brokerFail("Браузер не поддерживает WebRTC-соединение. Попробуй другой браузер."); return; }
+      catch(e){ brokerFail(t("errWebrtc")); return; }
       S.peer = peer;
       clearTimeout(S.brokerTimer);
       S.brokerTimer = setTimeout(function(){
         if (!S.peer || !S.peer.open){
-          brokerFail("Сервер PeerJS не отвечает — не удалось создать комнату. Проверь интернет и попробуй ещё раз.");
+          brokerFail(t("errBrokerCreate"));
         }
       }, BROKER_TIMEOUT_MS);
 
       peer.on("open", function(){
         clearTimeout(S.brokerTimer);
         setBusy(false);
-        $("waitTitle").textContent = "Комната создана!";
-        $("waitText").textContent = "Отправь второму игроку код комнаты. Как только он подключится, чат откроется сам.";
+        $("waitTitle").textContent = t("waitCreatedTitle");
+        $("waitText").textContent = t("waitCreatedText");
         $("waitCode").textContent = S.code;
         $("waitCodeBlock").classList.remove("hidden");
         showScreen("wait");
@@ -555,21 +772,21 @@
   function joinRoom(){
     var name = $("guestName").value.trim();
     var code = $("joinCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
-    if (!name){ startError("Сначала введи своё имя — соперник должен знать, с кем играет."); $("guestName").focus(); return; }
-    if (code.length !== 6){ startError("Код комнаты — 6 символов. Проверь код, который прислал первый игрок."); $("joinCode").focus(); return; }
+    if (!name){ startError(t("errName")); $("guestName").focus(); return; }
+    if (code.length !== 6){ startError(t("errCodeLen")); $("joinCode").focus(); return; }
     startError(null);
     S.role = "guest"; S.myName = name.slice(0,20); S.code = code;
     setBusy(true);
     ensurePeerLib(function(ok){
-      if (!ok){ brokerFail("Не удалось загрузить библиотеку связи (PeerJS). Проверь интернет и обнови страницу."); return; }
+      if (!ok){ brokerFail(t("errLib")); return; }
       var peer;
       try { peer = new Peer(); }
-      catch(e){ brokerFail("Браузер не поддерживает WebRTC-соединение. Попробуй другой браузер."); return; }
+      catch(e){ brokerFail(t("errWebrtc")); return; }
       S.peer = peer;
       clearTimeout(S.brokerTimer);
       S.brokerTimer = setTimeout(function(){
         if (!S.connected){
-          brokerFail("Не удалось подключиться: сервер PeerJS не отвечает или комната недоступна. Проверь интернет и код, затем попробуй ещё раз.");
+          brokerFail(t("errBrokerJoin"));
         }
       }, BROKER_TIMEOUT_MS + 4000);
 
@@ -580,8 +797,8 @@
       peer.on("error", function(err){ onPeerError(err); });
       peer.on("disconnected", function(){ try{ peer.reconnect(); }catch(e){} });
     });
-    $("waitTitle").textContent = "Подключаемся…";
-    $("waitText").textContent = "Ищем комнату " + S.code + " и стучимся к сопернику.";
+    $("waitTitle").textContent = t("waitJoinTitle");
+    $("waitText").textContent = t("waitJoinText").replace("{code}", S.code);
     $("waitCodeBlock").classList.add("hidden");
     showScreen("wait");
   }
@@ -589,17 +806,17 @@
   function onPeerError(err){
     var type = err && err.type ? err.type : "";
     if (type === "peer-unavailable"){
-      brokerFail("Комната с таким кодом не найдена. Возможно, первый игрок ещё не создал её или уже закрыл страницу. Проверь код и попробуй снова.");
+      brokerFail(t("errRoomNotFound"));
     } else if (type === "unavailable-id"){
       // Host id collision: regenerate code and retry silently once.
       if (S.role === "host"){ S.code = makeCode(); try{ S.peer.destroy(); }catch(e){} S.peer=null; createRoomRetry(); }
-      else brokerFail("Не удалось подключиться. Попробуй ещё раз.");
+      else brokerFail(t("errRetry"));
     } else if (type === "network" || type === "server-error" || type === "socket-error" || type === "socket-closed"){
       if (!S.connected){
-        brokerFail("Сервер PeerJS сейчас недоступен — соединение не установилось. Проверь интернет и попробуй через минуту.");
+        brokerFail(t("errNetwork"));
       } else { showDisconnected(); }
     } else if (type === "browser-incompatible"){
-      brokerFail("Этот браузер не поддерживает WebRTC. Открой страницу в современном Chrome, Safari или Firefox.");
+      brokerFail(t("errIncompat"));
     }
     // other errors (e.g. negotiation) surface via conn close handling
   }
@@ -618,9 +835,9 @@
       S.connected = true;
       clearTimeout(S.brokerTimer);
       $("discBanner").classList.add("hidden");
-      send({ type:"hello", name: S.myName });
+      send({ type:"hello", name: S.myName, platform: platformWire() });
       enterGame();
-      toast("Соединение установлено!");
+      toast(t("connectedToast"));
     });
     conn.on("data", function(data){ onData(data); });
     conn.on("close", function(){ onConnLost(); });
@@ -636,7 +853,7 @@
   }
   function showDisconnected(){
     $("discBanner").classList.remove("hidden");
-    sysMsg("Соперник отключился");
+    sysMsg(t("oppDisconnected"));
   }
   function send(obj){
     if (S.conn && S.connected){ try{ S.conn.send(obj); }catch(e){} }
@@ -645,22 +862,31 @@
   function onData(data){
     if (!data || typeof data !== "object") return;
     if (data.type === "hello"){
-      S.oppName = String(data.name || "Соперник").slice(0,20);
+      S.oppName = String(data.name || t("opponent")).slice(0,20);
       S.opp.name = S.oppName;
-      sysMsg(S.oppName + " в игре");
+      if (data.platform) S.opp.platform = normPlatform(data.platform);
+      sysMsg(S.oppName + t("inGame") + (S.opp.platform ? " · " + platformText(S.opp.platform) : ""));
+      forceStatsSend();
       renderStats();
     } else if (data.type === "stats"){
-      S.opp.name = String(data.name || S.oppName || "Соперник").slice(0,20);
+      S.opp.name = String(data.name || S.oppName || t("opponent")).slice(0,20);
       S.oppName = S.opp.name;
-      S.opp.cur = +data.cur || 0; S.opp.avg = +data.avg || 0;
+      S.opp.max = +data.max || 0; S.opp.last = +data.last || 0; S.opp.lastSec = +data.lastSec || 0;
+      S.opp.avg = +data.avg || 0;
       S.opp.total = +data.total || 0; S.opp.msgs = +data.msgs || 0;
+      if (data.platform) S.opp.platform = normPlatform(data.platform);
+      renderStats();
+    } else if (data.type === "typing"){
       S.opp.typing = !!data.typing;
+      S.opp.typingAt = Date.now();
       renderStats();
     } else if (data.type === "chat"){
-      addMessage(false, String(data.name || S.oppName || "Соперник"), String(data.text || ""), +data.ts || Date.now(), !!data.pasted, +data.cpm || 0);
+      if (data.platform){ S.opp.platform = normPlatform(data.platform); }
+      addMessage(false, String(data.name || S.oppName || t("opponent")), String(data.text || ""), +data.ts || Date.now(), !!data.pasted, +data.cpm || 0, +data.sec || 0, data.platform ? normPlatform(data.platform) : S.opp.platform);
+      renderStats();
     } else if (data.type === "reset"){
       doReset(false);
-      toast("Соперник сбросил счёт");
+      toast(t("oppResetToast"));
     }
   }
 
@@ -678,15 +904,17 @@
     chat.appendChild(e);
     chat.scrollTop = chat.scrollHeight;
   }
-  function addMessage(mine, name, text, ts, pasted, cpm){
+  function addMessage(mine, name, text, ts, pasted, cpm, sec, platform){
     var chat = $("chat");
     var empty = $("chatEmpty"); if (empty) empty.remove();
     var m = el("div", "msg " + (mine ? "me" : "opp"));
     m.appendChild(el("div", "meta", name + " · " + fmtTime(ts)));
     m.appendChild(el("div", "bubble", text));
     var foot = el("div", "foot");
-    if (cpm > 0){ foot.appendChild(el("span", "chip", cpm + " сим/мин")); }
-    if (pasted){ foot.appendChild(el("span", "chip paste", "вставка · вне зачёта")); }
+    if (cpm > 0){ foot.appendChild(el("span", "chip", cpm + t("cpmUnit"))); }
+    if (sec > 0){ foot.appendChild(el("span", "chip", t("typedIn") + " " + fmtSec(sec*1000))); }
+    if (pasted){ foot.appendChild(el("span", "chip paste", t("pasteChip"))); }
+    if (platform){ foot.appendChild(el("span", "chip", platformText(platform))); }
     if (foot.childNodes.length) m.appendChild(foot);
     chat.appendChild(m);
     chat.scrollTop = chat.scrollHeight;
@@ -696,14 +924,28 @@
     var inp = $("input");
     var text = inp.value.trim();
     if (!text) return;
-    var cpm = curSpeed(S.me);
+    // Measurement: from the first typed letter of this draft to this send.
+    var now = Date.now();
+    var elapsedMs = S.draft.startAt ? (now - S.draft.startAt) : 0;
+    var pasted = S.draft.pasted;
+    var cpm = 0, sec = 0;
+    if (!pasted && elapsedMs >= 300){
+      sec = elapsedMs/1000;
+      cpm = Math.round(text.length / (elapsedMs/60000));
+      S.me.total += text.length;
+      S.me.totalMs += elapsedMs;
+      S.me.last = cpm; S.me.lastSec = sec;
+      if (cpm > S.me.max) S.me.max = cpm;
+    }
     S.me.msgs++;
-    addMessage(true, S.myName, text, Date.now(), S.draftPasted, cpm);
-    send({ type:"chat", name: S.myName, text: text, ts: Date.now(), pasted: S.draftPasted, cpm: cpm });
+    addMessage(true, S.myName, text, now, pasted, cpm, sec, MY_PLATFORM);
+    send({ type:"chat", name: S.myName, text: text, ts: now, pasted: pasted, cpm: cpm, sec: sec, platform: platformWire() });
     inp.value = "";
-    S.draftPasted = false;
+    resetDraft();
+    sendTyping(false);
     $("pasteNote").textContent = "";
     autoGrow();
+    renderDraftLine();
     renderStats(); forceStatsSend();
     inp.focus();
   }
@@ -714,104 +956,146 @@
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 120) + "px";
   }
+  // The draft timer starts on the very first inserted character
+  // (beforeinput fires before the character lands) and stops at send.
+  input.addEventListener("beforeinput", function(e){
+    var it = e.inputType || "";
+    if (it === "insertText" || it === "insertCompositionText" || it === "insertLineBreak" || it === "insertParagraph"){
+      if (!S.draft.startAt) S.draft.startAt = Date.now();
+    }
+  });
   input.addEventListener("input", function(e){
     autoGrow();
-    var t = e.inputType || "";
-    if (t === "insertText" || t === "insertCompositionText"){
-      var n = e.data ? e.data.length : 1;
-      registerTyped(n);
-    } else if (t === "insertFromPaste" || t === "insertFromDrop" || t === "insertFromPasteAsQuotation"){
-      S.draftPasted = true;
-      $("pasteNote").textContent = "Вставленный текст в скорость не засчитывается и будет помечен в чате.";
-    } else if (t === "" ){
-      // Fallback for keyboards without inputType: count growth that is not a paste.
-      // (paste events are flagged separately in the 'paste' listener before input fires)
-      if (!S.justPasted){ registerTyped(1); }
+    var it = e.inputType || "";
+    if (it === "insertText" || it === "insertCompositionText"){
+      noteTyped();
+    } else if (it === "insertFromPaste" || it === "insertFromDrop" || it === "insertFromPasteAsQuotation"){
+      S.draft.pasted = true;
+      $("pasteNote").textContent = t("pasteNote");
+    } else if (it === ""){
+      // Fallback for keyboards without inputType: growth that is not a paste starts the timer.
+      if (!S.justPasted && input.value.length > 0){ noteTyped(); }
       S.justPasted = false;
     }
-    // deletions (deleteContentBackward etc.) intentionally add nothing
-    renderStats();
+    // Draft fully erased -> the next letter starts a fresh measurement.
+    if (input.value.length === 0){
+      var wasTyping = !!S.draft.startAt;
+      resetDraft();
+      $("pasteNote").textContent = "";
+      if (wasTyping) sendTyping(false);
+    }
+    renderDraftLine();
   });
   input.addEventListener("paste", function(){
     S.justPasted = true;
-    S.draftPasted = true;
-    $("pasteNote").textContent = "Вставленный текст в скорость не засчитывается и будет помечен в чате.";
+    S.draft.pasted = true;
+    $("pasteNote").textContent = t("pasteNote");
   });
   input.addEventListener("keydown", function(e){
     if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
   });
   $("sendBtn").addEventListener("click", sendMessage);
 
+  /* ---------------- Typing signal (event-driven, no live speed) ---------------- */
+  function sendTyping(on){
+    S.lastTypingState = on;
+    S.lastTypingSentAt = Date.now();
+    send({ type:"typing", typing: on });
+  }
+  function maybeSendTyping(){
+    // Refresh at most every 2.5s while a draft is being typed.
+    if (!S.lastTypingState || Date.now() - S.lastTypingSentAt > 2500){ sendTyping(true); }
+  }
+
+  /* ---------------- Draft timer line (updates once a second) ---------------- */
+  function renderDraftLine(){
+    var dt = $("draftTimer"), dc = $("draftChars");
+    if (!dt) return;
+    if (S.draft.startAt && input.value.length > 0){
+      dt.textContent = t("timerRun").replace("{t}", fmtSec(Date.now() - S.draft.startAt));
+      dt.classList.add("on");
+      dc.textContent = input.value.length + t("charsWord");
+    } else {
+      dt.textContent = t("draftIdle");
+      dt.classList.remove("on");
+      dc.textContent = "";
+    }
+  }
+  setInterval(function(){
+    if ($("screen-game").classList.contains("hidden")) return;
+    renderDraftLine();
+    // Opponent "typing" expires if no refresh arrived (e.g. draft erased silently).
+    if (S.opp.typing && Date.now() - S.opp.typingAt > 5000){ S.opp.typing = false; renderStats(); }
+  }, 500);
+
   /* ---------------- Stats sync + rendering ---------------- */
   function myPayload(){
     return {
-      type:"stats", name: S.myName,
-      cur: curSpeed(S.me), avg: avgSpeed(S.me),
-      total: S.me.total, msgs: S.me.msgs,
-      typing: input.value.length > 0 && (Date.now() - S.me.lastKeyAt < 2500)
+      type:"stats", name: S.myName, platform: platformWire(),
+      max: S.me.max, last: S.me.last, lastSec: S.me.lastSec, avg: avgSpeed(S.me),
+      total: S.me.total, msgs: S.me.msgs
     };
   }
-  function forceStatsSend(){
-    var p = myPayload(); S.lastStatsSent = JSON.stringify(p); send(p);
-  }
-  setInterval(function(){
-    if (!S.connected) { renderStats(); return; }
-    var p = myPayload();
-    var j = JSON.stringify(p);
-    if (j !== S.lastStatsSent){ S.lastStatsSent = j; send(p); }
-    renderStats();
-  }, STATS_SEND_MS);
+  function forceStatsSend(){ send(myPayload()); }
 
+  function lastText(st){
+    if (!st.msgs || !st.last) return "—";
+    return st.last + " · " + fmtSec(st.lastSec*1000);
+  }
   function renderStats(){
     if ($("screen-game").classList.contains("hidden")) return;
-    var myCur = curSpeed(S.me), myAvg = avgSpeed(S.me);
-    var opCur = S.opp.cur, opAvg = S.opp.avg;
-    var myName = S.myName || "Ты";
-    var opName = S.oppName || "Соперник";
+    var myName = S.myName || t("you");
+    var opName = S.oppName || t("opponent");
 
-    $("tugNameMe").textContent = myName + " (ты)";
-    $("tugNameOpp").textContent = opName;
-    $("tugCpmMe").textContent = myCur;
-    $("tugCpmOpp").textContent = opCur;
-
-    var total = myCur + opCur;
-    var share = total > 0 ? (myCur / total) * 100 : 50;
-    $("tugMe").style.width = share + "%";
-
+    // Leader is decided by the MAXIMUM (best message), not by live speed.
     var leader = null; // 'me' | 'opp'
-    if (total > 0 && myCur !== opCur){ leader = myCur > opCur ? "me" : "opp"; }
-    $("tugSideMe").classList.toggle("leader", leader === "me");
-    $("tugSideOpp").classList.toggle("leader", leader === "opp");
+    if (S.me.max > 0 || S.opp.max > 0){
+      if (S.me.max !== S.opp.max){ leader = S.me.max > S.opp.max ? "me" : "opp"; }
+    }
     $("statMe").classList.toggle("leader", leader === "me");
     $("statOpp").classList.toggle("leader", leader === "opp");
 
     var ll = $("leaderLine");
-    if (total === 0){ ll.textContent = "Начинайте печатать — шкала оживёт"; }
-    else if (leader === "me"){ ll.innerHTML = ""; ll.appendChild(document.createTextNode("Сейчас лидирует: ")); var s1=el("span","me", myName); ll.appendChild(s1); }
-    else if (leader === "opp"){ ll.innerHTML = ""; ll.appendChild(document.createTextNode("Сейчас лидирует: ")); var s2=el("span","opp", opName); ll.appendChild(s2); }
-    else { ll.textContent = "Ничья — скорость одинаковая"; }
-
-    $("typingLine").innerHTML = "";
-    if (S.connected && S.opp.typing){
-      var sp = el("span", null, opName + " печатает");
-      var d = el("span", "dots"); sp.appendChild(d);
-      $("typingLine").appendChild(sp);
-    } else if (!S.connected){
-      $("typingLine").textContent = "Нет соединения с соперником";
+    ll.innerHTML = "";
+    if (leader === "me"){
+      ll.appendChild(document.createTextNode(t("leaderPrefix")));
+      ll.appendChild(el("span", "me", myName + " — " + S.me.max + t("cpmUnit")));
+    } else if (leader === "opp"){
+      ll.appendChild(document.createTextNode(t("leaderPrefix")));
+      ll.appendChild(el("span", "opp", opName + " — " + S.opp.max + t("cpmUnit")));
+    } else if (S.me.max > 0 && S.me.max === S.opp.max){
+      ll.textContent = t("leaderTie").replace("{max}", S.me.max);
+    } else {
+      ll.textContent = t("leaderNone");
     }
 
-    $("statNameMe").textContent = myName;
+    var tl = $("typingLine");
+    tl.textContent = "";
+    if (S.connected && S.opp.typing){
+      tl.textContent = opName + t("typingSuffix");
+    } else if (!S.connected){
+      tl.textContent = t("noConn");
+    }
+
+    $("statNameMe").textContent = myName + t("youSuffix");
     $("statNameOpp").textContent = opName;
-    $("stMeCur").textContent = myCur; $("stMeAvg").textContent = myAvg;
+    $("platMe").textContent = platIcon(MY_PLATFORM.d) + " " + platformText(MY_PLATFORM);
+    $("platOpp").textContent = S.opp.platform ? ((typeof S.opp.platform === "object" && S.opp.platform.d) ? platIcon(S.opp.platform.d) + " " : "") + platformText(S.opp.platform) : t("platOppUnknown");
+    $("stMeMax").textContent = S.me.max;
+    $("stOppMax").textContent = S.opp.max;
+    $("stMeLast").textContent = lastText(S.me);
+    $("stOppLast").textContent = lastText(S.opp);
+    $("stMeAvg").textContent = avgSpeed(S.me);
+    $("stOppAvg").textContent = S.opp.avg;
     $("stMeTotal").textContent = S.me.total; $("stMeMsgs").textContent = S.me.msgs;
-    $("stOppCur").textContent = opCur; $("stOppAvg").textContent = opAvg;
     $("stOppTotal").textContent = S.opp.total; $("stOppMsgs").textContent = S.opp.msgs;
   }
 
   /* ---------------- Reset ---------------- */
   function doReset(notify){
     S.me = freshStats();
-    S.draftPasted = false;
+    resetDraft();
+    renderDraftLine();
     $("pasteNote").textContent = "";
     if (notify){ send({ type:"reset" }); }
     renderStats(); forceStatsSend();
@@ -821,7 +1105,7 @@
   $("resetConfirm").addEventListener("click", function(){
     $("resetModal").classList.add("hidden");
     doReset(true);
-    toast("Счёт сброшен у обоих");
+    toast(t("resetDoneToast"));
   });
   $("resetModal").addEventListener("click", function(e){
     if (e.target === this) this.classList.add("hidden");
@@ -840,11 +1124,11 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    toast("Файл игры скачан — это вся игра целиком");
+    toast(t("downloadToast"));
   });
   $("createBtn").addEventListener("click", createRoom);
   $("joinBtn").addEventListener("click", joinRoom);
-  $("copyCodeBtn").addEventListener("click", function(){ copyText(S.code, "Код комнаты скопирован"); });
+  $("copyCodeBtn").addEventListener("click", function(){ copyText(S.code, t("copyOk")); });
   $("cancelWaitBtn").addEventListener("click", function(){ window.location.assign(window.location.pathname); });
   $("discBtn").addEventListener("click", function(){ window.location.assign(window.location.pathname); });
   $("hostName").addEventListener("keydown", function(e){ if (e.key==="Enter") createRoom(); });
@@ -865,6 +1149,86 @@
     vv.addEventListener("scroll", onVV);
   }
 
+  /* ---------------- Language switching ---------------- */
+  function setLang(lang){
+    if (!STR[lang]) lang = "ru";
+    LANG = lang;
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    function setText(id, val){ var e = $(id); if (e) e.textContent = val; }
+    function setHTML(id, val){ var e = $(id); if (e) e.innerHTML = val; }
+    function setAll(sel, val, html){
+      var es = document.querySelectorAll(sel);
+      for (var i=0;i<es.length;i++){ if (html) es[i].innerHTML = val; else es[i].textContent = val; }
+    }
+    setHTML("heroTitle", t("heroTitle"));
+    setText("heroText", t("heroText"));
+    setText("createTitle", t("createTitle"));
+    setText("createSub", t("createSub"));
+    setText("hostNameLabel", t("yourName"));
+    setText("guestNameLabel", t("yourName"));
+    setText("joinTitle", t("joinTitle"));
+    setText("joinSub", t("joinSub"));
+    setText("joinCodeLabel", t("codeLabel"));
+    $("hostName").placeholder = t("hostPh");
+    $("guestName").placeholder = t("guestPh");
+    setText("howtoTitle", t("howtoTitle"));
+    setText("howto1", t("howto1")); setText("howto2", t("howto2"));
+    setText("howto3", t("howto3")); setText("howto4", t("howto4"));
+    setText("takeTitle", t("takeTitle"));
+    setHTML("takeText1", t("takeText1"));
+    setText("downloadLabel", t("downloadBtn"));
+    setHTML("takeText2", t("takeText2"));
+    setText("copyCodeBtn", t("copyCode"));
+    setText("cancelWaitBtn", t("cancelWait"));
+    setText("roomLabel", t("roomLabel"));
+    setText("resetBtn", t("resetBtn"));
+    setAll(".js-badge-record", t("badgeRecord"));
+    setAll(".js-max-label", t("maxLabel"), true);
+    setAll(".js-lab-last", t("labLast"));
+    setAll(".js-lab-avg", t("labAvg"));
+    setAll(".js-lab-total", t("labTotal"));
+    setAll(".js-lab-msgs", t("labMsgs"));
+    setText("discText", t("discText"));
+    setText("discBtn", t("discBtn"));
+    var ce = $("chatEmpty"); if (ce) ce.textContent = t("chatEmpty");
+    $("input").placeholder = t("inputPh");
+    $("sendBtn").setAttribute("aria-label", t("sendAria"));
+    setText("modalTitle", t("modalTitle"));
+    setText("modalText", t("modalText"));
+    setText("resetCancel", t("modalCancel"));
+    setText("resetConfirm", t("modalConfirm"));
+    var btns = document.querySelectorAll(".lang-btn");
+    for (var i=0;i<btns.length;i++){
+      btns[i].classList.toggle("on", btns[i].getAttribute("data-lang") === lang);
+    }
+    if (S.busyState){ setBusy(true); }
+    else { $("createBtn").textContent = t("createBtn"); $("joinBtn").textContent = t("joinBtn"); }
+    if (S.role === "host"){
+      setText("waitTitle", t("waitCreatedTitle"));
+      setText("waitText", t("waitCreatedText"));
+    } else if (S.role === "guest" && S.code){
+      setText("waitTitle", t("waitJoinTitle"));
+      setText("waitText", t("waitJoinText").replace("{code}", S.code));
+    }
+    renderStats();
+    renderDraftLine();
+  }
+  (function initLang(){
+    var initial = "ru";
+    try {
+      var q = new URLSearchParams(window.location.search);
+      var lp = (q.get("lang") || "").toLowerCase();
+      if (lp === "en" || lp === "ru"){ initial = lp; }
+      else if ((navigator.language || "").toLowerCase().indexOf("en") === 0){ initial = "en"; }
+    } catch(e){}
+    var btns = document.querySelectorAll(".lang-btn");
+    for (var i=0;i<btns.length;i++){
+      btns[i].addEventListener("click", function(){ setLang(this.getAttribute("data-lang")); });
+    }
+    setLang(initial);
+  })();
+
   /* ---------------- Deep link: ?room=CODE or #CODE ---------------- */
   (function initFromURL(){
     var code = "";
@@ -876,7 +1240,7 @@
     if (code && code.length >= 4){
       $("joinCode").value = code.slice(0,6);
       $("card-join").classList.add("hot");
-      $("card-join").querySelector(".sub").textContent = "Тебя пригласили в комнату " + code.slice(0,6) + ". Введи своё имя — и подключайся.";
+      $("card-join").querySelector(".sub").textContent = t("invitedSub").replace("{code}", code.slice(0,6));
       setTimeout(function(){ $("guestName").focus(); }, 60);
     }
   })();
