@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Кто быстрее печатает</title>
@@ -54,6 +54,7 @@
       #chat{ min-height:0; -webkit-overflow-scrolling:touch; }
       button{ cursor:pointer; }
       .hidden{ display:none !important; }
+      body.locked{ overflow:hidden; }
       .lang-switch{ display:flex; gap:6px; justify-content:flex-end; margin-bottom:4px; }
       .lang-btn{
         border:1px solid var(--line); background:var(--panel); color:var(--muted);
@@ -138,7 +139,18 @@
       .linkrow .btn{ flex:0 0 auto; }
 
       /* ---------- Game ---------- */
-      #screen-game{ display:flex; flex-direction:column; height:100vh; height:100dvh; width:100%; max-width:860px; margin:0 auto; overflow:hidden; }
+      /* App shell: pinned to the *visual* viewport (height + offset are fed from
+         JS via --vv-h / --vv-top), so the composer always sits right above the
+         on-screen keyboard on iOS and Android instead of sliding under it. */
+      #screen-game{
+        position:fixed; top:var(--vv-top, 0px); left:0; right:0; z-index:5;
+        height:var(--vv-h, 100dvh);
+        display:flex; flex-direction:column; width:100%; max-width:860px; margin:0 auto; overflow:hidden;
+        background:
+          radial-gradient(700px 340px at 12% -60px, rgba(166,226,46,.10), transparent 60%),
+          radial-gradient(700px 340px at 88% -60px, rgba(255,159,67,.10), transparent 60%),
+          var(--bg);
+      }
       .topbar{ padding:12px 14px 10px; background:linear-gradient(var(--bg), rgba(16,18,22,.92)); border-bottom:1px solid var(--line); }
       .roomline{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
       .roomchip{
@@ -268,27 +280,41 @@
         .btn{ min-height:50px; font-size:15px; }
         .waitbox{ padding:18px 2px; }
         .code-big{ font-size:34px; }
-        .topbar{ padding:8px 10px 6px; }
-        .roomline{ margin-bottom:6px; gap:6px; }
+        .topbar{ padding:6px 10px 5px; }
+        .roomline{ margin-bottom:5px; gap:6px; }
         .roomchip{ font-size:12px; padding:5px 10px; }
-        .btn-small{ min-height:34px; padding:6px 10px; font-size:12.5px; border-radius:10px; }
-        .scoreboard{ padding:8px 10px 0; gap:8px; }
-        .scorecard{ padding:8px 10px; border-radius:12px; }
-        .sc-head .who{ font-size:13px; }
-        .sc-platform{ font-size:11px; margin-bottom:4px; }
-        .sc-max b{ font-size:24px; }
-        .sc-max small{ font-size:10.5px; }
-        .sc-rows{ margin-top:6px; font-size:11px; gap:3px 8px; }
-        .sc-rows b{ font-size:13.5px; }
-        .leader-line{ font-size:13px; margin-top:6px; min-height:18px; }
-        .typing-line{ font-size:12.5px; min-height:17px; }
+        .btn-small{ min-height:32px; padding:5px 10px; font-size:12.5px; border-radius:10px; }
+        .scoreboard{ padding:6px 10px 0; gap:8px; }
+        .scorecard{ padding:7px 9px; border-radius:12px; }
+        .sc-head .who{ font-size:12.5px; }
+        .badge-leader{ font-size:9.5px; padding:2px 6px; }
+        .sc-platform{ font-size:10.5px; margin-bottom:3px; }
+        .sc-max{ gap:6px; }
+        .sc-max b{ font-size:21px; }
+        .sc-max small{ font-size:9.5px; line-height:1.2; }
+        .sc-rows{ margin-top:5px; font-size:9.5px; gap:3px 8px; }
+        .sc-rows b{ font-size:12.5px; }
+        .leader-line{ font-size:12.5px; margin-top:5px; min-height:16px; }
+        .typing-line{ font-size:12px; min-height:0; margin-top:1px; }
+        .typing-line:empty{ display:none; }
         .banner{ margin:8px 10px 0; padding:10px 12px; font-size:13.5px; }
         #chat{ padding:10px; gap:8px; }
         .msg{ max-width:88%; }
         .msg .bubble{ font-size:15.5px; padding:9px 12px; }
-        .composer{ padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
-        #input{ min-height:50px; padding:12px; }
+        .composer{ padding:7px 8px calc(7px + env(safe-area-inset-bottom)); }
+        .draft-line{ font-size:11.5px; min-height:15px; margin-bottom:3px; }
+        .paste-note:empty{ display:none; }
+        #input{ min-height:50px; max-height:84px; padding:12px; }
         #sendBtn{ width:50px; height:50px; }
+
+        /* Keyboard open: collapse the scoreboard to the essentials
+           (name, platform, maximum) so the chat keeps visible height
+           and the composer stays right above the keyboard. */
+        body.kb .sc-rows,
+        body.kb .leader-line,
+        body.kb .typing-line{ display:none; }
+        body.kb .scorecard{ padding:6px 9px; }
+        body.kb .topbar{ padding-bottom:2px; }
       }
     </style>
   </head>
@@ -676,7 +702,8 @@
     $("screen-start").classList.toggle("hidden", name!=="start");
     $("screen-wait").classList.toggle("hidden", name!=="wait");
     $("screen-game").classList.toggle("hidden", name!=="game");
-    if (name==="game"){ $("input").focus(); }
+    document.body.classList.toggle("locked", name==="game");
+    if (name==="game"){ syncShell(); $("input").focus(); }
   }
   function startError(msg){
     var e = $("startError");
@@ -1135,19 +1162,39 @@
   $("guestName").addEventListener("keydown", function(e){ if (e.key==="Enter") joinRoom(); });
   $("joinCode").addEventListener("keydown", function(e){ if (e.key==="Enter") joinRoom(); });
 
-  /* ---------------- Mobile keyboard: keep composer visible ---------------- */
-  if (window.visualViewport){
+  /* ---------------- App shell sizing: follow the visual viewport ----------------
+     The game screen is a fixed shell whose height and top offset come from
+     visualViewport, so when the on-screen keyboard opens (iOS Safari shifts
+     the visual viewport instead of resizing the layout one) the whole game —
+     chat and composer included — shrinks to the visible area and the input
+     stays right above the keyboard. While the keyboard is open, body.kb
+     collapses the scoreboard's secondary stats (see CSS). */
+  var maxVvH = 0;
+  function syncShell(){
     var vv = window.visualViewport;
-    var onVV = function(){
-      var g = $("screen-game");
-      if (!g.classList.contains("hidden")){
-        g.style.height = vv.height + "px";
-        var chat = $("chat"); chat.scrollTop = chat.scrollHeight;
-      }
-    };
-    vv.addEventListener("resize", onVV);
-    vv.addEventListener("scroll", onVV);
+    var h = vv ? vv.height : window.innerHeight;
+    var top = vv ? vv.offsetTop : 0;
+    var root = document.documentElement.style;
+    root.setProperty("--vv-h", Math.round(h) + "px");
+    root.setProperty("--vv-top", Math.round(top) + "px");
+    if (h > maxVvH) maxVvH = h;
+    // Keyboard open = the visual viewport lost a big chunk of its full height
+    // (works both when only the visual viewport shrinks and when the layout
+    // viewport itself resizes, where innerHeight shrinks along).
+    var kb = (maxVvH - h) > 140;
+    document.body.classList.toggle("kb", kb);
+    var g = $("screen-game");
+    if (g && !g.classList.contains("hidden")){
+      var chat = $("chat"); chat.scrollTop = chat.scrollHeight;
+    }
   }
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", syncShell);
+    window.visualViewport.addEventListener("scroll", syncShell);
+  }
+  window.addEventListener("resize", syncShell);
+  window.addEventListener("orientationchange", function(){ setTimeout(function(){ maxVvH = 0; syncShell(); }, 80); });
+  syncShell();
 
   /* ---------------- Language switching ---------------- */
   function setLang(lang){
