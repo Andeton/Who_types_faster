@@ -478,33 +478,131 @@
         #input{ min-height:50px; max-height:84px; padding:12px 14px; }
         #sendBtn{ width:50px; height:50px; }
       }
+
+      /* ---------- HOME REDESIGN v10: strictly by the approved mock ----------
+         One screen on a phone: TYPE BATTLE in one line, podium Top-3 right
+         under it (empty slots included), All players dropdown, stats strip,
+         one compact nickname row, big PLAY SOLO pill, Create / Join cards
+         side by side, language pills at the bottom. ID-scoped so it wins
+         over the generic desktop/mobile rules above. */
+      #screen-start{ max-width:780px; padding:12px 12px 30px; }
+      #screen-start .home-grid{ display:flex; flex-direction:column; gap:10px; }
+      #screen-start .hero{ padding:2px 2px 0; }
+      #screen-start .hero h1{
+        font-size:clamp(31px, 8.6vw, 54px); line-height:1.02; margin:0; white-space:nowrap;
+        color:var(--me); font-style:italic; text-shadow:0 0 30px rgba(198,245,46,.30);
+      }
+      #screen-start .hero h1 .a{ color:var(--me); text-shadow:none; }
+      #screen-start .hero h1 .b{ color:var(--me); }
+      #screen-start .hero p{ font-size:12.5px; line-height:1.35; margin:5px 0 0; max-width:none; font-weight:700; }
+      #screen-start .lb-panel{
+        padding:12px 12px 13px; border-radius:18px;
+        border-color:rgba(166,120,255,.55);
+        box-shadow:0 0 0 1px rgba(166,120,255,.18), 0 14px 34px rgba(90,40,220,.16);
+      }
+      #screen-start .lb-head h3{
+        text-align:center; color:var(--opp); font-size:12.5px; letter-spacing:.20em;
+        text-transform:uppercase; font-weight:700;
+      }
+      #screen-start .lb-sub{ display:none; }
+      #screen-start .lb-podium{ margin-top:16px; gap:8px; }
+      #screen-start .pod{ border-radius:14px; padding:10px 4px 9px; background:#171231; }
+      #screen-start .pod.p1{ padding:14px 4px 11px; }
+      #screen-start .pod-av{ border-radius:14px; width:46px; height:46px; margin:6px auto 5px; }
+      #screen-start .pod.p1 .pod-av{ width:56px; height:56px; }
+      #screen-start .pod.empty{ border-style:dashed; }
+      #screen-start .pod.empty .pod-av{
+        background:var(--bg2); color:var(--muted); border:1.5px dashed var(--line);
+        font-family:"Manrope",sans-serif; font-weight:800;
+      }
+      #screen-start .pod.empty .pod-nick{ color:var(--muted); font-size:12px; }
+      #screen-start .pod.empty .pod-cpm{ color:var(--muted); }
+      #screen-start .lb-empty-note{
+        color:var(--muted); font-weight:700; font-size:12.5px; text-align:center;
+        margin:9px auto 0; line-height:1.4;
+      }
+      #screen-start .lb-all-toggle{
+        display:flex; margin-top:10px; min-height:42px; padding:8px 13px;
+        font-family:"Unbounded",sans-serif; font-size:14px; font-weight:700;
+        border-color:rgba(166,120,255,.5); border-radius:12px; background:rgba(140,82,255,.07);
+      }
+      #screen-start .lb-rest{ max-height:264px; }
+      #screen-start .lb-stats{ margin-top:10px; padding:9px 6px 10px; border-radius:13px; gap:5px; }
+      #screen-start .lb-stat-lab{ font-size:8.8px; letter-spacing:.04em; }
+      #screen-start .lb-stat b{ font-size:17px; margin-top:3px; }
+      #screen-start .lb-stat #lbLeaderVal{ font-size:13px; }
+      #screen-start .lb-leader-wins{ font-size:11px; margin-top:1px; }
+      #screen-start .lb-pairs{ margin-top:12px; }
+      #screen-start .lb-nickrow{ display:flex; flex-direction:row; align-items:center; gap:8px; margin-top:10px; }
+      #screen-start .lb-nickrow label.f{ flex:1; min-width:0; gap:0; }
+      #screen-start .lb-nickrow label.f > span{ display:none; }
+      #screen-start .lb-nickrow input[type="text"]{
+        min-height:40px; height:40px; padding:8px 12px; font-size:15px; border-radius:11px;
+      }
+      #screen-start .lb-nickrow .btn{
+        flex:0 0 auto; width:auto; min-height:40px; height:40px; padding:8px 15px;
+        font-size:14px; border-radius:11px;
+      }
+      #screen-start .play-solo{
+        width:100%; min-height:54px; border:none; border-radius:999px;
+        background:linear-gradient(135deg,#dcff66,var(--me)); color:var(--me-ink);
+        font-family:"Unbounded",sans-serif; font-size:16.5px; font-weight:800;
+        text-transform:uppercase; letter-spacing:.03em;
+        box-shadow:0 12px 30px rgba(198,245,46,.28);
+        display:flex; align-items:center; justify-content:center; gap:8px;
+      }
+      #screen-start .play-solo:active{ transform:scale(.985); }
+      #screen-start .cards{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      #screen-start .card{ padding:12px; gap:8px; border-radius:16px; }
+      #screen-start #card-create{ border-color:rgba(166,120,255,.6); }
+      #screen-start #card-join{ border-color:rgba(198,245,46,.55); }
+      #screen-start .card h2{ font-size:13px; line-height:1.25; }
+      #screen-start .card .sub{ font-size:11.5px; line-height:1.35; }
+      #screen-start .card label.f{ gap:0; }
+      #screen-start .card label.f > span{ display:none; }
+      #screen-start .card input[type="text"]{
+        min-height:40px; height:40px; padding:8px 11px; font-size:15px; border-radius:11px;
+      }
+      #screen-start .card input.code-in{ font-size:17px; min-height:40px; height:40px; letter-spacing:.14em; }
+      #screen-start .card .btn{ min-height:42px; padding:9px 10px; font-size:14px; border-radius:11px; margin-top:auto; }
+      #screen-start .lang-bottom{ text-align:center; margin-top:2px; }
+      #screen-start .lang-bottom .lang-lab{
+        display:block; color:var(--muted); font-size:11px; font-weight:700; margin-bottom:5px;
+      }
+      #screen-start .lang-switch{ margin:0 auto; }
+      #screen-start .lang-btn{ padding:6px 16px; }
+      @media (min-width: 900px){
+        #screen-start{ max-width:820px; padding-top:20px; }
+        #screen-start .hero h1{ font-size:56px; }
+        #screen-start .pod-av{ width:54px; height:54px; }
+        #screen-start .pod.p1 .pod-av{ width:66px; height:66px; }
+        #screen-start .howto{ max-width:none; }
+      }
     </style>
   </head>
   <body>
     <!-- ======== START SCREEN ======== -->
     <main class="wrap" id="screen-start">
-      <div class="lang-switch" role="group" aria-label="Language / Мова / Язык">
-        <button class="lang-btn" data-lang="en">EN</button>
-        <button class="lang-btn" data-lang="uk">UK</button>
-        <button class="lang-btn small" data-lang="ru">RU</button>
-      </div>
-
       <div class="home-grid">
         <div class="hero">
-          <h1 id="heroTitle">Кто быстрее<br /><span class="a">печатает</span> <span class="b">?</span></h1>
-          <p id="heroText">Чат один на один для двух телефонов. Общаетесь как обычно — а игра замеряет каждое сообщение: от первой буквы до отправки, и показывает рекорд каждого.</p>
+          <h1 id="heroTitle">TYPE <span class="a">BATTLE</span></h1>
+          <p id="heroText">Замер от первой буквы до отправки — соло или батл на двоих.</p>
         </div>
 
         <section class="lb-panel" id="lbPanel">
-          <div class="lb-head"><h3 id="lbTitle">🏆 Таблица рекордсменов</h3></div>
-          <p class="lb-sub" id="lbSub">Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.</p>
+          <div class="lb-head"><h3 id="lbTitle">🏆 Лидеры — топ 3</h3></div>
 
-          <div class="lb-podium" id="lbPodium"><p class="lb-note" id="lbState">Загружаю рекорды…</p></div>
+          <div class="lb-podium" id="lbPodium">
+            <div class="pod p1 empty"><div class="pod-rank">1</div><div class="pod-crown">👑</div><div class="pod-av">?</div><div class="pod-nick">Пусто</div><div class="pod-cpm">—</div></div>
+            <div class="pod p2 empty"><div class="pod-rank">2</div><div class="pod-av">?</div><div class="pod-nick">Пусто</div><div class="pod-cpm">—</div></div>
+            <div class="pod p3 empty"><div class="pod-rank">3</div><div class="pod-av">?</div><div class="pod-nick">Пусто</div><div class="pod-cpm">—</div></div>
+          </div>
+          <p class="lb-empty-note hidden" id="lbEmptyNote"></p>
 
-          <button class="lb-all-toggle hidden" id="lbAllToggle" aria-expanded="false"><span id="lbAllLabel">Все игроки</span><span class="chev" aria-hidden="true">▾</span></button>
+          <button class="lb-all-toggle" id="lbAllToggle" aria-expanded="false"><span id="lbAllLabel">Все игроки</span><span class="chev" aria-hidden="true">▾</span></button>
           <div class="lb-rest" id="lbRest"></div>
 
-          <div class="lb-stats hidden" id="lbStats">
+          <div class="lb-stats" id="lbStats">
             <div class="lb-stat" id="lbPlayersCell">
               <span class="lb-stat-lab"><span class="lb-stat-ic" aria-hidden="true">👥</span><span id="lbPlayersLab">Игроков сыграло</span></span>
               <b id="lbPlayersVal">—</b>
@@ -527,42 +625,47 @@
 
           <div class="lb-nickrow">
             <label class="f"><span id="lbNickLabel">Твой ник</span>
-              <input type="text" id="lbNick" maxlength="20" autocomplete="off" placeholder="Например, Босс" />
+              <input type="text" id="lbNick" maxlength="20" autocomplete="off" placeholder="Твой ник" />
             </label>
-            <button class="btn btn-me" id="lbSave">Сохранить ник</button>
+            <button class="btn btn-me" id="lbSave">Сохранить</button>
           </div>
         </section>
+
+        <button class="play-solo" id="soloBtn">▶ Играть соло</button>
 
         <div class="home-modes">
           <div class="err hidden" id="startError" role="alert"></div>
 
           <div class="cards">
-            <section class="card solo-card" id="card-solo" style="grid-column:1 / -1">
-              <h2 id="soloTitle">⚡ Самому: замер скорости</h2>
-              <p class="sub" id="soloSub">Без напарника и без комнаты. Печатаешь сообщения — каждое сразу замеряется: время от первой буквы до отправки, символы и сим/мин. Твой максимум, средняя и платформа — на табло.</p>
-              <button class="btn btn-me" id="soloBtn">Печатать самому</button>
-            </section>
-
             <section class="card" id="card-create">
-              <h2 id="createTitle">🟢 Создать комнату</h2>
-              <p class="sub" id="createSub">Ты — первый игрок. Создай комнату, получи код и отправь его второму.</p>
+              <h2 id="createTitle">＋ Создать комнату</h2>
+              <p class="sub" id="createSub">Приватная комната для двоих</p>
               <label class="f"><span id="hostNameLabel">Твоё имя</span>
-                <input type="text" id="hostName" maxlength="20" placeholder="Например, Антон" autocomplete="off" />
+                <input type="text" id="hostName" maxlength="20" placeholder="Твоё имя" autocomplete="off" />
               </label>
               <button class="btn btn-me" id="createBtn">Создать комнату</button>
             </section>
 
             <section class="card" id="card-join">
-              <h2 id="joinTitle">🟣 Войти по коду</h2>
-              <p class="sub" id="joinSub">Ты — второй игрок. Введи код комнаты, который прислал первый.</p>
+              <h2 id="joinTitle">🔗 Войти по коду</h2>
+              <p class="sub" id="joinSub">Введи код от первого игрока</p>
               <label class="f"><span id="guestNameLabel">Твоё имя</span>
-                <input type="text" id="guestName" maxlength="20" placeholder="Например, Марина" autocomplete="off" />
+                <input type="text" id="guestName" maxlength="20" placeholder="Твоё имя" autocomplete="off" />
               </label>
               <label class="f"><span id="joinCodeLabel">Код комнаты</span>
                 <input type="text" id="joinCode" class="code-in" maxlength="6" placeholder="------" autocomplete="off" autocapitalize="characters" />
               </label>
               <button class="btn btn-opp" id="joinBtn">Подключиться</button>
             </section>
+          </div>
+        </div>
+
+        <div class="lang-bottom">
+          <span class="lang-lab">Language · Мова · Язык</span>
+          <div class="lang-switch" role="group" aria-label="Language / Мова / Язык">
+            <button class="lang-btn" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="uk">UK</button>
+            <button class="lang-btn small" data-lang="ru">RU</button>
           </div>
         </div>
       </div>
@@ -709,22 +812,22 @@
   var STR = {
     ru: {
       title: "Кто быстрее печатает",
-      heroTitle: 'Кто быстрее<br /><span class="a">печатает</span> <span class="b">?</span>',
-      heroText: "Замер скорости печати: каждое сообщение — от первой буквы до отправки. Можно проверять себя самому, а можно сразиться в комнате на двоих и сравнить рекорды.",
+      heroTitle: 'TYPE <span class="a">BATTLE</span>',
+      heroText: "Замер от первой буквы до отправки — соло или батл на двоих.",
       soloTitle: "⚡ Самому: замер скорости",
       soloSub: "Без напарника и без комнаты. Печатаешь сообщения — каждое сразу замеряется: время от первой буквы до отправки, символы и сим/мин. Твой максимум, средняя и платформа — на табло.",
-      soloBtn: "Печатать самому",
+      soloBtn: "▶ Играть соло",
       soloLabel: "Соло-замер", backBtn: "← На главную",
       modalTextSolo: "Скорость, символы и число сообщений обнулятся. Сообщения в истории останутся.",
       resetDoneSolo: "Счёт сброшен",
-      createTitle: "🟢 Создать комнату",
-      createSub: "Ты — первый игрок. Создай комнату, получи код и отправь его второму.",
+      createTitle: "＋ Создать комнату",
+      createSub: "Приватная комната для двоих",
       yourName: "Твоё имя",
-      hostPh: "Например, Антон",
-      guestPh: "Например, Марина",
+      hostPh: "Твоё имя",
+      guestPh: "Твоё имя",
       createBtn: "Создать комнату", creating: "Создаём…",
-      joinTitle: "🟣 Войти по коду",
-      joinSub: "Ты — второй игрок. Введи код комнаты, который прислал первый.",
+      joinTitle: "🔗 Войти по коду",
+      joinSub: "Введи код от первого игрока",
       codeLabel: "Код комнаты",
       joinBtn: "Подключиться", joining: "Подключаемся…",
       howtoTitle: "Как считается скорость",
@@ -784,9 +887,10 @@
       copyOk: "Код комнаты скопирован", copyFail: "Не вышло скопировать — скопируй вручную",
       downloadToast: "Файл игры скачан — это вся игра целиком",
       invitedSub: "Тебя пригласили в комнату {code}. Введи своё имя — и подключайся.",
-      lbTitle: "🏆 Таблица рекордсменов",
+      lbTitle: "🏆 Лидеры — топ 3",
       lbSub: "Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.",
-      lbNick: "Твой ник", lbSave: "Сохранить ник", lbNickPh: "Например, Босс", lbSaved: "Ник сохранён",
+      lbNick: "Твой ник", lbSave: "Сохранить", lbNickPh: "Твой ник", lbSaved: "Ник сохранён",
+      lbEmptySlot: "Пусто", lbNoMore: "Других игроков пока нет",
       lbLoading: "Загружаю рекорды…", lbEmpty: "Пока пусто — стань первым.",
       lbUnavail: "Таблица доступна в Vercel-версии игры.",
       lbAll: "Все игроки",
@@ -795,22 +899,22 @@
     },
     en: {
       title: "Who Types Faster",
-      heroTitle: 'Who types<br /><span class="a">faster</span> <span class="b">?</span>',
-      heroText: "A typing-speed test: every message is timed from its first letter to the moment you send it. Test yourself solo, or battle in a two-player room and compare records.",
+      heroTitle: 'TYPE <span class="a">BATTLE</span>',
+      heroText: "Timed from the first letter to send — solo or a two-player battle.",
       soloTitle: "⚡ Solo: test your speed",
       soloSub: "No partner, no room. Type messages — each one is timed instantly: from the first letter to send, with characters and chars/min. Your maximum, average and platform are on the board.",
-      soloBtn: "Start typing solo",
+      soloBtn: "▶ Play Solo",
       soloLabel: "Solo run", backBtn: "← Home",
       modalTextSolo: "Speed, characters and message count will be zeroed. The message history will stay.",
       resetDoneSolo: "Score reset",
-      createTitle: "🟢 Create a room",
-      createSub: "You are the first player. Create a room, get the code and send it to the second player.",
+      createTitle: "＋ Create Room",
+      createSub: "Start a private lobby",
       yourName: "Your name",
-      hostPh: "For example, Anton",
-      guestPh: "For example, Marina",
+      hostPh: "Your name",
+      guestPh: "Your name",
       createBtn: "Create room", creating: "Creating…",
-      joinTitle: "🟣 Join with a code",
-      joinSub: "You are the second player. Enter the room code the first player sent you.",
+      joinTitle: "🔗 Join by Code",
+      joinSub: "Enter the room code",
       codeLabel: "Room code",
       joinBtn: "Join", joining: "Connecting…",
       howtoTitle: "How speed is measured",
@@ -870,9 +974,10 @@
       copyOk: "Room code copied", copyFail: "Copying failed — copy it manually",
       downloadToast: "Game file downloaded — that is the whole game",
       invitedSub: "You were invited to room {code}. Enter your name — and join.",
-      lbTitle: "🏆 Leaderboard",
+      lbTitle: "🏆 Leaderboard — Top 3",
       lbSub: "Pick a nickname once; this device remembers it. No email, no password.",
-      lbNick: "Your nickname", lbSave: "Save nickname", lbNickPh: "e.g. Boss", lbSaved: "Nickname saved",
+      lbNick: "Nickname", lbSave: "Save", lbNickPh: "Nickname", lbSaved: "Nickname saved",
+      lbEmptySlot: "Empty", lbNoMore: "No more players yet",
       lbLoading: "Loading records…", lbEmpty: "Empty so far — be the first.",
       lbUnavail: "The leaderboard is available in the Vercel version.",
       lbAll: "All players",
@@ -881,22 +986,22 @@
     },
     uk: {
       title: "Хто швидше друкує",
-      heroTitle: 'Хто швидше<br /><span class="a">друкує</span> <span class="b">?</span>',
-      heroText: "Замір швидкості друку: кожне повідомлення — від першої літери до надсилання. Можна перевіряти себе самому, а можна позмагатися в кімнаті на двох і порівняти рекорди.",
+      heroTitle: 'TYPE <span class="a">BATTLE</span>',
+      heroText: "Замір від першої літери до надсилання — соло або батл на двох.",
       soloTitle: "⚡ Самому: замір швидкості",
       soloSub: "Без напарника і без кімнати. Друкуєш повідомлення — кожне одразу заміряється: час від першої літери до надсилання, символи й сим/хв. Твій максимум, середня і платформа — на табло.",
-      soloBtn: "Друкувати самому",
+      soloBtn: "▶ Грати соло",
       soloLabel: "Соло-замір", backBtn: "← На головну",
       modalTextSolo: "Швидкість, символи та кількість повідомлень обнуляться. Повідомлення в історії залишаться.",
       resetDoneSolo: "Рахунок скинуто",
-      createTitle: "🟢 Створити кімнату",
-      createSub: "Ти — перший гравець. Створи кімнату, отримай код і надішли його другому.",
+      createTitle: "＋ Створити кімнату",
+      createSub: "Приватна кімната для двох",
       yourName: "Твоє імʼя",
-      hostPh: "Наприклад, Антон",
-      guestPh: "Наприклад, Марина",
+      hostPh: "Твоє імʼя",
+      guestPh: "Твоє імʼя",
       createBtn: "Створити кімнату", creating: "Створюємо…",
-      joinTitle: "🟣 Увійти за кодом",
-      joinSub: "Ти — другий гравець. Введи код кімнати, який надіслав перший.",
+      joinTitle: "🔗 Увійти за кодом",
+      joinSub: "Введи код від першого гравця",
       codeLabel: "Код кімнати",
       joinBtn: "Підключитися", joining: "Підключаємося…",
       howtoTitle: "Як рахується швидкість",
@@ -956,9 +1061,10 @@
       copyOk: "Код кімнати скопійовано", copyFail: "Не вийшло скопіювати — скопіюй вручну",
       downloadToast: "Файл гри завантажено — це вся гра цілком",
       invitedSub: "Тебе запросили до кімнати {code}. Введи своє імʼя — і підключайся.",
-      lbTitle: "🏆 Таблиця рекордсменів",
+      lbTitle: "🏆 Лідери — топ 3",
       lbSub: "Нік вводиться один раз і запам'ятовується на цьому пристрої. Без пошти й пароля.",
-      lbNick: "Твій нік", lbSave: "Зберегти нік", lbNickPh: "Наприклад, Бос", lbSaved: "Нік збережено",
+      lbNick: "Твій нік", lbSave: "Зберегти", lbNickPh: "Твій нік", lbSaved: "Нік збережено",
+      lbEmptySlot: "Порожньо", lbNoMore: "Інших гравців поки немає",
       lbLoading: "Завантажую рекорди…", lbEmpty: "Поки порожньо — стань першим.",
       lbUnavail: "Таблиця доступна у Vercel-версії гри.",
       lbAll: "Всі гравці",
@@ -2124,6 +2230,15 @@
     p.appendChild(c);
     return p;
   }
+  function lbPodEmpty(rank){
+    var p = el("div", "pod p" + rank + " empty");
+    p.appendChild(el("div", "pod-rank", String(rank)));
+    if (rank === 1) p.appendChild(el("div", "pod-crown", "👑"));
+    p.appendChild(el("div", "pod-av", "?"));
+    p.appendChild(el("div", "pod-nick", t("lbEmptySlot")));
+    p.appendChild(el("div", "pod-cpm", "—"));
+    return p;
+  }
   function lbRow(rank, s){
     var row = el("div", "lb-row-item");
     row.appendChild(el("span", "lb-rank", String(rank)));
@@ -2140,40 +2255,54 @@
     var inp = $("lbNick");
     if (inp && document.activeElement !== inp) inp.value = lbNick();
     var pod = $("lbPodium"), rest = $("lbRest"), toggle = $("lbAllToggle");
+    var note = $("lbEmptyNote");
     pod.innerHTML = ""; rest.innerHTML = "";
+    // The podium always shows three slots (the approved mock): real players
+    // fill them, empty slots keep the crown / ranks / dashed placeholders,
+    // so the header looks the same before the first record exists.
+    toggle.classList.remove("hidden");
+    var noteText = "";
     if (LB.failed){
-      pod.appendChild(el("p", "lb-note", t("lbUnavail")));
-      toggle.classList.add("hidden");
+      for (var e1=1;e1<=3;e1++) pod.appendChild(lbPodEmpty(e1));
+      noteText = t("lbUnavail");
+      rest.appendChild(el("p", "lb-note", t("lbUnavail")));
     } else if (!LB.scores){
-      pod.appendChild(el("p", "lb-note", t("lbLoading")));
-      toggle.classList.add("hidden");
+      for (var e2=1;e2<=3;e2++) pod.appendChild(lbPodEmpty(e2));
+      noteText = t("lbLoading");
+      rest.appendChild(el("p", "lb-note", t("lbLoading")));
     } else if (!LB.scores.length){
-      pod.appendChild(el("p", "lb-note", t("lbEmpty")));
-      toggle.classList.add("hidden");
+      for (var e3=1;e3<=3;e3++) pod.appendChild(lbPodEmpty(e3));
+      noteText = t("lbEmpty");
+      rest.appendChild(el("p", "lb-note", t("lbEmpty")));
     } else {
-      var top = LB.scores.slice(0, 3);
-      for (var i=0;i<top.length;i++) pod.appendChild(lbPod(i+1, top[i]));
+      for (var i=0;i<3;i++) pod.appendChild(LB.scores[i] ? lbPod(i+1, LB.scores[i]) : lbPodEmpty(i+1));
       var restScores = LB.scores.slice(3);
-      toggle.classList.toggle("hidden", !restScores.length);
-      for (var j=0;j<restScores.length;j++) rest.appendChild(lbRow(j+4, restScores[j]));
+      if (restScores.length){
+        for (var j=0;j<restScores.length;j++) rest.appendChild(lbRow(j+4, restScores[j]));
+      } else {
+        rest.appendChild(el("p", "lb-note", t("lbNoMore")));
+      }
     }
-    // Stats strip: players played / pair battles / pair-battle leader.
+    if (note){ note.textContent = noteText; note.classList.toggle("hidden", !noteText); }
+    // Stats strip: always on screen (mock) — players played / pair battles /
+    // pair-battle leader. Dashes while loading or when the API is absent,
+    // real zeros once an empty table has loaded.
     var players = (LB.stats && LB.stats.players != null) ? LB.stats.players : (LB.scores ? LB.scores.length : null);
     var battles = LB.stats ? LB.stats.battles : null;
     var leader = LB.stats ? LB.stats.leader : null;
     var strip = $("lbStats");
-    var any = players != null || battles != null || !!leader;
-    strip.classList.toggle("hidden", !any);
-    if (any){
-      $("lbPlayersCell").classList.toggle("hidden", players == null);
-      if (players != null) $("lbPlayersVal").textContent = players;
-      $("lbBattlesCell").classList.toggle("hidden", battles == null);
-      if (battles != null) $("lbBattlesVal").textContent = battles;
-      $("lbLeaderCell").classList.toggle("hidden", !leader);
-      if (leader){
-        $("lbLeaderVal").textContent = leader.nick;
-        $("lbLeaderWins").textContent = leader.wins != null ? leader.wins + " " + t("lbWins") : "";
-      }
+    strip.classList.remove("hidden");
+    $("lbPlayersCell").classList.remove("hidden");
+    $("lbPlayersVal").textContent = players != null ? players : "—";
+    $("lbBattlesCell").classList.remove("hidden");
+    $("lbBattlesVal").textContent = battles != null ? battles : (LB.scores ? 0 : "—");
+    $("lbLeaderCell").classList.remove("hidden");
+    if (leader){
+      $("lbLeaderVal").textContent = leader.nick;
+      $("lbLeaderWins").textContent = leader.wins != null ? leader.wins + " " + t("lbWins") : "";
+    } else {
+      $("lbLeaderVal").textContent = "—";
+      $("lbLeaderWins").textContent = "";
     }
     // Pair-battle wins table (only when the API provides it).
     var pairsBox = $("lbPairs");
