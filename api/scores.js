@@ -26,8 +26,12 @@
 //   - wins keyed by the bare lowercase nick (re-keyed to "n:<nick>");
 //   - no "players" counter (initialised as max(stored, scores.length));
 //   - no "sprint" list (v2 and older): an empty one.
-// Requires a Blob store connected to the project (BLOB_READ_WRITE_TOKEN;
-// @vercel/blob 0.27 reads only this variable, OIDC is not supported there).
+// Storage backend: Upstash Redis when KV_REST_API_URL/KV_REST_API_TOKEN (or
+// UPSTASH_REDIS_REST_URL/_TOKEN) are set — same document under key
+// "wtf:board" ("wtf:preview:board" on previews), atomic compare-and-set
+// writes and a per-IP rate limit shared by all instances. Otherwise the
+// Blob store (BLOB_READ_WRITE_TOKEN; @vercel/blob 0.27 reads only this
+// variable). Switching to Redis starts from the Blob copy: see seedFromBlob.
 // Login is intentionally minimal: nickname + random device token kept in
 // the browser. No email, no password, no personal data.
 //
@@ -203,7 +207,7 @@ function normalize(data) {
 // Throws StorageError on any failure. Only a genuinely missing blob (first
 // run) yields an empty board — returning an empty board on a read error would
 // make the next write wipe the whole table.
-async function readBoard() {
+async function blobRead() {
   let res;
   try {
     const { blobs } = await list({ prefix: BLOB_NAME });
@@ -223,7 +227,7 @@ async function readBoard() {
   return normalize(data);
 }
 
-async function writeBoard(board) {
+async function blobWrite(board) {
   await put(BLOB_NAME, JSON.stringify(board), {
     access: "public",        // 0.27 supports only public stores
     addRandomSuffix: false,
@@ -231,6 +235,88 @@ async function writeBoard(board) {
     contentType: "application/json",
     cacheControlMaxAge: 0,
   });
+}
+
+// ---------- Upstash Redis (preferred when connected) ----------
+// Plain REST calls, no SDK. Env names: Vercel Marketplace (KV_REST_API_*)
+// or Upstash console (UPSTASH_REDIS_REST_*). The board is the same v3 JSON
+// document under one key; writes are compare-and-set on a revision counter
+// (Lua), so two concurrent POSTs can no longer overwrite each other.
+const REDIS_URL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/+$/, "");
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+const useRedis = () => Boolean(REDIS_URL && REDIS_TOKEN);
+const RKEY = process.env.VERCEL_ENV === "preview" ? "wtf:preview:" : "wtf:";
+const DOC_KEY = RKEY + "board";
+const REV_KEY = RKEY + "board:rev";
+const CAS_SCRIPT =
+  "local v = redis.call('GET', KEYS[2]) or '0' " +
+  "if v ~= ARGV[1] then return -1 end " +
+  "redis.call('SET', KEYS[1], ARGV[2]) " +
+  "return redis.call('INCR', KEYS[2])";
+
+async function redis(path, body) {
+  let res;
+  try {
+    res = await fetch(REDIS_URL + path, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + REDIS_TOKEN, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch (e) {
+    throw new StorageError("redis: " + (e && e.message));
+  }
+  let data;
+  try { data = await res.json(); } catch { data = null; }
+  if (!res.ok || !data) throw new StorageError("redis: HTTP " + res.status);
+  return data;
+}
+async function redisCmd(...cmd) {
+  const d = await redis("", cmd);
+  if (d.error) throw new StorageError("redis: " + d.error);
+  return d.result;
+}
+
+async function redisRead() {
+  const [doc, rev] = await redisCmd("MGET", DOC_KEY, REV_KEY);
+  let data = null;
+  if (doc != null) {
+    try { data = JSON.parse(doc); } catch { throw new StorageError("board is not valid JSON"); }
+  }
+  if (data == null) return { board: await seedFromBlob(), rev: String(rev ?? "0") };
+  return { board: normalize(data), rev: String(rev ?? "0") };
+}
+
+// First run on Redis: start from the Blob table, if a store is still
+// connected, so switching backends loses nothing. Nothing is written until
+// the first real change, which then persists the copy in Redis.
+async function seedFromBlob() {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return emptyBoard();
+  return blobRead();
+}
+
+// ---------- storage facade ----------
+async function readBoard() {
+  return useRedis() ? (await redisRead()).board : blobRead();
+}
+
+// Read-modify-write. fn(board) mutates the board and returns true when it
+// changed it. Redis: retried on a concurrent write; Blob: last write wins.
+async function mutateBoard(fn) {
+  if (!useRedis()) {
+    const board = await blobRead();
+    if (fn(board)) await blobWrite(board);
+    return board;
+  }
+  for (let attempt = 0; attempt < 12; attempt++) {
+    // Lost a race: back off with jitter so concurrent writers spread out.
+    if (attempt) await new Promise((r) => setTimeout(r, Math.random() * 25 * Math.min(attempt, 6)));
+    const { board, rev } = await redisRead();
+    if (!fn(board)) return board;
+    const r = await redisCmd("EVAL", CAS_SCRIPT, "2", DOC_KEY, REV_KEY, rev, JSON.stringify(board));
+    if (Number(r) !== -1) return board;
+  }
+  throw new StorageError("redis: too much contention");
 }
 
 // "scores" keeps its old shape {nick, cpm, platform, date} (+ acc) so cached
@@ -351,8 +437,7 @@ async function handlePost(req, res) {
     const winnerOk = expected === null ? winnerNick === null : winnerNick !== null && sameNick(winnerNick, expected);
     if (!winnerOk) return res.status(400).json({ error: "bad_winner" });
 
-    const board = await readBoard();
-    if (applyPair(board, battleId, expected)) await writeBoard(board);
+    const board = await mutateBoard((b) => applyPair(b, battleId, expected));
     return res.status(200).json(publicView(board));
   }
 
@@ -382,13 +467,19 @@ async function handlePost(req, res) {
       platform: cleanPlatform(body.platform),
     };
 
-    const board = await readBoard();
     const tokenHash = hashToken(token);
-    // Nicknames are unique in the sprint table (pair battles are not checked).
-    const owner = nickOwner(board, nick);
-    if (owner && owner.tokenHash !== tokenHash) return res.status(409).json({ error: "nick_taken" });
-    const { changed, rank } = applySprint(board, tokenHash, nick, result);
-    if (changed) await writeBoard(board);
+    let taken = false;
+    let rank = null;
+    const board = await mutateBoard((b) => {
+      // Nicknames are unique in the sprint table (pair battles are not checked).
+      const owner = nickOwner(b, nick);
+      taken = Boolean(owner && owner.tokenHash !== tokenHash);
+      if (taken) return false;
+      const r = applySprint(b, tokenHash, nick, result);
+      rank = r.rank;
+      return r.changed;
+    });
+    if (taken) return res.status(409).json({ error: "nick_taken" });
     return res.status(200).json({ ...publicView(board), rank, best: board.sprint[rank - 1]?.cpm ?? null });
   }
 
@@ -448,9 +539,28 @@ function rateLimited(ip, now = Date.now()) {
   return 0;
 }
 
+// Shared limit across all function instances: one counter per IP per minute
+// in Redis. Returns {wait, used}; wait = seconds to wait, 0 when allowed.
+async function rateCheck(ip) {
+  if (!ip || ip === "unknown") return { wait: 0, used: -1 };
+  if (!useRedis()) {
+    const wait = rateLimited(ip);
+    return { wait, used: (rlHits.get(ip) || []).length };
+  }
+  const now = Date.now();
+  const slot = Math.floor(now / RL_WINDOW_MS);
+  const key = RKEY + "rl:" + createHash("sha256").update(TOKEN_PEPPER + ":ip:" + ip).digest("hex").slice(0, 24) + ":" + slot;
+  const out = await redis("/pipeline", [["INCR", key], ["EXPIRE", key, "120"]]);
+  const used = Number(out && out[0] && out[0].result) || 0;
+  if (used > RL_MAX_POSTS) {
+    return { wait: Math.max(1, Math.ceil(((slot + 1) * RL_WINDOW_MS - now) / 1000)), used };
+  }
+  return { wait: 0, used };
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!useRedis() && !process.env.BLOB_READ_WRITE_TOKEN) {
     return res.status(503).json({ error: "storage_not_configured" });
   }
   try {
@@ -461,10 +571,10 @@ export default async function handler(req, res) {
     }
     if (req.method === "POST") {
       const ip = clientIp(req);
-      const wait = rateLimited(ip);
-      const used = (rlHits.get(ip) || []).length;
+      const { wait, used } = await rateCheck(ip);
       res.setHeader("X-RateLimit-Limit", String(RL_MAX_POSTS));
-      res.setHeader("X-RateLimit-Remaining", ip === "unknown" ? "-1" : String(Math.max(0, RL_MAX_POSTS - used)));
+      res.setHeader("X-RateLimit-Remaining", used < 0 ? "-1" : String(Math.max(0, RL_MAX_POSTS - used)));
+      res.setHeader("X-Storage", useRedis() ? "redis" : "blob");
       if (wait) {
         res.setHeader("Retry-After", String(wait));
         return res.status(429).json({ error: "rate_limited" });
