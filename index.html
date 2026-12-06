@@ -23,72 +23,165 @@
 </script>
     <style>
       :root{
-        --bg:#101216;
-        --bg2:#0b0d10;
-        --panel:#171a21;
-        --panel2:#1f232e;
-        --line:#2b303d;
-        --text:#f3f5f8;
-        --muted:#9aa4b5;
-        --me:#a6e22e;
-        --me-ink:#1c2606;
-        --opp:#ff9f43;
-        --opp-ink:#2b1703;
+        --bg:#08070f;
+        --bg2:#0d0c1a;
+        --panel:#121020;
+        --panel2:#1b1832;
+        --line:#2e2a52;
+        --text:#f5f3ff;
+        --muted:#a49ec4;
+        --me:#c6f52e;
+        --me-ink:#131a02;
+        --opp:#a678ff;
+        --opp-deep:#7b3ff2;
+        --opp-ink:#ffffff;
         --danger:#ff5d5d;
-        --radius:18px;
+        --radius:20px;
       }
       *{ box-sizing:border-box; }
       html,body{ height:100%; }
       body{
         margin:0;
         background:
-          radial-gradient(700px 340px at 12% -60px, rgba(166,226,46,.10), transparent 60%),
-          radial-gradient(700px 340px at 88% -60px, rgba(255,159,67,.10), transparent 60%),
+          radial-gradient(760px 380px at 8% -80px, rgba(198,245,46,.10), transparent 60%),
+          radial-gradient(760px 380px at 92% -80px, rgba(140,82,255,.16), transparent 60%),
+          linear-gradient(rgba(122,100,255,.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(122,100,255,.045) 1px, transparent 1px),
           var(--bg);
+        background-size:auto, auto, 46px 46px, 46px 46px, auto;
         color:var(--text);
         font-family:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
         -webkit-font-smoothing:antialiased;
+        overflow-x:hidden;
       }
       button, input, textarea{ font-family:inherit; }
-      body{ overflow-x:hidden; }
       #chat{ min-height:0; -webkit-overflow-scrolling:touch; }
       button{ cursor:pointer; }
       .hidden{ display:none !important; }
       body.locked{ overflow:hidden; }
-      .lang-switch{ display:flex; gap:6px; justify-content:flex-end; margin-bottom:4px; }
+
+      /* ---------- Language switch: segmented pill ---------- */
+      .lang-switch{ display:flex; gap:2px; width:fit-content; margin-left:auto; margin-bottom:10px;
+        background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:3px; }
       .lang-btn{
-        border:1px solid var(--line); background:var(--panel); color:var(--muted);
-        font-weight:800; font-size:13px; border-radius:999px; padding:7px 14px; min-height:36px;
+        border:none; background:transparent; color:var(--muted);
+        font-weight:800; font-size:13px; border-radius:999px; padding:6px 14px; min-height:32px;
       }
-      .lang-btn.on{ background:var(--text); color:var(--bg); border-color:var(--text); }
-      .lang-btn.small{ font-size:10px; padding:4px 9px; min-height:28px; align-self:center; }
-      .lang-switch.mini{ margin:0; }
-      .lang-switch.mini .lang-btn{ padding:4px 10px; min-height:30px; font-size:12px; }
-      .lang-switch.mini .lang-btn.small{ font-size:9px; padding:2px 7px; min-height:24px; }
+      .lang-btn.on{ background:var(--me); color:var(--me-ink); }
+      .lang-btn.small{ font-size:10px; padding:4px 10px; min-height:28px; align-self:center; }
+      .lang-switch.mini{ margin:0; padding:2px; }
+      .lang-switch.mini .lang-btn{ padding:4px 10px; min-height:28px; font-size:12px; }
+      .lang-switch.mini .lang-btn.small{ font-size:9px; padding:2px 7px; min-height:22px; }
 
       .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 40px; }
 
-      /* ---------- Start screen ---------- */
-      .hero{ text-align:center; padding:26px 6px 8px; }
-      .hero .keys{ font-size:30px; letter-spacing:6px; opacity:.9; }
+      /* ---------- Home layout ---------- */
+      .home-grid{ display:flex; flex-direction:column; gap:16px; }
+      .hero{ padding:8px 2px 0; }
       .hero h1{
-        font-family:"Unbounded", sans-serif; font-weight:900;
-        font-size:clamp(26px, 6.4vw, 44px); line-height:1.12; margin:10px 0 10px;
+        font-family:"Unbounded", sans-serif; font-weight:900; text-transform:uppercase;
+        font-size:clamp(29px, 7.6vw, 50px); line-height:1.08; margin:0 0 10px; letter-spacing:.01em;
       }
-      .hero h1 .a{ color:var(--me); }
+      .hero h1 .a{ color:var(--me); text-shadow:0 0 26px rgba(198,245,46,.35); }
       .hero h1 .b{ color:var(--opp); }
-      .hero p{ color:var(--muted); font-size:16px; font-weight:600; margin:0 auto; max-width:520px; line-height:1.45; }
+      .hero p{ color:var(--muted); font-size:15.5px; font-weight:600; margin:0; max-width:520px; line-height:1.5; }
 
-      .cards{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
+      /* ---------- Leaderboard panel ---------- */
+      .lb-panel{
+        background:linear-gradient(180deg, rgba(140,82,255,.12), rgba(140,82,255,.03) 55%), var(--panel);
+        border:1px solid var(--line); border-radius:22px; padding:18px;
+      }
+      .lb-head h3{ font-family:"Unbounded",sans-serif; font-size:16.5px; font-weight:700; margin:0; }
+      .lb-sub{ color:var(--muted); font-size:13px; font-weight:600; margin:6px 0 0; line-height:1.45; }
+      .lb-note{ color:var(--muted); font-weight:600; font-size:14.5px; text-align:center; margin:14px auto; max-width:320px; line-height:1.5; grid-column:1 / -1; }
+      .lb-podium{ display:grid; grid-template-columns:1fr 1.18fr 1fr; gap:10px; align-items:end; margin-top:20px; }
+      .pod{
+        position:relative; background:var(--panel2); border:1.5px solid var(--line); border-radius:16px;
+        padding:12px 6px; text-align:center; min-width:0;
+      }
+      .pod.p1{ order:2; border-color:var(--me); box-shadow:0 0 0 1px var(--me), 0 12px 30px rgba(198,245,46,.14); padding:16px 6px 14px; }
+      .pod.p2{ order:1; border-color:rgba(166,120,255,.55); }
+      .pod.p3{ order:3; border-color:rgba(166,120,255,.4); }
+      .pod-rank{ font-family:"Unbounded",sans-serif; font-weight:900; font-size:19px; color:var(--muted); line-height:1; }
+      .pod.p1 .pod-rank{ color:var(--me); font-size:25px; }
+      .pod.p2 .pod-rank{ color:var(--opp); }
+      .pod.p3 .pod-rank{ color:var(--opp); opacity:.75; }
+      .pod-crown{ position:absolute; top:-13px; left:50%; transform:translateX(-50%); font-size:21px; line-height:1; }
+      .pod-av{
+        width:50px; height:50px; border-radius:50%; margin:8px auto 7px;
+        display:flex; align-items:center; justify-content:center;
+        font-family:"Unbounded",sans-serif; font-weight:900; font-size:19px;
+      }
+      .pod.p1 .pod-av{ width:60px; height:60px; font-size:23px; background:linear-gradient(135deg,#e6ff7a,#a8e10c); color:var(--me-ink); border:2px solid var(--me); }
+      .pod.p2 .pod-av{ background:linear-gradient(135deg,#c9a6ff,#7b3ff2); color:#fff; border:2px solid var(--opp); }
+      .pod.p3 .pod-av{ background:linear-gradient(135deg,#b78bff,#5b2ea6); color:#fff; border:2px solid rgba(166,120,255,.7); }
+      .pod-nick{ font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .pod.p1 .pod-nick{ font-size:15.5px; }
+      .pod-cpm{ font-family:"JetBrains Mono",monospace; font-weight:800; font-size:16px; margin-top:2px; color:var(--opp); }
+      .pod.p1 .pod-cpm{ color:var(--me); font-size:18px; }
+      .pod-cpm span{ font-family:"Manrope",sans-serif; font-size:10.5px; color:var(--muted); font-weight:700; }
+
+      .lb-all-toggle{
+        width:100%; margin-top:14px; background:var(--panel2); border:1px solid var(--line); color:var(--text);
+        border-radius:13px; min-height:46px; padding:10px 14px; font-size:15px; font-weight:800;
+        display:flex; align-items:center; justify-content:space-between; gap:8px;
+      }
+      .lb-all-toggle .chev{ color:var(--me); font-size:17px; transition:transform .2s ease; }
+      .lb-panel.open .lb-all-toggle .chev{ transform:rotate(180deg); }
+      .lb-rest{ display:none; margin-top:8px; max-height:330px; overflow-y:auto; }
+      .lb-panel.open .lb-rest{ display:block; }
+      .lb-row-item{
+        display:flex; align-items:center; gap:10px; padding:9px 6px;
+        border-bottom:1px solid rgba(122,100,255,.14); font-size:14.5px;
+      }
+      .lb-row-item:last-child{ border-bottom:none; }
+      .lb-rank{
+        flex:0 0 auto; width:26px; height:26px; border-radius:8px; background:var(--bg2); border:1px solid var(--line);
+        display:flex; align-items:center; justify-content:center;
+        font-family:"JetBrains Mono",monospace; font-weight:800; font-size:12.5px; color:var(--opp);
+      }
+      .lb-plat-ic{ flex:0 0 auto; font-size:15px; }
+      .lb-nick{ flex:1; min-width:0; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .lb-row-cpm{ flex:0 0 auto; font-family:"JetBrains Mono",monospace; font-weight:800; font-size:13.5px; color:var(--me); }
+      .lb-row-wins{ flex:0 0 auto; font-family:"JetBrains Mono",monospace; font-weight:800; font-size:13.5px; color:var(--opp); }
+
+      .lb-stats{
+        display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:8px; margin-top:14px;
+        background:var(--bg2); border:1px solid var(--line); border-radius:16px; padding:13px 10px;
+      }
+      .lb-stat{ text-align:center; min-width:0; }
+      .lb-stat-lab{ display:block; font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); line-height:1.35; }
+      .lb-stat-ic{ font-size:13px; margin-right:3px; }
+      .lb-stat b{
+        display:block; font-family:"Unbounded",sans-serif; font-weight:700; font-size:19px; color:var(--me);
+        margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .lb-stat #lbLeaderVal{ color:var(--text); font-size:15.5px; }
+      .lb-leader-wins{ display:block; color:var(--opp); font-weight:800; font-size:12.5px; margin-top:2px; }
+
+      .lb-pairs{ margin-top:16px; }
+      .lb-pairs h4{ font-family:"Unbounded",sans-serif; font-size:13.5px; font-weight:700; margin:0 0 4px; }
+
+      .lb-nickrow{ display:flex; gap:8px; align-items:flex-end; margin-top:16px; }
+      .lb-nickrow label.f{ flex:1; min-width:0; }
+      .lb-nickrow .btn{ flex:0 0 auto; min-height:50px; }
+
+      /* ---------- Mode cards ---------- */
+      .cards{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
       @media (max-width:640px){ .cards{ grid-template-columns:1fr; } }
       .card{
         background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
         padding:18px; display:flex; flex-direction:column; gap:12px;
       }
-      .card.hot{ border-color:var(--opp); box-shadow:0 0 0 1px var(--opp), 0 10px 34px rgba(255,159,67,.14); }
-      .card h2{ font-family:"Unbounded",sans-serif; font-size:17px; font-weight:700; margin:0; }
-      .card .sub{ color:var(--muted); font-size:14px; font-weight:600; line-height:1.4; margin:0; }
-      label.f{ display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+      .card.hot{ border-color:var(--opp); box-shadow:0 0 0 1px var(--opp), 0 10px 34px rgba(140,82,255,.18); }
+      .card h2{ font-family:"Unbounded",sans-serif; font-size:15.5px; font-weight:700; margin:0; line-height:1.3; }
+      .card .sub{ color:var(--muted); font-size:14px; font-weight:600; line-height:1.45; margin:0; }
+      .card.solo-card{ border-color:rgba(198,245,46,.5); background:linear-gradient(180deg, rgba(198,245,46,.07), transparent 60%), var(--panel); }
+      .card.solo-card .btn{
+        min-height:60px; border-radius:999px; font-family:"Unbounded",sans-serif; font-size:16px; font-weight:700;
+        text-transform:uppercase; letter-spacing:.02em; box-shadow:0 10px 26px rgba(198,245,46,.22);
+      }
+      label.f{ display:flex; flex-direction:column; gap:6px; font-size:12.5px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
       input[type="text"]{
         background:var(--bg2); border:1.5px solid var(--line); border-radius:12px;
         color:var(--text); font-size:17px; font-weight:700; padding:13px 14px; min-height:50px; width:100%;
@@ -103,16 +196,15 @@
       }
       .btn:active{ transform:scale(.98); }
       .btn-me{ background:var(--me); color:var(--me-ink); }
-      .btn-opp{ background:var(--opp); color:var(--opp-ink); }
+      .btn-opp{ background:var(--opp-deep); color:var(--opp-ink); }
       .btn-ghost{ background:var(--panel2); color:var(--text); border:1px solid var(--line); }
       .btn-danger{ background:transparent; color:var(--danger); border:1px solid rgba(255,93,93,.45); }
       .btn:disabled{ opacity:.55; cursor:wait; }
       .err{
         background:rgba(255,93,93,.12); border:1px solid rgba(255,93,93,.5); color:#ffb3b3;
-        border-radius:12px; padding:12px 14px; font-size:14.5px; font-weight:700; line-height:1.45;
+        border-radius:12px; padding:12px 14px; font-size:14.5px; font-weight:700; line-height:1.45; margin-bottom:12px;
       }
-      .hint{ color:var(--muted); font-size:13.5px; font-weight:600; line-height:1.45; }
-      .howto{ margin-top:22px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
+      .howto{ margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
       .howto h3{ margin:0 0 8px; font-size:15px; font-weight:800; }
       .howto ol{ margin:0; padding-left:20px; color:var(--muted); font-weight:600; line-height:1.55; font-size:14.5px; }
       .howto p{ margin:0 0 10px; color:var(--muted); font-weight:600; line-height:1.55; font-size:14.5px; }
@@ -136,9 +228,6 @@
         letter-spacing:.18em; color:var(--me); background:var(--bg2);
         border:2px dashed var(--line); border-radius:16px; padding:14px 10px; margin:0 auto 14px; max-width:420px;
       }
-      .linkrow{ display:flex; gap:8px; max-width:520px; margin:0 auto 12px; }
-      .linkrow input{ flex:1; font-size:13.5px; font-weight:600; min-height:50px; }
-      .linkrow .btn{ flex:0 0 auto; }
 
       /* ---------- Game ---------- */
       /* App shell: pinned to the *visual* viewport (height + offset are fed from
@@ -149,12 +238,12 @@
         height:var(--vv-h, 100dvh);
         display:flex; flex-direction:column; width:100%; max-width:860px; margin:0 auto; overflow:hidden;
         background:
-          radial-gradient(700px 340px at 12% -60px, rgba(166,226,46,.10), transparent 60%),
-          radial-gradient(700px 340px at 88% -60px, rgba(255,159,67,.10), transparent 60%),
+          radial-gradient(700px 340px at 12% -60px, rgba(198,245,46,.09), transparent 60%),
+          radial-gradient(700px 340px at 88% -60px, rgba(140,82,255,.13), transparent 60%),
           var(--bg);
       }
-      .topbar{ padding:12px 14px 10px; background:linear-gradient(var(--bg), rgba(16,18,22,.92)); border-bottom:1px solid var(--line); }
-      .roomline{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+      .topbar{ padding:10px 12px 8px; border-bottom:1px solid var(--line); }
+      .roomline{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
       .roomchip{
         font-family:"JetBrains Mono",monospace; font-weight:800; letter-spacing:.14em; font-size:13px;
         background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:7px 12px; color:var(--muted);
@@ -163,35 +252,51 @@
       .roomline .spacer{ flex:1; }
       .btn-small{ min-height:40px; padding:8px 13px; font-size:13.5px; border-radius:11px; }
 
-      .leader-line{ text-align:center; font-weight:800; font-size:14.5px; margin-top:8px; min-height:20px; }
+      .leader-line{ text-align:center; font-weight:800; font-size:14px; margin-top:7px; min-height:19px; }
       .leader-line .me{ color:var(--me); } .leader-line .opp{ color:var(--opp); }
-      .typing-line{ text-align:center; color:var(--muted); font-size:13.5px; font-weight:700; min-height:19px; margin-top:2px; }
+      .typing-line{ text-align:center; color:var(--muted); font-size:13px; font-weight:700; min-height:18px; margin-top:1px; }
+      .typing-line:empty{ min-height:0; }
 
-      /* Solo mode: one scorecard (yours), no leader/typing lines */
-      #screen-game.solo .scoreboard{ grid-template-columns:1fr; }
+      /* Solo mode: one player strip, no leader/typing lines, no VS */
       #screen-game.solo #statOpp{ display:none; }
+      #screen-game.solo #vsBadge{ display:none; }
       #screen-game.solo .leader-line, #screen-game.solo .typing-line{ display:none; }
-      .card.solo-card{ border-color:rgba(166,226,46,.45); }
 
-      /* Scoreboard: static maximum per player, no live bar */
-      .scoreboard{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 14px 0; }
-      .scorecard{ background:var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:10px 12px; min-width:0; }
-      .scorecard.me{ border-color:rgba(166,226,46,.4); }
-      .scorecard.opp{ border-color:rgba(255,159,67,.4); }
-      .scorecard.leader.me{ box-shadow:0 0 0 1.5px var(--me); }
-      .scorecard.leader.opp{ box-shadow:0 0 0 1.5px var(--opp); }
-      .sc-head{ display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px; }
+      /* Player strip: compact cards, the chat gets the space */
+      .scoreboard{ position:relative; display:flex; gap:8px; padding:10px 12px 0; }
+      .scorecard{ flex:1 1 0; min-width:0; background:var(--panel); border:1.5px solid var(--line); border-radius:16px; padding:9px 11px; }
+      .scorecard.me{ border-color:rgba(198,245,46,.45); }
+      .scorecard.opp{ border-color:rgba(166,120,255,.45); }
+      .scorecard.leader.me{ box-shadow:0 0 0 1.5px var(--me), 0 6px 22px rgba(198,245,46,.13); }
+      .scorecard.leader.opp{ box-shadow:0 0 0 1.5px var(--opp), 0 6px 22px rgba(140,82,255,.16); }
+      .vs-badge{
+        position:absolute; left:50%; top:20px; transform:translateX(-50%); z-index:2;
+        font-family:"Unbounded",sans-serif; font-weight:900; font-size:12px; letter-spacing:.04em;
+        background:linear-gradient(135deg, var(--me), var(--opp)); color:#12101f;
+        border-radius:10px; padding:5px 9px; box-shadow:0 4px 14px rgba(0,0,0,.45);
+      }
+      .sc-main{ display:flex; align-items:center; gap:9px; min-width:0; }
+      .avatar{
+        flex:0 0 auto; width:40px; height:40px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-family:"Unbounded",sans-serif; font-weight:900; font-size:16px;
+      }
+      .avatar.av-me{ background:linear-gradient(135deg,#e6ff7a,#a8e10c); color:var(--me-ink); border:2px solid var(--me); }
+      .avatar.av-opp{ background:linear-gradient(135deg,#c9a6ff,#7b3ff2); color:#fff; border:2px solid var(--opp); }
+      .sc-id{ flex:1; min-width:0; }
+      .sc-head{ display:flex; align-items:center; gap:5px; }
       .sc-head .who{ font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
       .scorecard.me .sc-head .who{ color:var(--me); }
       .scorecard.opp .sc-head .who{ color:var(--opp); }
-      .badge-leader{ flex:0 0 auto; font-size:10.5px; font-weight:800; letter-spacing:.04em; background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:3px 8px; color:var(--muted); display:none; }
-      .scorecard.leader .badge-leader{ display:inline-block; color:var(--text); }
-      .sc-platform{ font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:6px; }
-      .sc-max{ display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; }
-      .sc-max b{ font-family:"JetBrains Mono",monospace; font-weight:800; font-size:clamp(24px,6vw,32px); line-height:1; color:var(--text); }
-      .sc-max small{ font-size:11.5px; color:var(--muted); font-weight:700; line-height:1.25; }
-      .sc-rows{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:12px; color:var(--muted); font-weight:700; margin-top:8px; }
-      .sc-rows b{ display:block; color:var(--text); font-family:"JetBrains Mono",monospace; font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .badge-leader{ flex:0 0 auto; display:none; font-size:0; line-height:1; }
+      .badge-leader::before{ content:"👑"; font-size:15px; }
+      .scorecard.leader .badge-leader{ display:inline-block; }
+      .sc-platform{ font-size:11.5px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+      .sc-max{ flex:0 0 auto; text-align:right; }
+      .sc-max b{ font-family:"JetBrains Mono",monospace; font-weight:800; font-size:clamp(22px,5.6vw,30px); line-height:1; color:var(--text); }
+      .sc-max small{ display:block; font-size:9.5px; color:var(--muted); font-weight:700; line-height:1.25; margin-top:2px; }
+      .sc-rows{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:11.5px; color:var(--muted); font-weight:700; margin-top:8px; }
+      .sc-rows b{ display:block; color:var(--text); font-family:"JetBrains Mono",monospace; font-size:14.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .sc-extra{ font-size:11px; color:var(--muted); font-weight:700; margin-top:6px; line-height:1.45; }
       .sc-extra:empty{ display:none; }
       .sparkwrap{ display:inline-flex; align-items:center; background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:2px 7px; color:var(--muted); }
@@ -200,18 +305,21 @@
       .spark{ width:64px; height:18px; display:block; }
       .draft-line{ display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:12.5px; font-weight:700; min-height:17px; margin-bottom:4px; }
       .draft-line .timer{ font-family:"JetBrains Mono",monospace; }
-      .draft-line .timer.on{ color:var(--text); }
+      .draft-line .timer.on{ color:var(--me); }
 
       .banner{
-        margin:10px 14px 0; background:rgba(255,93,93,.13); border:1px solid rgba(255,93,93,.55);
+        margin:10px 12px 0; background:rgba(255,93,93,.13); border:1px solid rgba(255,93,93,.55);
         border-radius:14px; padding:12px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;
         font-weight:700; font-size:14.5px;
       }
       .banner .btn{ margin-left:auto; }
 
-      #chat{ flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+      #chat{
+        flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px;
+        margin:10px 12px 0; border:1px solid var(--line); border-radius:20px; background:rgba(13,12,26,.62);
+      }
       .chat-empty{ color:var(--muted); text-align:center; font-weight:600; font-size:14.5px; margin:auto; max-width:340px; line-height:1.5; }
-      .msg{ max-width:82%; display:flex; flex-direction:column; gap:3px; }
+      .msg{ max-width:84%; display:flex; flex-direction:column; gap:3px; }
       .msg.me{ align-self:flex-end; align-items:flex-end; }
       .msg.opp{ align-self:flex-start; align-items:flex-start; }
       .msg .meta{ font-size:12px; color:var(--muted); font-weight:700; padding:0 4px; }
@@ -219,8 +327,8 @@
         padding:10px 13px; border-radius:16px; font-size:16px; line-height:1.4; font-weight:600;
         word-break:break-word; white-space:pre-wrap;
       }
-      .msg.me .bubble{ background:var(--me); color:var(--me-ink); border-bottom-right-radius:5px; }
-      .msg.opp .bubble{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-bottom-left-radius:5px; }
+      .msg.me .bubble{ background:linear-gradient(135deg,#dcff66,var(--me)); color:var(--me-ink); font-weight:700; border-bottom-right-radius:5px; }
+      .msg.opp .bubble{ background:rgba(140,82,255,.16); color:var(--text); border:1px solid rgba(166,120,255,.55); border-bottom-left-radius:5px; }
       .msg .foot{ display:flex; gap:6px; flex-wrap:wrap; padding:0 4px; }
       .chip{
         font-size:11.5px; font-weight:800; color:var(--muted); background:var(--bg2);
@@ -228,19 +336,22 @@
       }
       .chip.paste, .chip.invalid{ color:#ffb3b3; border-color:rgba(255,93,93,.5); font-family:"Manrope",sans-serif; }
       .msg.invalid .bubble{ opacity:.68; }
-      .sysmsg{ align-self:center; color:var(--muted); font-size:13px; font-weight:700; background:var(--bg2); border:1px solid var(--line); padding:6px 12px; border-radius:999px; }
+      .sysmsg{ align-self:center; color:var(--muted); font-size:13px; font-weight:700; background:var(--bg2); border:1px solid var(--line); padding:6px 12px; border-radius:999px; text-align:center; }
 
-      .composer{ border-top:1px solid var(--line); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:var(--bg); }
+      .composer{ padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
       .paste-note{ color:#ffb3b3; font-size:12.5px; font-weight:700; min-height:17px; margin-bottom:4px; }
+      .paste-note:empty{ min-height:0; margin-bottom:0; }
       .composer-row{ display:flex; gap:8px; align-items:flex-end; }
       #input{
-        flex:1; background:var(--panel); border:1.5px solid var(--line); border-radius:14px; color:var(--text);
-        font-size:16px; font-weight:600; padding:13px 14px; min-height:52px; max-height:120px; resize:none; outline:none; line-height:1.35;
+        flex:1; background:var(--panel); border:1.5px solid var(--line); border-radius:24px; color:var(--text);
+        font-size:16px; font-weight:600; padding:13px 16px; min-height:52px; max-height:120px; resize:none; outline:none; line-height:1.35;
       }
       #input:focus{ border-color:var(--me); }
       #sendBtn{
-        flex:0 0 auto; width:52px; height:52px; border-radius:14px; border:none; background:var(--me); color:var(--me-ink);
+        flex:0 0 auto; width:52px; height:52px; border-radius:50%; border:none;
+        background:linear-gradient(135deg,#dcff66,var(--me)); color:var(--me-ink);
         display:flex; align-items:center; justify-content:center;
+        box-shadow:0 6px 18px rgba(198,245,46,.25);
       }
       #sendBtn svg{ width:24px; height:24px; }
 
@@ -262,87 +373,111 @@
       }
       #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
+      /* Keyboard open (any width): the player strip collapses to one line —
+         avatar, name, platform, maximum, crown — secondary stats and the
+         leader/typing lines fold away, all freed height goes to the chat. */
+      body.kb .sc-rows,
+      body.kb .sc-extra,
+      body.kb .leader-line,
+      body.kb .typing-line{ display:none; }
+      body.kb .scorecard{ padding:6px 9px; }
+      body.kb .avatar{ width:30px; height:30px; font-size:12px; }
+      body.kb .sc-max b{ font-size:20px; }
+      body.kb .sc-max small{ display:none; }
+      body.kb .topbar{ padding-bottom:4px; }
+      body.kb .vs-badge{ top:12px; }
+      body.kb #chat{ margin-top:8px; }
+
       /* ---------- Desktop: wide layout ---------- */
       @media (min-width: 900px){
-        .wrap{ max-width:1120px; padding:28px 24px 48px; }
+        .wrap{ max-width:1180px; padding:26px 24px 48px; }
+        .home-grid{
+          display:grid; grid-template-columns:1.02fr .98fr; gap:20px 26px; align-items:start;
+          grid-template-areas:"hero lb" "modes lb";
+        }
+        .hero{ grid-area:hero; padding-top:16px; }
+        .hero h1{ font-size:52px; }
+        .lb-panel{ grid-area:lb; padding:22px; }
+        .home-modes{ grid-area:modes; }
+        .lb-rest{ display:block; }
+        .lb-all-toggle{ display:none; }
+        .howto{ max-width:760px; }
         #screen-game{ max-width:1180px; }
-        .topbar{ padding:16px 22px 12px; }
+        .topbar{ padding:14px 22px 10px; }
         .scoreboard{ padding:12px 22px 0; gap:14px; }
-        #screen-game.solo .scoreboard{ max-width:620px; }
-        .scorecard{ padding:14px 18px; }
-        .sc-rows{ grid-template-columns:repeat(4, 1fr); gap:6px 14px; font-size:13px; }
-        .sc-rows b{ font-size:18px; }
-        #chat{ padding:18px 22px; }
+        .scorecard{ padding:12px 16px; }
+        .sc-rows{ grid-template-columns:repeat(4, 1fr); gap:6px 14px; font-size:12.5px; }
+        .sc-rows b{ font-size:16px; }
+        .vs-badge{ top:26px; font-size:13px; }
+        #chat{ padding:18px 22px; margin:12px 22px 0; }
         .msg{ max-width:62%; }
         .msg .bubble{ font-size:16.5px; }
         .composer{ padding:12px 22px calc(12px + env(safe-area-inset-bottom)); }
         .banner{ margin:12px 22px 0; }
-        .hero{ padding-top:44px; }
-        .howto{ max-width:760px; margin-left:auto; margin-right:auto; }
       }
 
       /* ---------- Mobile: compact, nothing overflows, chat gets the space ---------- */
       @media (max-width: 640px){
         .wrap{ padding:12px 10px 28px; }
-        .hero{ padding:14px 2px 2px; }
-        .hero .keys{ font-size:21px; letter-spacing:4px; }
-        .hero h1{ font-size:25px; margin:8px 0 8px; }
-        .hero p{ font-size:14.5px; }
-        .cards{ margin-top:16px; gap:12px; }
-        .card{ padding:14px; gap:10px; border-radius:14px; }
-        .card h2{ font-size:15px; }
-        .howto{ margin-top:14px; padding:13px 14px; border-radius:14px; }
+        .hero h1{ font-size:27px; }
+        .hero p{ font-size:14px; }
+        .home-grid{ gap:12px; }
+        .lb-panel{ padding:14px 12px; border-radius:18px; }
+        .lb-head h3{ font-size:14.5px; }
+        .lb-podium{ gap:7px; margin-top:18px; }
+        .pod{ padding:10px 4px; border-radius:13px; }
+        .pod.p1{ padding:13px 4px 11px; }
+        .pod-av{ width:42px; height:42px; font-size:16px; margin:6px auto 5px; }
+        .pod.p1 .pod-av{ width:50px; height:50px; font-size:19px; }
+        .pod-rank{ font-size:16px; }
+        .pod.p1 .pod-rank{ font-size:21px; }
+        .pod-nick{ font-size:12.5px; }
+        .pod.p1 .pod-nick{ font-size:13.5px; }
+        .pod-cpm{ font-size:13.5px; }
+        .pod.p1 .pod-cpm{ font-size:15px; }
+        .lb-stats{ padding:10px 6px; gap:5px; }
+        .lb-stat b{ font-size:16px; }
+        .lb-stat #lbLeaderVal{ font-size:13.5px; }
+        .lb-stat-lab{ font-size:9px; }
+        .lb-nickrow{ flex-direction:column; align-items:stretch; }
+        .lb-nickrow .btn{ width:100%; }
+        .cards{ gap:12px; }
+        .card{ padding:14px; gap:10px; border-radius:16px; }
+        .card h2{ font-size:14px; }
+        .card.solo-card .btn{ min-height:56px; font-size:15px; }
+        .howto{ margin-top:12px; padding:13px 14px; border-radius:16px; }
         .howto ol, .howto p{ font-size:13.5px; }
         .btn{ min-height:50px; font-size:15px; }
         .waitbox{ padding:18px 2px; }
         .code-big{ font-size:34px; }
         .topbar{ padding:6px 10px 5px; }
-        .roomline{ margin-bottom:5px; gap:6px; }
+        .roomline{ gap:6px; }
         .roomchip{ font-size:12px; padding:5px 10px; }
         .btn-small{ min-height:32px; padding:5px 10px; font-size:12.5px; border-radius:10px; }
-        .scoreboard{ padding:6px 10px 0; gap:8px; }
-        .scorecard{ padding:7px 9px; border-radius:12px; }
+        .scoreboard{ padding:6px 10px 0; gap:7px; }
+        .scorecard{ padding:7px 9px; border-radius:13px; }
+        .avatar{ width:34px; height:34px; font-size:14px; }
+        .sc-main{ gap:7px; }
         .sc-head .who{ font-size:12.5px; }
-        .badge-leader{ font-size:9.5px; padding:2px 6px; }
-        .sc-platform{ font-size:10.5px; margin-bottom:3px; }
-        .sc-max{ gap:6px; }
+        .badge-leader::before{ font-size:13px; }
+        .sc-platform{ font-size:10.5px; }
         .sc-max b{ font-size:21px; }
-        .sc-max small{ font-size:9.5px; line-height:1.2; }
-        .sc-rows{ margin-top:5px; font-size:9.5px; gap:3px 8px; }
+        .sc-max small{ font-size:8.5px; }
+        .sc-rows{ margin-top:5px; font-size:10px; gap:3px 8px; }
         .sc-rows b{ font-size:12.5px; }
+        .sc-extra{ font-size:10px; margin-top:4px; }
+        .vs-badge{ top:14px; font-size:10.5px; padding:4px 7px; border-radius:8px; }
         .leader-line{ font-size:12.5px; margin-top:5px; min-height:16px; }
-        .typing-line{ font-size:12px; min-height:0; margin-top:1px; }
-        .typing-line:empty{ display:none; }
+        .typing-line{ font-size:12px; margin-top:1px; }
         .banner{ margin:8px 10px 0; padding:10px 12px; font-size:13.5px; }
-        #chat{ padding:10px; gap:8px; }
+        #chat{ padding:10px; gap:8px; margin:8px 10px 0; border-radius:16px; }
         .msg{ max-width:88%; }
         .msg .bubble{ font-size:15.5px; padding:9px 12px; }
         .composer{ padding:7px 8px calc(7px + env(safe-area-inset-bottom)); }
         .draft-line{ font-size:11.5px; min-height:15px; margin-bottom:3px; }
-        .paste-note:empty{ display:none; }
-        #input{ min-height:50px; max-height:84px; padding:12px; }
+        #input{ min-height:50px; max-height:84px; padding:12px 14px; }
         #sendBtn{ width:50px; height:50px; }
-
-        /* Keyboard open: collapse the scoreboard to the essentials
-           (name, platform, maximum) so the chat keeps visible height
-           and the composer stays right above the keyboard. */
-        body.kb .sc-rows,
-        body.kb .sc-extra,
-        body.kb .leader-line,
-        body.kb .typing-line{ display:none; }
-        body.kb .scorecard{ padding:6px 9px; }
-        body.kb .topbar{ padding-bottom:2px; }
       }
-    
-      .lb-table{ width:100%; border-collapse:collapse; font-size:15px; }
-      .lb-table td,.lb-table th{ padding:6px 8px; text-align:left; border-bottom:1px solid rgba(255,255,255,.08); }
-      .lb-table td.cpm{ font-weight:800; text-align:right; white-space:nowrap; }
-      .lb-table td.rank{ width:34px; opacity:.75; }
-      .lb-table td.plat{ opacity:.7; font-size:13px; }
-      .lb-table td.date{ opacity:.6; font-size:13px; white-space:nowrap; }
-      .lb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0}
-      .lb-row label{flex:1 1 180px}
-      .lb-note{opacity:.75;font-size:14px}
     </style>
   </head>
   <body>
@@ -353,54 +488,83 @@
         <button class="lang-btn" data-lang="uk">UK</button>
         <button class="lang-btn small" data-lang="ru">RU</button>
       </div>
-      <div class="hero">
-        <div class="keys" aria-hidden="true">⌨️ 🏁 ⌨️</div>
-        <h1 id="heroTitle">Кто быстрее<br /><span class="a">печатает</span> <span class="b">?</span></h1>
-        <p id="heroText">Чат один на один для двух телефонов. Общаетесь как обычно — а игра замеряет каждое сообщение: от первой буквы до отправки, и показывает рекорд каждого.</p>
-      </div>
 
-      <div class="err hidden" id="startError" role="alert"></div>
-
-      <div class="cards">
-        <section class="card solo-card" id="card-solo" style="grid-column:1 / -1">
-          <h2 id="soloTitle">⚡ Самому: замер скорости</h2>
-          <p class="sub" id="soloSub">Без напарника и без комнаты. Печатаешь сообщения — каждое сразу замеряется: время от первой буквы до отправки, символы и сим/мин. Твой максимум, средняя и платформа — на табло.</p>
-          <button class="btn btn-me" id="soloBtn">Печатать самому</button>
-        </section>
-
-        <section class="card" id="card-create">
-          <h2 id="createTitle">🟢 Создать комнату</h2>
-          <p class="sub" id="createSub">Ты — первый игрок. Создай комнату, получи код и отправь его второму.</p>
-          <label class="f"><span id="hostNameLabel">Твоё имя</span>
-            <input type="text" id="hostName" maxlength="20" placeholder="Например, Антон" autocomplete="off" />
-          </label>
-          <button class="btn btn-me" id="createBtn">Создать комнату</button>
-        </section>
-
-        <section class="card" id="card-join">
-          <h2 id="joinTitle">🟠 Войти по коду</h2>
-          <p class="sub" id="joinSub">Ты — второй игрок. Введи код комнаты, который прислал первый.</p>
-          <label class="f"><span id="guestNameLabel">Твоё имя</span>
-            <input type="text" id="guestName" maxlength="20" placeholder="Например, Марина" autocomplete="off" />
-          </label>
-          <label class="f"><span id="joinCodeLabel">Код комнаты</span>
-            <input type="text" id="joinCode" class="code-in" maxlength="6" placeholder="------" autocomplete="off" autocapitalize="characters" />
-          </label>
-          <button class="btn btn-opp" id="joinBtn">Подключиться</button>
-        </section>
-      </div>
-
-
-      <div class="howto" id="lbCard">
-        <h3 id="lbTitle">🏆 Таблица рекордсменов</h3>
-        <p class="lb-note" id="lbSub">Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.</p>
-        <div class="lb-row">
-          <label class="f"><span id="lbNickLabel">Твой ник</span>
-            <input type="text" id="lbNick" maxlength="20" autocomplete="off" placeholder="Например, Босс" />
-          </label>
-          <button class="btn btn-me" id="lbSave">Сохранить ник</button>
+      <div class="home-grid">
+        <div class="hero">
+          <h1 id="heroTitle">Кто быстрее<br /><span class="a">печатает</span> <span class="b">?</span></h1>
+          <p id="heroText">Чат один на один для двух телефонов. Общаетесь как обычно — а игра замеряет каждое сообщение: от первой буквы до отправки, и показывает рекорд каждого.</p>
         </div>
-        <div id="lbBody"><p class="lb-note" id="lbLoading">Загружаю рекорды…</p></div>
+
+        <section class="lb-panel" id="lbPanel">
+          <div class="lb-head"><h3 id="lbTitle">🏆 Таблица рекордсменов</h3></div>
+          <p class="lb-sub" id="lbSub">Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.</p>
+
+          <div class="lb-podium" id="lbPodium"><p class="lb-note" id="lbState">Загружаю рекорды…</p></div>
+
+          <button class="lb-all-toggle hidden" id="lbAllToggle" aria-expanded="false"><span id="lbAllLabel">Все игроки</span><span class="chev" aria-hidden="true">▾</span></button>
+          <div class="lb-rest" id="lbRest"></div>
+
+          <div class="lb-stats hidden" id="lbStats">
+            <div class="lb-stat" id="lbPlayersCell">
+              <span class="lb-stat-lab"><span class="lb-stat-ic" aria-hidden="true">👥</span><span id="lbPlayersLab">Игроков сыграло</span></span>
+              <b id="lbPlayersVal">—</b>
+            </div>
+            <div class="lb-stat" id="lbBattlesCell">
+              <span class="lb-stat-lab"><span class="lb-stat-ic" aria-hidden="true">⚔️</span><span id="lbBattlesLab">Парных батлов</span></span>
+              <b id="lbBattlesVal">—</b>
+            </div>
+            <div class="lb-stat" id="lbLeaderCell">
+              <span class="lb-stat-lab"><span class="lb-stat-ic" aria-hidden="true">👑</span><span id="lbPairLeaderLab">Лидер парных батлов</span></span>
+              <b id="lbLeaderVal">—</b>
+              <span class="lb-leader-wins" id="lbLeaderWins"></span>
+            </div>
+          </div>
+
+          <div class="lb-pairs hidden" id="lbPairs">
+            <h4 id="lbPairTitle">⚔️ Парные батлы — победы</h4>
+            <div id="lbPairsBody"></div>
+          </div>
+
+          <div class="lb-nickrow">
+            <label class="f"><span id="lbNickLabel">Твой ник</span>
+              <input type="text" id="lbNick" maxlength="20" autocomplete="off" placeholder="Например, Босс" />
+            </label>
+            <button class="btn btn-me" id="lbSave">Сохранить ник</button>
+          </div>
+        </section>
+
+        <div class="home-modes">
+          <div class="err hidden" id="startError" role="alert"></div>
+
+          <div class="cards">
+            <section class="card solo-card" id="card-solo" style="grid-column:1 / -1">
+              <h2 id="soloTitle">⚡ Самому: замер скорости</h2>
+              <p class="sub" id="soloSub">Без напарника и без комнаты. Печатаешь сообщения — каждое сразу замеряется: время от первой буквы до отправки, символы и сим/мин. Твой максимум, средняя и платформа — на табло.</p>
+              <button class="btn btn-me" id="soloBtn">Печатать самому</button>
+            </section>
+
+            <section class="card" id="card-create">
+              <h2 id="createTitle">🟢 Создать комнату</h2>
+              <p class="sub" id="createSub">Ты — первый игрок. Создай комнату, получи код и отправь его второму.</p>
+              <label class="f"><span id="hostNameLabel">Твоё имя</span>
+                <input type="text" id="hostName" maxlength="20" placeholder="Например, Антон" autocomplete="off" />
+              </label>
+              <button class="btn btn-me" id="createBtn">Создать комнату</button>
+            </section>
+
+            <section class="card" id="card-join">
+              <h2 id="joinTitle">🟣 Войти по коду</h2>
+              <p class="sub" id="joinSub">Ты — второй игрок. Введи код комнаты, который прислал первый.</p>
+              <label class="f"><span id="guestNameLabel">Твоё имя</span>
+                <input type="text" id="guestName" maxlength="20" placeholder="Например, Марина" autocomplete="off" />
+              </label>
+              <label class="f"><span id="joinCodeLabel">Код комнаты</span>
+                <input type="text" id="joinCode" class="code-in" maxlength="6" placeholder="------" autocomplete="off" autocapitalize="characters" />
+              </label>
+              <button class="btn btn-opp" id="joinBtn">Подключиться</button>
+            </section>
+          </div>
+        </div>
       </div>
 
       <div class="howto">
@@ -422,7 +586,6 @@
         <p id="takeText2">Тот же файл можно просто открыть в браузере на компьютере — игра запустится и так, нужен только интернет: через него сервис PeerJS сводит игроков, а дальше сообщения идут напрямую между устройствами.</p>
       </div>
     </main>
-
     <!-- ======== WAITING SCREEN ======== -->
     <main class="wrap hidden" id="screen-wait">
       <div class="waitbox">
@@ -461,9 +624,14 @@
 
       <div class="scoreboard">
         <div class="scorecard me" id="statMe">
-          <div class="sc-head"><span class="who" id="statNameMe">Ты</span><span class="badge-leader js-badge-record">Рекорд выше</span></div>
-          <div class="sc-platform" id="platMe">Платформа: —</div>
-          <div class="sc-max"><b id="stMeMax">0</b><small class="js-max-label">симв/мин — максимум<br />(лучшее сообщение)</small></div>
+          <div class="sc-main">
+            <div class="avatar av-me" id="avMe" aria-hidden="true">?</div>
+            <div class="sc-id">
+              <div class="sc-head"><span class="who" id="statNameMe">Ты</span><span class="badge-leader js-badge-record">Рекорд выше</span></div>
+              <div class="sc-platform" id="platMe">Платформа: —</div>
+            </div>
+            <div class="sc-max"><b id="stMeMax">0</b><small class="js-max-label">симв/мин — максимум<br />(лучшее сообщение)</small></div>
+          </div>
           <div class="sc-rows">
             <div><span class="js-lab-last">Последнее</span><b id="stMeLast">—</b></div>
             <div><span class="js-lab-avg">Средняя</span><b id="stMeAvg">0</b></div>
@@ -472,10 +640,16 @@
           </div>
           <div class="sc-extra" id="exMe"></div>
         </div>
+        <div class="vs-badge" id="vsBadge" aria-hidden="true">VS</div>
         <div class="scorecard opp" id="statOpp">
-          <div class="sc-head"><span class="who" id="statNameOpp">Соперник</span><span class="badge-leader js-badge-record">Рекорд выше</span></div>
-          <div class="sc-platform" id="platOpp">Платформа: —</div>
-          <div class="sc-max"><b id="stOppMax">0</b><small class="js-max-label">симв/мин — максимум<br />(лучшее сообщение)</small></div>
+          <div class="sc-main">
+            <div class="avatar av-opp" id="avOpp" aria-hidden="true">?</div>
+            <div class="sc-id">
+              <div class="sc-head"><span class="who" id="statNameOpp">Соперник</span><span class="badge-leader js-badge-record">Рекорд выше</span></div>
+              <div class="sc-platform" id="platOpp">Платформа: —</div>
+            </div>
+            <div class="sc-max"><b id="stOppMax">0</b><small class="js-max-label">симв/мин — максимум<br />(лучшее сообщение)</small></div>
+          </div>
           <div class="sc-rows">
             <div><span class="js-lab-last">Последнее</span><b id="stOppLast">—</b></div>
             <div><span class="js-lab-avg">Средняя</span><b id="stOppAvg">0</b></div>
@@ -485,7 +659,6 @@
           <div class="sc-extra" id="exOpp"></div>
         </div>
       </div>
-
       <div class="banner hidden" id="discBanner">
         <span id="discText">⚠️ Соперник отключился. Соединение потеряно.</span>
         <button class="btn btn-me btn-small" id="discBtn">Новая комната</button>
@@ -550,7 +723,7 @@
       hostPh: "Например, Антон",
       guestPh: "Например, Марина",
       createBtn: "Создать комнату", creating: "Создаём…",
-      joinTitle: "🟠 Войти по коду",
+      joinTitle: "🟣 Войти по коду",
       joinSub: "Ты — второй игрок. Введи код комнаты, который прислал первый.",
       codeLabel: "Код комнаты",
       joinBtn: "Подключиться", joining: "Подключаемся…",
@@ -610,7 +783,15 @@
       pasteNote: "Вставленный текст в скорость не засчитывается и будет помечен в чате.",
       copyOk: "Код комнаты скопирован", copyFail: "Не вышло скопировать — скопируй вручную",
       downloadToast: "Файл игры скачан — это вся игра целиком",
-      invitedSub: "Тебя пригласили в комнату {code}. Введи своё имя — и подключайся."
+      invitedSub: "Тебя пригласили в комнату {code}. Введи своё имя — и подключайся.",
+      lbTitle: "🏆 Таблица рекордсменов",
+      lbSub: "Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.",
+      lbNick: "Твой ник", lbSave: "Сохранить ник", lbNickPh: "Например, Босс", lbSaved: "Ник сохранён",
+      lbLoading: "Загружаю рекорды…", lbEmpty: "Пока пусто — стань первым.",
+      lbUnavail: "Таблица доступна в Vercel-версии игры.",
+      lbAll: "Все игроки",
+      lbPlayers: "Игроков сыграло", lbBattles: "Парных батлов", lbPairLeader: "Лидер парных батлов",
+      lbWins: "побед", lbPairTitle: "⚔️ Парные батлы — победы"
     },
     en: {
       title: "Who Types Faster",
@@ -628,7 +809,7 @@
       hostPh: "For example, Anton",
       guestPh: "For example, Marina",
       createBtn: "Create room", creating: "Creating…",
-      joinTitle: "🟠 Join with a code",
+      joinTitle: "🟣 Join with a code",
       joinSub: "You are the second player. Enter the room code the first player sent you.",
       codeLabel: "Room code",
       joinBtn: "Join", joining: "Connecting…",
@@ -688,7 +869,15 @@
       pasteNote: "Pasted text does not count toward speed and will be marked in the chat.",
       copyOk: "Room code copied", copyFail: "Copying failed — copy it manually",
       downloadToast: "Game file downloaded — that is the whole game",
-      invitedSub: "You were invited to room {code}. Enter your name — and join."
+      invitedSub: "You were invited to room {code}. Enter your name — and join.",
+      lbTitle: "🏆 Leaderboard",
+      lbSub: "Pick a nickname once; this device remembers it. No email, no password.",
+      lbNick: "Your nickname", lbSave: "Save nickname", lbNickPh: "e.g. Boss", lbSaved: "Nickname saved",
+      lbLoading: "Loading records…", lbEmpty: "Empty so far — be the first.",
+      lbUnavail: "The leaderboard is available in the Vercel version.",
+      lbAll: "All players",
+      lbPlayers: "Players played", lbBattles: "Pair battles played", lbPairLeader: "Pair battle leader",
+      lbWins: "wins", lbPairTitle: "⚔️ Pair battles — wins"
     },
     uk: {
       title: "Хто швидше друкує",
@@ -706,7 +895,7 @@
       hostPh: "Наприклад, Антон",
       guestPh: "Наприклад, Марина",
       createBtn: "Створити кімнату", creating: "Створюємо…",
-      joinTitle: "🟠 Увійти за кодом",
+      joinTitle: "🟣 Увійти за кодом",
       joinSub: "Ти — другий гравець. Введи код кімнати, який надіслав перший.",
       codeLabel: "Код кімнати",
       joinBtn: "Підключитися", joining: "Підключаємося…",
@@ -766,7 +955,15 @@
       pasteNote: "Вставлений текст у швидкість не зараховується і буде позначений у чаті.",
       copyOk: "Код кімнати скопійовано", copyFail: "Не вийшло скопіювати — скопіюй вручну",
       downloadToast: "Файл гри завантажено — це вся гра цілком",
-      invitedSub: "Тебе запросили до кімнати {code}. Введи своє імʼя — і підключайся."
+      invitedSub: "Тебе запросили до кімнати {code}. Введи своє імʼя — і підключайся.",
+      lbTitle: "🏆 Таблиця рекордсменів",
+      lbSub: "Нік вводиться один раз і запам'ятовується на цьому пристрої. Без пошти й пароля.",
+      lbNick: "Твій нік", lbSave: "Зберегти нік", lbNickPh: "Наприклад, Бос", lbSaved: "Нік збережено",
+      lbLoading: "Завантажую рекорди…", lbEmpty: "Поки порожньо — стань першим.",
+      lbUnavail: "Таблиця доступна у Vercel-версії гри.",
+      lbAll: "Всі гравці",
+      lbPlayers: "Гравців зіграло", lbBattles: "Парних батлів зіграно", lbPairLeader: "Лідер парних батлів",
+      lbWins: "перемог", lbPairTitle: "⚔️ Парні батли — перемоги"
     }
   };
   var LANG = "ru";
@@ -1109,6 +1306,7 @@
     conn.on("error", function(){ onConnLost(); });
   }
   function onConnLost(){
+    reportPairBattle();
     if (!S.connected && S.role !== "host") return;
     S.connected = false;
     S.opp.typing = false;
@@ -1186,6 +1384,8 @@
 
   function enterGame(){
     S.mode = "room";
+    S.battleId = (S.code || "room") + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    S.pairReported = false;
     $("roomChipCode").textContent = S.code;
     showScreen("game");
     renderStats();
@@ -1471,7 +1671,7 @@
     autoGrow();
     renderDraftLine();
     renderStats(); forceStatsSend();
-    if (cpm > 0 && window.__lbSubmit) window.__lbSubmit(cpm, platformText(MY_PLATFORM));
+    if (cpm > 0) lbSubmit(cpm, platformText(MY_PLATFORM));
     inp.focus();
   }
 
@@ -1622,6 +1822,8 @@
 
     $("statNameMe").textContent = S.mode === "solo" ? t("you") : myName + t("youSuffix");
     $("statNameOpp").textContent = opName;
+    $("avMe").textContent = (myName || "?").charAt(0).toUpperCase();
+    $("avOpp").textContent = (opName || "?").charAt(0).toUpperCase();
     $("platMe").textContent = platIcon(MY_PLATFORM.d) + " " + platformText(MY_PLATFORM);
     $("platOpp").textContent = S.opp.platform ? ((typeof S.opp.platform === "object" && S.opp.platform.d) ? platIcon(S.opp.platform.d) + " " : "") + platformText(S.opp.platform) : t("platOppUnknown");
     $("stMeMax").textContent = S.me.max;
@@ -1675,12 +1877,12 @@
     toast(t("downloadToast"));
   });
   $("soloBtn").addEventListener("click", enterSolo);
-  $("backBtn").addEventListener("click", function(){ window.location.assign(window.location.pathname); });
+  $("backBtn").addEventListener("click", function(){ reportPairBattle(); window.location.assign(window.location.pathname); });
   $("createBtn").addEventListener("click", createRoom);
   $("joinBtn").addEventListener("click", joinRoom);
   $("copyCodeBtn").addEventListener("click", function(){ copyText(S.code, t("copyOk")); });
   $("cancelWaitBtn").addEventListener("click", function(){ window.location.assign(window.location.pathname); });
-  $("discBtn").addEventListener("click", function(){ window.location.assign(window.location.pathname); });
+  $("discBtn").addEventListener("click", function(){ reportPairBattle(); window.location.assign(window.location.pathname); });
   $("hostName").addEventListener("keydown", function(e){ if (e.key==="Enter") createRoom(); });
   $("guestName").addEventListener("keydown", function(e){ if (e.key==="Enter") joinRoom(); });
   $("joinCode").addEventListener("keydown", function(e){ if (e.key==="Enter") joinRoom(); });
@@ -1757,6 +1959,17 @@
     setText("downloadLabel", t("downloadBtn"));
     setHTML("takeText2", t("takeText2"));
     setText("copyCodeBtn", t("copyCode"));
+    setText("lbTitle", t("lbTitle"));
+    setText("lbSub", t("lbSub"));
+    setText("lbNickLabel", t("lbNick"));
+    setText("lbSave", t("lbSave"));
+    setText("lbAllLabel", t("lbAll"));
+    setText("lbPlayersLab", t("lbPlayers"));
+    setText("lbBattlesLab", t("lbBattles"));
+    setText("lbPairLeaderLab", t("lbPairLeader"));
+    setText("lbPairTitle", t("lbPairTitle"));
+    var lbNickInp = $("lbNick"); if (lbNickInp) lbNickInp.placeholder = t("lbNickPh");
+    renderLB();
     setText("cancelWaitBtn", t("cancelWait"));
     setText("roomLabel", t("roomLabel"));
     setText("resetBtn", t("resetBtn"));
@@ -1807,6 +2020,211 @@
     setLang(initial);
   })();
 
+  /* ---------------- Global leaderboard (/api/scores) ----------------
+     The records table lives on the Vercel deployment: GET /api/scores
+     returns { scores: [{nick, cpm, platform, date}], ... } and a new
+     personal best is POSTed back with the device token. On a static
+     copy without the API the panel shows an honest "unavailable" note
+     and the game itself never breaks. Pair-battle stats are read from
+     the same response when the API provides them (stats / pairs). */
+  var LB = { scores: null, failed: false, stats: null, pairs: null };
+  function lbStore(k, v){
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      localStorage.setItem(k, v);
+    } catch(e){ return null; }
+  }
+  function lbToken(){
+    var tk = lbStore("wtf_token");
+    if (!tk){
+      tk = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2);
+      lbStore("wtf_token", tk);
+    }
+    return tk;
+  }
+  function lbNick(){ return (lbStore("wtf_nick") || "").trim(); }
+  var lbBestSent = Number(lbStore("wtf_best_sent") || 0);
+  function lbSubmit(cpm, platform){
+    if (!lbNick() || !cpm || cpm <= lbBestSent) return;
+    lbBestSent = cpm;
+    lbStore("wtf_best_sent", String(cpm));
+    fetch("/api/scores", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nick: lbNick(), token: lbToken(), cpm: cpm, platform: platform || "" }) })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ lbAccept(d); })
+      .catch(function(){});
+  }
+  // Pair-battle result: reported once, by the host only, when the battle
+  // ends (disconnect, leaving, page hide). Both players must have a
+  // counted maximum; the winner is whoever has the higher maximum.
+  function reportPairBattle(){
+    try {
+      if (S.mode !== "room" || S.role !== "host" || S.pairReported) return;
+      if (!S.me.max || !S.opp.max || !S.myName || !S.oppName) return;
+      S.pairReported = true;
+      var winner = S.me.max === S.opp.max ? null : (S.me.max > S.opp.max ? S.myName : S.oppName);
+      fetch("/api/scores", { method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "pair", battleId: S.battleId || "", token: lbToken(),
+          hostNick: S.myName, guestNick: S.oppName,
+          hostMax: S.me.max, guestMax: S.opp.max, winnerNick: winner }) })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){ if (d) lbAccept(d); })
+        .catch(function(){});
+    } catch(e){}
+  }
+  window.addEventListener("pagehide", reportPairBattle);
+  function pickNum(arr){
+    for (var i=0;i<arr.length;i++){
+      var v = arr[i];
+      if (v != null && v !== "" && isFinite(+v)) return +v;
+    }
+    return null;
+  }
+  function normLeader(o){
+    if (!o || typeof o !== "object") return null;
+    var nick = o.nick || o.name || "";
+    if (!nick) return null;
+    var wins = (o.wins != null ? o.wins : (o.victories != null ? o.victories : o.count));
+    return { nick: String(nick).slice(0, 24), wins: (wins != null && isFinite(+wins)) ? +wins : null };
+  }
+  function lbAccept(d){
+    if (!d || typeof d !== "object") return;
+    if (Array.isArray(d.scores)) LB.scores = d.scores;
+    var st = (d.stats && typeof d.stats === "object") ? d.stats : d;
+    LB.stats = {
+      players: pickNum([st.players, st.totalPlayers, st.playersPlayed, d.players]),
+      battles: pickNum([st.battles, st.pairBattles, st.battlesPlayed, d.battles, d.pairBattles]),
+      leader: normLeader(st.pairLeader || st.pairBattleLeader || st.leader || d.pairLeader || d.pairBattleLeader)
+    };
+    var pr = d.pairs || d.pairScores || d.battleScores || st.pairs;
+    if (Array.isArray(pr)){
+      LB.pairs = [];
+      for (var i=0;i<pr.length;i++){ var nl = normLeader(pr[i]); if (nl) LB.pairs.push(nl); }
+    }
+    LB.failed = false;
+    renderLB();
+  }
+  function lbPlatIcon(s){
+    s = String(s || "");
+    if (/iPad|Планшет|Tablet/i.test(s)) return "\uD83D\uDCF2";
+    if (/iPhone|Android|Телефон|Phone|Mobile/i.test(s)) return "\uD83D\uDCF1";
+    if (/Windows|Mac|Linux|ChromeOS|Компьютер|Computer/i.test(s)) return "\uD83D\uDDA5\uFE0F";
+    return "";
+  }
+  function lbPod(rank, s){
+    var p = el("div", "pod p" + rank);
+    p.appendChild(el("div", "pod-rank", String(rank)));
+    if (rank === 1) p.appendChild(el("div", "pod-crown", "👑"));
+    p.appendChild(el("div", "pod-av", String(s.nick || "?").charAt(0).toUpperCase()));
+    p.appendChild(el("div", "pod-nick", String(s.nick || "?")));
+    var c = el("div", "pod-cpm");
+    c.appendChild(document.createTextNode(String(s.cpm || 0)));
+    c.appendChild(el("span", null, t("cpmUnit")));
+    p.appendChild(c);
+    return p;
+  }
+  function lbRow(rank, s){
+    var row = el("div", "lb-row-item");
+    row.appendChild(el("span", "lb-rank", String(rank)));
+    var ic = lbPlatIcon(s.platform);
+    if (ic) row.appendChild(el("span", "lb-plat-ic", ic));
+    row.appendChild(el("span", "lb-nick", String(s.nick || "?")));
+    row.appendChild(el("span", "lb-row-cpm", (s.cpm || 0) + t("cpmUnit")));
+    return row;
+  }
+  function renderLB(){
+    if (typeof LB === "undefined") return; // setLang runs before this module initializes
+    var panel = $("lbPanel");
+    if (!panel) return;
+    var inp = $("lbNick");
+    if (inp && document.activeElement !== inp) inp.value = lbNick();
+    var pod = $("lbPodium"), rest = $("lbRest"), toggle = $("lbAllToggle");
+    pod.innerHTML = ""; rest.innerHTML = "";
+    if (LB.failed){
+      pod.appendChild(el("p", "lb-note", t("lbUnavail")));
+      toggle.classList.add("hidden");
+    } else if (!LB.scores){
+      pod.appendChild(el("p", "lb-note", t("lbLoading")));
+      toggle.classList.add("hidden");
+    } else if (!LB.scores.length){
+      pod.appendChild(el("p", "lb-note", t("lbEmpty")));
+      toggle.classList.add("hidden");
+    } else {
+      var top = LB.scores.slice(0, 3);
+      for (var i=0;i<top.length;i++) pod.appendChild(lbPod(i+1, top[i]));
+      var restScores = LB.scores.slice(3);
+      toggle.classList.toggle("hidden", !restScores.length);
+      for (var j=0;j<restScores.length;j++) rest.appendChild(lbRow(j+4, restScores[j]));
+    }
+    // Stats strip: players played / pair battles / pair-battle leader.
+    var players = (LB.stats && LB.stats.players != null) ? LB.stats.players : (LB.scores ? LB.scores.length : null);
+    var battles = LB.stats ? LB.stats.battles : null;
+    var leader = LB.stats ? LB.stats.leader : null;
+    var strip = $("lbStats");
+    var any = players != null || battles != null || !!leader;
+    strip.classList.toggle("hidden", !any);
+    if (any){
+      $("lbPlayersCell").classList.toggle("hidden", players == null);
+      if (players != null) $("lbPlayersVal").textContent = players;
+      $("lbBattlesCell").classList.toggle("hidden", battles == null);
+      if (battles != null) $("lbBattlesVal").textContent = battles;
+      $("lbLeaderCell").classList.toggle("hidden", !leader);
+      if (leader){
+        $("lbLeaderVal").textContent = leader.nick;
+        $("lbLeaderWins").textContent = leader.wins != null ? leader.wins + " " + t("lbWins") : "";
+      }
+    }
+    // Pair-battle wins table (only when the API provides it).
+    var pairsBox = $("lbPairs");
+    if (LB.pairs && LB.pairs.length){
+      pairsBox.classList.remove("hidden");
+      var pb = $("lbPairsBody");
+      pb.innerHTML = "";
+      for (var k=0;k<LB.pairs.length;k++){
+        var r = el("div", "lb-row-item");
+        r.appendChild(el("span", "lb-rank", String(k+1)));
+        r.appendChild(el("span", "lb-nick", LB.pairs[k].nick));
+        r.appendChild(el("span", "lb-row-wins", (LB.pairs[k].wins != null ? LB.pairs[k].wins : "—") + " " + t("lbWins")));
+        pb.appendChild(r);
+      }
+    } else {
+      pairsBox.classList.add("hidden");
+    }
+  }
+  function loadLB(){
+    if (typeof fetch === "undefined"){ LB.failed = true; renderLB(); return; }
+    fetch("/api/scores", { cache: "no-store" }).then(function(r){
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function(d){ lbAccept(d || {}); })
+      .catch(function(){ LB.failed = true; renderLB(); });
+  }
+  $("lbSave").addEventListener("click", function(){
+    var v = $("lbNick").value.trim().slice(0, 20);
+    if (v){
+      lbStore("wtf_nick", v);
+      lbToken();
+      if (!$("hostName").value) $("hostName").value = v;
+      if (!$("guestName").value) $("guestName").value = v;
+      toast(t("lbSaved"));
+    }
+    renderLB();
+  });
+  $("lbNick").addEventListener("keydown", function(e){ if (e.key === "Enter") $("lbSave").click(); });
+  $("lbAllToggle").addEventListener("click", function(){
+    var open = $("lbPanel").classList.toggle("open");
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  (function(){
+    var n = lbNick();
+    if (n){
+      if (!$("hostName").value) $("hostName").value = n;
+      if (!$("guestName").value) $("guestName").value = n;
+    }
+  })();
+  renderLB();
+  loadLB();
   /* ---------------- Deep link: ?room=CODE or #CODE ---------------- */
   (function initFromURL(){
     var code = "";
@@ -1824,72 +2242,5 @@
   })();
 })();
 </script>
-  
-<script>
-(function(){
-  var LB_STR = {
-    ru:{title:"🏆 Таблица рекордсменов",sub:"Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.",nick:"Твой ник",save:"Сохранить ник",ph:"Например, Босс",loading:"Загружаю рекорды…",empty:"Пока пусто — стань первым.",unavail:"Таблица доступна в Vercel-версии игры.",cpm:"сим/мин",saved:"Ник сохранён"},
-    en:{title:"🏆 Leaderboard",sub:"Pick a nickname once; this device remembers it. No email, no password.",nick:"Your nickname",save:"Save nickname",ph:"e.g. Boss",loading:"Loading records…",empty:"Empty so far — be the first.",unavail:"The leaderboard is available in the Vercel version.",cpm:"cpm",saved:"Nickname saved"},
-    uk:{title:"🏆 Таблиця рекордсменів",sub:"Нік вводиться один раз і запам'ятовується на цьому пристрої. Без пошти й пароля.",nick:"Твій нік",save:"Зберегти нік",ph:"Наприклад, Бос",loading:"Завантажую рекорди…",empty:"Поки порожньо — стань першим.",unavail:"Таблиця доступна у Vercel-версії гри.",cpm:"сим/хв",saved:"Нік збережено"}
-  };
-  function lang(){ var l=(document.documentElement.lang||"ru").slice(0,2); return LB_STR[l]?l:"ru"; }
-  function t(k){ return LB_STR[lang()][k]; }
-  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;} }
-  function token(){
-    var tk = store("wtf_token");
-    if(!tk){ tk = "d"+Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2);
-      store("wtf_token",tk); }
-    return tk;
-  }
-  function nick(){ return (store("wtf_nick")||"").trim(); }
-  var scores = null, loadFailed = false;
-  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-  function render(){
-    var title=document.getElementById("lbTitle"); if(!title) return;
-    title.textContent=t("title");
-    document.getElementById("lbSub").textContent=t("sub");
-    document.getElementById("lbNickLabel").textContent=t("nick");
-    document.getElementById("lbSave").textContent=t("save");
-    var inp=document.getElementById("lbNick"); inp.placeholder=t("ph");
-    if(document.activeElement!==inp) inp.value=nick();
-    var body=document.getElementById("lbBody");
-    if(loadFailed){ body.innerHTML='<p class="lb-note">'+esc(t("unavail"))+"</p>"; return; }
-    if(!scores){ body.innerHTML='<p class="lb-note">'+esc(t("loading"))+"</p>"; return; }
-    if(!scores.length){ body.innerHTML='<p class="lb-note">'+esc(t("empty"))+"</p>"; return; }
-    var rows=scores.map(function(s,i){
-      var d=s.date?new Date(s.date).toLocaleDateString():"";
-      return "<tr><td class='rank'>"+(i+1)+"</td><td>"+esc(s.nick)+"</td><td class='plat'>"+esc(s.platform)+
-        "</td><td class='date'>"+esc(d)+"</td><td class='cpm'>"+esc(s.cpm)+" "+esc(t("cpm"))+"</td></tr>";
-    }).join("");
-    body.innerHTML="<table class='lb-table'><tbody>"+rows+"</tbody></table>";
-  }
-  function load(){
-    fetch("/api/scores",{cache:"no-store"}).then(function(r){
-      if(!r.ok) throw new Error(r.status); return r.json();
-    }).then(function(d){ scores=d.scores||[]; loadFailed=false; render(); })
-      .catch(function(){ loadFailed=true; render(); });
-  }
-  var bestSent = Number(store("wtf_best_sent")||0);
-  window.__lbSubmit = function(cpm, platform){
-    if(!nick() || !cpm || cpm<=bestSent) return;
-    bestSent=cpm; store("wtf_best_sent",String(cpm));
-    fetch("/api/scores",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({nick:nick(),token:token(),cpm:cpm,platform:platform||""})})
-      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(d){ scores=d.scores||scores; loadFailed=false; render(); })
-      .catch(function(){});
-  };
-  document.addEventListener("DOMContentLoaded",function(){
-    var save=document.getElementById("lbSave");
-    if(save) save.addEventListener("click",function(){
-      var v=document.getElementById("lbNick").value.trim().slice(0,20);
-      if(v){ store("wtf_nick",v); token(); }
-      render();
-    });
-    render(); load();
-    new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
-  });
-})();
-</script>
-</body>
+  </body>
 </html>
