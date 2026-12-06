@@ -407,6 +407,47 @@ async function handlePost(req, res) {
   return res.status(200).json(publicView(board));
 }
 
+// ---- Per-IP rate limit (in memory) ----
+// The project's WAF is not configured, so POSTs are throttled here.
+// State lives in the warm function instance: it does not stop a
+// distributed flood, but it stops a single client hammering the API
+// and burning the Blob operation quota. Limits leave room for a whole
+// school class sharing one IP.
+const RL_WINDOW_MS = 60 * 1000;
+const RL_MAX_POSTS = 30;          // POSTs per IP per minute
+const RL_MAX_KEYS = 5000;         // cap on tracked IPs
+const rlHits = new Map();         // ip -> [timestamps]
+
+function clientIp(req) {
+  const h = (req && req.headers) || {};
+  const real = h["x-real-ip"];
+  if (typeof real === "string" && real) return real.trim();
+  const fwd = h["x-forwarded-for"];
+  if (typeof fwd === "string" && fwd) return fwd.split(",")[0].trim();
+  return (req && req.socket && req.socket.remoteAddress) || "unknown";
+}
+
+// Returns seconds to wait, or 0 when the request is allowed.
+function rateLimited(ip, now = Date.now()) {
+  if (!ip || ip === "unknown") return 0; // Vercel always sends x-real-ip
+  const from = now - RL_WINDOW_MS;
+  const hits = (rlHits.get(ip) || []).filter((t) => t > from);
+  if (hits.length >= RL_MAX_POSTS) {
+    rlHits.set(ip, hits);
+    return Math.max(1, Math.ceil((hits[0] + RL_WINDOW_MS - now) / 1000));
+  }
+  hits.push(now);
+  rlHits.delete(ip);
+  rlHits.set(ip, hits);
+  if (rlHits.size > RL_MAX_KEYS) {
+    for (const [k, v] of rlHits) {
+      if (rlHits.size <= RL_MAX_KEYS * 0.8) break;
+      if (!v.length || v[v.length - 1] <= from || rlHits.size > RL_MAX_KEYS) rlHits.delete(k);
+    }
+  }
+  return 0;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
@@ -418,7 +459,14 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", GET_CACHE);
       return res.status(200).json(publicView(board));
     }
-    if (req.method === "POST") return await handlePost(req, res);
+    if (req.method === "POST") {
+      const wait = rateLimited(clientIp(req));
+      if (wait) {
+        res.setHeader("Retry-After", String(wait));
+        return res.status(429).json({ error: "rate_limited" });
+      }
+      return await handlePost(req, res);
+    }
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "method_not_allowed" });
   } catch (e) {
