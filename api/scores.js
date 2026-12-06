@@ -4,6 +4,7 @@
 //   { v: 3,
 //     sprint:        [{tokenHash, nick, cpm, ms, phraseId, keys, corr, acc, platform, date}],
 //     sprintPlayers: <distinct devices that ever submitted a sprint result>,
+//     sprintSeen:    [<first 12 hex chars of tokenHash>, ...], // devices already counted
 //     scores:  [{tokenHash, nick, cpm, platform, date}],   // legacy chat records, frozen
 //     players: <distinct devices that ever submitted a chat record>, // legacy, frozen
 //     pairs:   { battles: <count>, wins: { "n:<nick lowercase>": {nick, wins} },
@@ -11,8 +12,14 @@
 // The public leaderboard is the sprint only: one fixed phrase (api/phrases.js),
 // the server recomputes the speed from the phrase length and the time.
 // Chat records ("scores"/"players") are kept in the blob untouched, under
-// their old field names (so a rollback to the previous version still finds
-// them), but are no longer shown and no longer written.
+// their old field names, but are no longer shown and no longer written.
+// Unknown top-level fields are carried over unchanged on every write, so a
+// newer version can add data without this one erasing it.
+// ROLLBACK WARNING: the previous version (before the sprint, b9374f5) does not
+// know "sprint"/"sprintPlayers"/"sprintSeen" and rebuilds the blob from the
+// fields it knows, so its FIRST write (any chat record or pair report) wipes
+// the whole sprint table. Before rolling back, download leaderboard.json from
+// the Blob store and keep the copy; to come back, re-upload it.
 // Older shapes are migrated on read (and persisted on the next real write):
 //   - a bare array of scores;
 //   - score entries with a raw "token" field (replaced by tokenHash);
@@ -35,8 +42,10 @@ import { PHRASE_TEXT } from "./phrases.js";
 const BLOB_NAME = "leaderboard.json";
 const MAX_ENTRIES = 200;
 const MAX_SEEN = 500; // remembered battle ids, for duplicate protection
-const MAX_CPM = 1500; // above this is not human typing of real words
+const MAX_CPM = 1500; // pair battles (free chat): above this is not human typing
+const SPRINT_MAX_CPM = 1200; // sprint: same constant as in index.html
 const MIN_CPM = 10;
+const MAX_SEEN_DEVICES = 5000; // sprintSeen size (~70 KB of JSON at most)
 const MAX_KEYS_PER_CHAR = 20; // sanity cap for the reported keystroke count
 // Device tokens are stored only as sha256(pepper + ":" + token). The blob is
 // public in this store, so it is better to set LB_TOKEN_PEPPER to a long random
@@ -54,8 +63,10 @@ class StorageError extends Error {}
 const UNSAFE_CHARS = /[<>&"`\\]/g;          // HTML/JS-dangerous; apostrophe is allowed
 const INVISIBLE = /[\p{Cc}\p{Cf}\p{Cs}]/gu; // control, zero-width, bidi overrides, lone surrogates
 
+// Strings only: a number, object or array is not a nickname.
 function cleanText(raw, maxLen) {
-  const s = String(raw ?? "")
+  if (typeof raw !== "string") return "";
+  const s = raw
     .normalize("NFKC")
     .replace(INVISIBLE, "")
     .replace(UNSAFE_CHARS, "")
@@ -66,12 +77,10 @@ function cleanText(raw, maxLen) {
 const cleanNick = (raw) => cleanText(raw, 20);
 const cleanPlatform = (raw) => cleanText(raw, 60);
 function cleanToken(raw) {
-  const t = String(raw ?? "");
-  return /^[A-Za-z0-9_-]{16,64}$/.test(t) ? t : null;
+  return typeof raw === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(raw) ? raw : null;
 }
 function cleanBattleId(raw) {
-  const t = String(raw ?? "");
-  return /^[A-Za-z0-9_-]{8,64}$/.test(t) ? t : null;
+  return typeof raw === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(raw) ? raw : null;
 }
 function cleanCpm(raw) {
   const n = Math.round(Number(raw));
@@ -97,12 +106,16 @@ const sameNick = (a, b) => a.toLowerCase() === b.toLowerCase();
 const winKey = (nick) => "n:" + nick.toLowerCase();
 const hashToken = (token) =>
   createHash("sha256").update(TOKEN_PEPPER + ":" + token).digest("hex");
+// Short device id for the "already counted" set: 48 bits of the peppered hash
+// (collisions are negligible for thousands of devices, and it reveals nothing
+// beyond the full hash that is already public in the same blob).
+const seenId = (tokenHash) => tokenHash.slice(0, 12);
 
 // ---------- storage ----------
 function emptyBoard() {
   return {
     v: 3,
-    sprint: [], sprintPlayers: 0,
+    sprint: [], sprintPlayers: 0, sprintSeen: [],
     scores: [], players: 0,
     pairs: { battles: 0, wins: Object.create(null), seen: [] },
   };
@@ -110,10 +123,17 @@ function emptyBoard() {
 const str = (v) => (typeof v === "string" ? v : "");
 const int0 = (v) => Math.max(0, Math.round(Number(v) || 0));
 
+const KNOWN_FIELDS = new Set(["v", "sprint", "sprintPlayers", "sprintSeen", "scores", "players", "pairs"]);
+
 // Converts any stored shape into the current one. Pure, never throws.
 function normalize(data) {
   const board = emptyBoard();
   const raw = Array.isArray(data) ? { scores: data } : data && typeof data === "object" ? data : {};
+  // Forward compatibility: fields written by a newer version stay as they are.
+  for (const k of Object.keys(raw)) {
+    if (!KNOWN_FIELDS.has(k) && k !== "__proto__") board[k] = raw[k];
+  }
+  if (Number.isInteger(raw.v) && raw.v > board.v) board.v = raw.v;
 
   if (Array.isArray(raw.scores)) {
     for (const e of raw.scores) {
@@ -153,6 +173,12 @@ function normalize(data) {
     }
     board.sprint.sort(byCpm);
   }
+  // Devices already counted in sprintPlayers. Seeded from the table itself
+  // for blobs written before this set existed.
+  const seen = new Set(Array.isArray(raw.sprintSeen)
+    ? raw.sprintSeen.filter((x) => typeof x === "string" && /^[0-9a-f]{12}$/.test(x)) : []);
+  for (const e of board.sprint) seen.add(seenId(e.tokenHash));
+  board.sprintSeen = [...seen].slice(-MAX_SEEN_DEVICES);
   board.sprintPlayers = Math.max(Math.round(Number(raw.sprintPlayers) || 0), board.sprint.length);
 
   const p = raw.pairs && typeof raw.pairs === "object" ? raw.pairs : {};
@@ -264,10 +290,22 @@ function applyPair(board, battleId, winnerNick) {
   return true;
 }
 
+// A nickname belongs to the device whose row holds it (case-insensitive).
+const nickOwner = (board, nick) => board.sprint.find((e) => sameNick(e.nick, nick));
+
 // One best result per device. A worse result still renames the device's row.
 function applySprint(board, tokenHash, nick, result) {
   const mine = board.sprint.find((e) => e.tokenHash === tokenHash);
   let changed = false;
+  // sprintPlayers counts each device once, even after its row was trimmed out
+  // of the top MAX_ENTRIES: the short ids of counted devices are remembered.
+  const sid = seenId(tokenHash);
+  if (!mine && !board.sprintSeen.includes(sid)) {
+    board.sprintSeen.push(sid);
+    if (board.sprintSeen.length > MAX_SEEN_DEVICES) board.sprintSeen.splice(0, board.sprintSeen.length - MAX_SEEN_DEVICES);
+    board.sprintPlayers += 1;
+    changed = true;
+  }
   if (mine) {
     if (mine.nick !== nick) { mine.nick = nick; changed = true; }
     if (result.cpm > mine.cpm) {
@@ -276,7 +314,6 @@ function applySprint(board, tokenHash, nick, result) {
     }
   } else {
     board.sprint.push({ tokenHash, nick, ...result, date: new Date().toISOString() });
-    board.sprintPlayers += 1; // counts devices even if the entry is trimmed below
     changed = true;
   }
   if (changed) {
@@ -324,24 +361,30 @@ async function handlePost(req, res) {
     const phraseId = cleanPhraseId(body.phraseId);
     if (!phraseId) return res.status(400).json({ error: "bad_phrase" });
     const len = phraseLen(phraseId);
-    const ms = typeof body.ms === "number" ? body.ms : NaN;
-    if (!Number.isFinite(ms) || ms <= 0) return res.status(400).json({ error: "bad_time" });
+    // Whole milliseconds first, so the stored ms and cpm always agree.
+    const ms = typeof body.ms === "number" && Number.isFinite(body.ms) ? Math.round(body.ms) : NaN;
+    if (!(ms > 0)) return res.status(400).json({ error: "bad_time" });
     const cpm = sprintCpm(len, ms);
-    if (cpm < MIN_CPM || cpm > MAX_CPM) return res.status(400).json({ error: "bad_time" });
-    // Every character of the phrase is at least one counted key press;
-    // corrections (backspace) can never outnumber the presses.
+    if (cpm < MIN_CPM || cpm > SPRINT_MAX_CPM) return res.status(400).json({ error: "bad_time" });
+    // Every character of the phrase is at least one counted key press, and
+    // every correction erased at least one more typed character:
+    // keys >= len + corr.
     const keys = cleanInt(body.keys, len, len * MAX_KEYS_PER_CHAR);
     if (keys === null) return res.status(400).json({ error: "bad_keys" });
-    const corr = cleanInt(body.corr, 0, keys);
+    const corr = cleanInt(body.corr, 0, keys - len);
     if (corr === null) return res.status(400).json({ error: "bad_keys" });
     const result = {
-      cpm, ms: Math.round(ms), phraseId, keys, corr,
+      cpm, ms, phraseId, keys, corr,
       acc: Math.round((100 * len) / keys), // share of key presses that stayed in the phrase
       platform: cleanPlatform(body.platform),
     };
 
     const board = await readBoard();
-    const { changed, rank } = applySprint(board, hashToken(token), nick, result);
+    const tokenHash = hashToken(token);
+    // Nicknames are unique in the sprint table (pair battles are not checked).
+    const owner = nickOwner(board, nick);
+    if (owner && owner.tokenHash !== tokenHash) return res.status(409).json({ error: "nick_taken" });
+    const { changed, rank } = applySprint(board, tokenHash, nick, result);
     if (changed) await writeBoard(board);
     return res.status(200).json({ ...publicView(board), rank, best: board.sprint[rank - 1]?.cpm ?? null });
   }
