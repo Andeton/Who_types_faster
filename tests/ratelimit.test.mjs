@@ -1,0 +1,12 @@
+import handler from "./scores.under-test.js";
+process.env.BLOB_READ_WRITE_TOKEN = "x";
+const mk = () => { const r = { statusCode: 200, headers: {} }; r.setHeader=(k,v)=>{r.headers[k.toLowerCase()]=v;return r}; r.status=c=>{r.statusCode=c;return r}; r.json=b=>{r.body=b;return r}; return r; };
+const post = async (ip) => { const res = mk(); await handler({ method:"POST", headers:{ "content-type":"application/json", "x-real-ip": ip }, body:{ nick:"A", token:"abcdefghijklmnop1234", cpm:100 } }, res); return res; };
+let ok=0, fail=0; const check=(n,c)=>{ c?ok++:fail++; console.log((c?"PASS ":"FAIL ")+n); };
+const codes=[]; for (let i=0;i<31;i++) codes.push((await post("1.2.3.4")).statusCode);
+check("first 30 allowed", codes.slice(0,30).every(c=>c===200));
+const last = await post("1.2.3.4"); check("31st+ -> 429 with Retry-After", codes[30]===429 && last.statusCode===429 && +last.headers["retry-after"]>0);
+check("other IP unaffected", (await post("5.6.7.8")).statusCode===200);
+const g=mk(); await handler({method:"GET",headers:{"x-real-ip":"1.2.3.4"}},g); check("GET not limited", g.statusCode===200);
+const fwd=mk(); await handler({method:"POST",headers:{"content-type":"application/json","x-forwarded-for":"1.2.3.4, 10.0.0.1"},body:{nick:"A",token:"abcdefghijklmnop1234",cpm:100}},fwd); check("x-forwarded-for first hop counted", fwd.statusCode===429);
+console.log(`${ok} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
