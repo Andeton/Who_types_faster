@@ -1,16 +1,24 @@
 // Global leaderboard + pair-battle stats API (Vercel serverless function).
 // Storage: Vercel Blob (@vercel/blob 0.27.x, public store), one JSON file
 // "leaderboard.json" shaped as
-//   { v: 2,
-//     scores:  [{tokenHash, nick, cpm, platform, date}],
-//     players: <distinct devices that ever submitted a score>,
+//   { v: 3,
+//     sprint:        [{tokenHash, nick, cpm, ms, phraseId, keys, corr, acc, platform, date}],
+//     sprintPlayers: <distinct devices that ever submitted a sprint result>,
+//     scores:  [{tokenHash, nick, cpm, platform, date}],   // legacy chat records, frozen
+//     players: <distinct devices that ever submitted a chat record>, // legacy, frozen
 //     pairs:   { battles: <count>, wins: { "n:<nick lowercase>": {nick, wins} },
 //                seen: [<battleId>, ...] } }
+// The public leaderboard is the sprint only: one fixed phrase (api/phrases.js),
+// the server recomputes the speed from the phrase length and the time.
+// Chat records ("scores"/"players") are kept in the blob untouched, under
+// their old field names (so a rollback to the previous version still finds
+// them), but are no longer shown and no longer written.
 // Older shapes are migrated on read (and persisted on the next real write):
 //   - a bare array of scores;
 //   - score entries with a raw "token" field (replaced by tokenHash);
 //   - wins keyed by the bare lowercase nick (re-keyed to "n:<nick>");
-//   - no "players" counter (initialised as max(stored, scores.length)).
+//   - no "players" counter (initialised as max(stored, scores.length));
+//   - no "sprint" list (v2 and older): an empty one.
 // Requires a Blob store connected to the project (BLOB_READ_WRITE_TOKEN;
 // @vercel/blob 0.27 reads only this variable, OIDC is not supported there).
 // Login is intentionally minimal: nickname + random device token kept in
@@ -22,12 +30,14 @@
 // POST /api/scores (e.g. a few requests per minute per IP) instead.
 import { put, list } from "@vercel/blob";
 import { createHash } from "node:crypto";
+import { PHRASE_TEXT } from "./phrases.js";
 
 const BLOB_NAME = "leaderboard.json";
 const MAX_ENTRIES = 200;
 const MAX_SEEN = 500; // remembered battle ids, for duplicate protection
 const MAX_CPM = 1500; // above this is not human typing of real words
 const MIN_CPM = 10;
+const MAX_KEYS_PER_CHAR = 20; // sanity cap for the reported keystroke count
 // Device tokens are stored only as sha256(pepper + ":" + token). The blob is
 // public in this store, so it is better to set LB_TOKEN_PEPPER to a long random
 // secret in the project env; the fallback constant only prevents plain-token
@@ -67,6 +77,21 @@ function cleanCpm(raw) {
   const n = Math.round(Number(raw));
   return Number.isFinite(n) && n >= MIN_CPM && n <= MAX_CPM ? n : null;
 }
+function cleanInt(raw, min, max) {
+  const n = typeof raw === "number" ? raw : NaN;
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
+// Phrase length in code points (all phrases are plain letters, so this is
+// also the number of characters the player has to type).
+const phraseLen = (id) => [...PHRASE_TEXT[id]].length;
+function cleanPhraseId(raw) {
+  return typeof raw === "string" && hasOwn(PHRASE_TEXT, raw) ? raw : null;
+}
+// Speed of a sprint, the same formula as the client: the clock starts AT the
+// first letter, so a phrase of N letters spans N-1 inter-key gaps.
+const sprintCpm = (len, ms) => Math.round((len - 1) / (ms / 60000));
+// Best first; on a tie the earlier result keeps the higher place.
+const byCpm = (a, b) => b.cpm - a.cpm || String(a.date || "").localeCompare(String(b.date || ""));
 const sameNick = (a, b) => a.toLowerCase() === b.toLowerCase();
 // "n:" prefix => a key can never be "__proto__", "constructor", etc.
 const winKey = (nick) => "n:" + nick.toLowerCase();
@@ -75,8 +100,15 @@ const hashToken = (token) =>
 
 // ---------- storage ----------
 function emptyBoard() {
-  return { v: 2, scores: [], players: 0, pairs: { battles: 0, wins: Object.create(null), seen: [] } };
+  return {
+    v: 3,
+    sprint: [], sprintPlayers: 0,
+    scores: [], players: 0,
+    pairs: { battles: 0, wins: Object.create(null), seen: [] },
+  };
 }
+const str = (v) => (typeof v === "string" ? v : "");
+const int0 = (v) => Math.max(0, Math.round(Number(v) || 0));
 
 // Converts any stored shape into the current one. Pure, never throws.
 function normalize(data) {
@@ -100,6 +132,28 @@ function normalize(data) {
     }
   }
   board.players = Math.max(Math.round(Number(raw.players) || 0), board.scores.length);
+
+  if (Array.isArray(raw.sprint)) {
+    for (const e of raw.sprint) {
+      if (!e || typeof e !== "object") continue;
+      const cpm = Number(e.cpm);
+      if (typeof e.tokenHash !== "string" || typeof e.nick !== "string" || !Number.isFinite(cpm)) continue;
+      board.sprint.push({
+        tokenHash: e.tokenHash,
+        nick: e.nick,
+        cpm,
+        ms: int0(e.ms),
+        phraseId: str(e.phraseId),
+        keys: int0(e.keys),
+        corr: int0(e.corr),
+        acc: int0(e.acc),
+        platform: str(e.platform),
+        date: typeof e.date === "string" ? e.date : null,
+      });
+    }
+    board.sprint.sort(byCpm);
+  }
+  board.sprintPlayers = Math.max(Math.round(Number(raw.sprintPlayers) || 0), board.sprint.length);
 
   const p = raw.pairs && typeof raw.pairs === "object" ? raw.pairs : {};
   board.pairs.battles = Math.max(0, Math.round(Number(p.battles) || 0));
@@ -150,12 +204,14 @@ async function writeBoard(board) {
   });
 }
 
+// "scores" keeps its old shape {nick, cpm, platform, date} (+ acc) so cached
+// older pages still render the table — it now holds the sprint top only.
 function publicView(board) {
-  const scores = board.scores
+  const scores = board.sprint
     .slice()
-    .sort((a, b) => b.cpm - a.cpm)
+    .sort(byCpm)
     .slice(0, 50)
-    .map((e) => ({ nick: e.nick, cpm: e.cpm, platform: e.platform, date: e.date }));
+    .map((e) => ({ nick: e.nick, cpm: e.cpm, platform: e.platform, date: e.date, acc: e.acc }));
   const pairs = Object.values(board.pairs.wins)
     .filter((w) => w && w.nick && w.wins > 0)
     .sort((a, b) => b.wins - a.wins)
@@ -164,7 +220,7 @@ function publicView(board) {
   return {
     scores,
     stats: {
-      players: board.players,
+      players: board.sprintPlayers,
       battles: board.pairs.battles,
       pairLeader: pairs.length ? pairs[0] : null,
     },
@@ -208,28 +264,27 @@ function applyPair(board, battleId, winnerNick) {
   return true;
 }
 
-function applyScore(board, tokenHash, nick, cpm, platform) {
-  const now = new Date().toISOString();
-  const mine = board.scores.find((e) => e.tokenHash === tokenHash);
+// One best result per device. A worse result still renames the device's row.
+function applySprint(board, tokenHash, nick, result) {
+  const mine = board.sprint.find((e) => e.tokenHash === tokenHash);
   let changed = false;
   if (mine) {
     if (mine.nick !== nick) { mine.nick = nick; changed = true; }
-    if (cpm > mine.cpm) {
-      mine.cpm = cpm;
-      mine.platform = platform;
-      mine.date = now;
+    if (result.cpm > mine.cpm) {
+      Object.assign(mine, result, { date: new Date().toISOString() });
       changed = true;
     }
   } else {
-    board.scores.push({ tokenHash, nick, cpm, platform, date: now });
-    board.players += 1; // counts devices even if the entry is trimmed below
+    board.sprint.push({ tokenHash, nick, ...result, date: new Date().toISOString() });
+    board.sprintPlayers += 1; // counts devices even if the entry is trimmed below
     changed = true;
   }
   if (changed) {
-    board.scores.sort((a, b) => b.cpm - a.cpm);
-    board.scores = board.scores.slice(0, MAX_ENTRIES);
+    board.sprint.sort(byCpm);
+    board.sprint = board.sprint.slice(0, MAX_ENTRIES);
   }
-  return changed;
+  const i = board.sprint.findIndex((e) => e.tokenHash === tokenHash);
+  return { changed, rank: i >= 0 ? i + 1 : null };
 }
 
 // ---------- handler ----------
@@ -261,16 +316,48 @@ async function handlePost(req, res) {
     return res.status(200).json(publicView(board));
   }
 
-  // --- Personal-best score submit ---
+  // --- Sprint result: {type:"sprint", nick, token, phraseId, ms, keys, corr, platform} ---
+  if (body.type === "sprint") {
+    const nick = cleanNick(body.nick);
+    const token = cleanToken(body.token);
+    if (!nick || !token) return res.status(400).json({ error: "bad_identity" });
+    const phraseId = cleanPhraseId(body.phraseId);
+    if (!phraseId) return res.status(400).json({ error: "bad_phrase" });
+    const len = phraseLen(phraseId);
+    const ms = typeof body.ms === "number" ? body.ms : NaN;
+    if (!Number.isFinite(ms) || ms <= 0) return res.status(400).json({ error: "bad_time" });
+    const cpm = sprintCpm(len, ms);
+    if (cpm < MIN_CPM || cpm > MAX_CPM) return res.status(400).json({ error: "bad_time" });
+    // Every character of the phrase is at least one counted key press;
+    // corrections (backspace) can never outnumber the presses.
+    const keys = cleanInt(body.keys, len, len * MAX_KEYS_PER_CHAR);
+    if (keys === null) return res.status(400).json({ error: "bad_keys" });
+    const corr = cleanInt(body.corr, 0, keys);
+    if (corr === null) return res.status(400).json({ error: "bad_keys" });
+    const result = {
+      cpm, ms: Math.round(ms), phraseId, keys, corr,
+      acc: Math.round((100 * len) / keys), // share of key presses that stayed in the phrase
+      platform: cleanPlatform(body.platform),
+    };
+
+    const board = await readBoard();
+    const { changed, rank } = applySprint(board, hashToken(token), nick, result);
+    if (changed) await writeBoard(board);
+    return res.status(200).json({ ...publicView(board), rank, best: board.sprint[rank - 1]?.cpm ?? null });
+  }
+
+  // --- Legacy personal best from the chat {nick, token, cpm, platform} ---
+  // Sent by older cached pages. Validated as before and answered with the
+  // current table (so those pages keep working and stop retrying), but not
+  // stored: free-text chat speeds are not comparable with the sprint, and a
+  // read-only answer costs no Blob write.
   const nick = cleanNick(body.nick);
   const token = cleanToken(body.token);
   if (!nick || !token) return res.status(400).json({ error: "bad_identity" });
   const cpm = cleanCpm(body.cpm);
   if (cpm === null) return res.status(400).json({ error: "bad_cpm" });
-  const platform = cleanPlatform(body.platform);
 
   const board = await readBoard();
-  if (applyScore(board, hashToken(token), nick, cpm, platform)) await writeBoard(board);
   return res.status(200).json(publicView(board));
 }
 

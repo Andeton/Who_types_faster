@@ -149,7 +149,7 @@
       .home-grid{ display:flex; flex-direction:column; gap:12px; margin-top:10px; }
       .home-left, .home-right{ display:contents; }
       .hero{ display:none; }
-      #lbPanel{ order:1; } #lbStats{ order:2; } #myNickLine{ order:3; } #soloBtn{ order:4; }
+      #lbPanel{ order:1; } #lbStats{ order:2; } #myNickLine{ order:3; } #sprintBtn{ order:4; }
       .home-modes{ order:5; } #bestCard{ display:none; } .lang-bottom{ order:7; }
 
       .lb-panel{
@@ -261,6 +261,9 @@
       }
       .play-solo .ic{ width:20px; height:20px; }
       .play-solo .play-ic{ display:none; }
+      #sprintBtn{ min-height:64px; padding:8px 22px; }
+      .ps-txt{ display:flex; flex-direction:column; align-items:center; min-width:0; line-height:1.1; }
+      .ps-txt small{ max-width:100%; margin-top:4px; font:700 12px "Manrope",sans-serif; text-transform:none; letter-spacing:0; opacity:.78; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
       .cards{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
       .mode-card{
@@ -278,6 +281,10 @@
       .mode-title{ display:block; margin:0; font:700 15px/1.2 "Unbounded",sans-serif; }
       .mode-sub{ display:block; margin-top:4px; font:600 13px/1.35 "Manrope",sans-serif; color:var(--muted); }
       .mode-pill{ display:none; }
+      /* Solo chat: a slim full-width card under the two room cards. */
+      .mode-card.solo{ grid-column:1 / -1; min-height:0; flex-direction:row; align-items:center; border:1.5px solid var(--line-strong); }
+      .mode-card.solo .mode-head{ align-items:center; }
+      .mode-card.solo .mode-ic{ color:var(--me); }
       .join-row{ display:flex; gap:8px; margin-top:auto; }
       #joinCode{ flex:1; min-width:0; height:48px; min-height:48px; padding:8px 4px; }
       /* Narrow phones: all 6 code characters must fit the field. */
@@ -333,7 +340,7 @@
         .home-top .lang-switch{ display:flex; margin-left:auto; }
         .home-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:stretch; margin-top:20px; }
         .home-left, .home-right{ display:flex; flex-direction:column; gap:16px; min-width:0; padding:26px; background:var(--panel); border:1px solid var(--line-strong); border-radius:24px; }
-        #lbPanel, #lbStats, #myNickLine, #soloBtn, .home-modes, .lang-bottom{ order:0; }
+        #lbPanel, #lbStats, #myNickLine, #sprintBtn, .home-modes, .lang-bottom{ order:0; }
         .hero{ display:block; }
         .slogan{ margin:0; font:900 clamp(28px, 2.9vw, 40px)/1.05 "Unbounded",sans-serif; color:var(--me); text-transform:uppercase; }
         #heroText{ margin:10px 0 0; font:600 17px/1.45 "Manrope",sans-serif; color:var(--text); }
@@ -341,9 +348,12 @@
         .play-solo > .ic{ display:none; }
         .play-solo .play-ic{ display:flex; position:absolute; right:10px; top:50%; transform:translateY(-50%); width:52px; height:52px; border-radius:12px; background:var(--me-ink); color:var(--me); align-items:center; justify-content:center; }
         .play-solo .play-ic .ic{ display:block; width:22px; height:22px; }
+        #sprintBtn{ min-height:72px; padding:8px 72px; }
+        .ps-txt small{ margin-top:4px; font-size:14px; }
         .mode-card{ padding:18px; min-height:150px; gap:14px; box-shadow:none; }
         .mode-card.create, .mode-card.join{ border:1.5px solid var(--line-strong); }
-        .mode-card.create:hover{ border-color:var(--opp); }
+        .mode-card.create:hover, .mode-card.solo:hover{ border-color:var(--opp); }
+        .mode-card.solo{ min-height:0; padding:10px 18px; }
         .mode-card.join:focus-within, .mode-card.join.hot{ border-color:var(--me); }
         .mode-ic{ width:40px; height:40px; border-radius:10px; background:var(--opp-deep); color:#fff !important; align-items:center; justify-content:center; }
         .mode-ic .ic{ width:22px; height:22px; }
@@ -659,6 +669,88 @@
         .banner{ margin:12px 22px 0; }
       }
 
+      /* ---------- SPRINT: one phrase against the clock ---------- */
+      #screen-sprint{
+        position:fixed; top:var(--vv-top, 0px); left:0; right:0; z-index:5; height:var(--vv-h, 100dvh);
+        display:flex; flex-direction:column; width:100%; max-width:860px; margin:0 auto; overflow:hidden;
+        background:
+          radial-gradient(700px 340px at 12% -60px, rgba(198,245,46,.09), transparent 60%),
+          radial-gradient(700px 340px at 88% -60px, rgba(140,82,255,.13), transparent 60%),
+          var(--bg);
+      }
+      .sp-chip .ic{ color:var(--me); }
+      .sp-body{ flex:1; min-height:0; display:flex; flex-direction:column; overflow-y:auto; padding:10px 12px calc(12px + env(safe-area-inset-bottom)); }
+      .sp-play{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px; }
+      .sp-status{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:22px; padding:0 4px; font:700 13px "Manrope",sans-serif; color:var(--muted); }
+      .sp-timer{ display:flex; align-items:center; gap:6px; min-width:0; white-space:nowrap; overflow:hidden; }
+      .sp-timer > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+      .sp-timer .ic{ width:14px; height:14px; color:var(--me); }
+      .sp-timer b{ font:800 15px "JetBrains Mono",monospace; color:var(--me); }
+      #sprintProg{ flex:0 0 auto; font:800 13px "JetBrains Mono",monospace; color:var(--text); }
+      .sp-phrase{
+        position:relative; flex:0 1 auto; min-height:0; overflow-y:auto; padding:16px 18px; border-radius:20px;
+        border:1.5px solid transparent; background:linear-gradient(#0e0c1c,#0e0c1c) padding-box, var(--grad-frame) border-box;
+        font:700 21px/1.6 "Manrope",sans-serif; color:var(--muted); overflow-wrap:break-word;
+        -webkit-user-select:none; user-select:none; cursor:text;
+      }
+      .sp-w{ white-space:nowrap; }
+      .sp-c{ position:relative; border-radius:3px; }
+      .sp-c.ok{ color:var(--me); }
+      .sp-c.bad{ color:#ff8a8a; background:rgba(255,93,93,.18); text-decoration:underline 2px var(--danger); text-underline-offset:4px; }
+      .sp-c.extra{ color:#ff8a8a; }
+      .sp-c.cur{ background:rgba(198,245,46,.14); color:var(--text); }
+      .sp-c.cur::before{ content:""; position:absolute; left:-1px; top:.18em; bottom:.18em; width:2px; border-radius:2px; background:var(--me); animation:caret 1s steps(1) infinite; }
+      @keyframes caret{ 50%{ opacity:0; } }
+      #sprintInput{
+        flex:0 0 auto; width:100%; min-height:56px; padding:14px 20px; border-radius:28px;
+        border:1.5px solid transparent; background:linear-gradient(var(--panel),var(--panel)) padding-box, var(--grad-frame) border-box;
+        color:var(--text); font:600 17px "Manrope",sans-serif; outline:none;
+      }
+      #sprintInput:focus, #sprintInput:focus-visible{ border-color:transparent; box-shadow:var(--glow-me); }
+      .sp-hint{ display:none; margin:0; text-align:center; font:600 13.5px "Manrope",sans-serif; color:var(--muted); }
+      .sp-result{ flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:8px 4px; text-align:center; animation:fadeIn .2s ease-out; }
+      .sp-res-head{ margin:0; display:flex; align-items:center; justify-content:center; gap:10px; font:800 21px/1.25 "Unbounded",sans-serif; color:var(--me); }
+      .sp-res-head .ic{ width:26px; height:26px; }
+      .sp-result.annul .sp-res-head{ color:#ff8a8a; }
+      .sp-big{ display:flex; align-items:baseline; justify-content:center; gap:8px; }
+      .sp-big b{ font:900 64px/1 "Unbounded",sans-serif; color:var(--me); text-shadow:0 0 28px rgba(198,245,46,.35); }
+      .sp-big span{ font:800 16px "Manrope",sans-serif; color:var(--muted); }
+      .sp-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; width:100%; max-width:520px; }
+      .sp-cell{ min-width:0; padding:10px 6px; border-radius:14px; background:var(--panel); border:1px solid var(--line-strong); }
+      .sp-cell span{ display:block; font:700 12px "Manrope",sans-serif; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .sp-cell b{ display:block; margin-top:3px; font:800 18px "JetBrains Mono",monospace; color:var(--text); white-space:nowrap; }
+      .sp-res-line{ margin:0; max-width:520px; font:800 16px/1.45 "Manrope",sans-serif; color:var(--text); }
+      .sp-res-line.pb{ color:var(--me); }
+      .sp-res-sub{ margin:0; max-width:520px; font:600 14px/1.45 "Manrope",sans-serif; color:var(--muted); }
+      .sp-res-sub:empty{ display:none; }
+      .sp-actions{ display:flex; gap:10px; width:100%; max-width:520px; margin-top:4px; }
+      .sp-actions .btn{ flex:1; min-width:0; }
+      .sp-result.annul .sp-big, .sp-result.annul .sp-grid{ display:none; }
+      /* Keyboard open / low viewport: the phrase and the field stay above the keyboard. */
+      body.kb .sp-body{ padding-top:6px; padding-bottom:6px; }
+      body.kb .sp-play{ gap:6px; }
+      body.kb .sp-phrase{ padding:10px 14px; border-radius:16px; font-size:18px; line-height:1.5; }
+      body.kb #sprintInput{ min-height:48px; padding:10px 18px; border-radius:24px; }
+      @media (max-height:500px){
+        .sp-body{ padding-top:4px; padding-bottom:max(4px, env(safe-area-inset-bottom)); }
+        .sp-play{ gap:6px; }
+        .sp-phrase{ padding:8px 12px; border-radius:14px; font-size:17px; line-height:1.45; }
+        #sprintInput{ min-height:44px; padding:8px 16px; border-radius:22px; }
+        .sp-big b{ font-size:44px; }
+        .sp-result{ gap:8px; justify-content:flex-start; }
+      }
+      @media (min-width:900px){
+        #screen-sprint{ max-width:1180px; }
+        .sp-body{ padding:28px 40px 36px; }
+        .sp-play{ flex:0 1 auto; width:100%; max-width:900px; margin:4vh auto 0; gap:14px; }
+        .sp-phrase{ padding:26px 30px; font-size:29px; line-height:1.55; border-radius:24px; }
+        #sprintInput{ min-height:62px; font-size:19px; border-radius:31px; padding:14px 24px; }
+        .sp-status{ font-size:14px; }
+        .sp-hint{ display:block; }
+        .sp-big b{ font-size:84px; }
+        .sp-cell b{ font-size:22px; }
+      }
+
       /* ---------- Modals & toast ---------- */
       .overlay{
         position:fixed; left:0; right:0; top:var(--vv-top, 0px); height:var(--vv-h, 100dvh); z-index:50;
@@ -734,6 +826,8 @@
       <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
       <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
       <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
     </svg>
 
@@ -758,10 +852,10 @@
         <div class="home-left">
           <div class="hero">
             <h2 class="slogan" id="slogan">Печатай быстро. Побеждай.</h2>
-            <p id="heroText">Замер от первой буквы до отправки — соло или батл на двоих.</p>
+            <p id="heroText">Спринт: одна фраза на время — попади в таблицу лидеров. Или свободный чат: соло и батл на двоих.</p>
           </div>
 
-          <button class="play-solo" id="soloBtn"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="soloBtnLabel">Играть соло</span><span class="play-ic" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span></button>
+          <button class="play-solo" id="sprintBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span class="ps-txt"><span id="sprintBtnLabel">Спринт</span><small id="sprintBtnSub">Одна фраза на время · таблица лидеров</small></span><span class="play-ic" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span></button>
 
           <div class="home-modes">
             <div class="err hidden" id="startError" role="alert"></div>
@@ -785,6 +879,13 @@
                   <button id="joinBtn" type="button" aria-label="Подключиться"><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg><span class="spin" aria-hidden="true"></span></button>
                 </div>
               </section>
+
+              <button class="mode-card solo" id="soloBtn" type="button">
+                <span class="mode-head">
+                  <span class="mode-ic" aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></span>
+                  <span class="mode-txt"><span class="mode-title" id="soloTitle">Соло-чат</span><span class="mode-sub" id="soloSub">Свободный набор с замером, без таблицы</span></span>
+                </span>
+              </button>
             </div>
           </div>
 
@@ -812,7 +913,7 @@
 
         <div class="home-right">
           <section class="lb-panel" id="lbPanel">
-            <div class="lb-head"><h3><svg class="ic m-only" aria-hidden="true"><use href="#i-trophy"/></svg><svg class="ic d-only" aria-hidden="true"><use href="#i-flame"/></svg><span class="m-only" id="lbTitle">Лидеры — топ 3</span><span class="d-only" id="lbTitle10">Лидеры — топ 10</span></h3></div>
+            <div class="lb-head"><h3><svg class="ic m-only" aria-hidden="true"><use href="#i-trophy"/></svg><svg class="ic d-only" aria-hidden="true"><use href="#i-flame"/></svg><span class="m-only" id="lbTitle">Спринт — топ 3</span><span class="d-only" id="lbTitle10">Спринт — топ 10</span></h3></div>
             <div class="lb-podium" id="lbPodium"></div>
             <p class="lb-empty-note hidden" id="lbEmptyNote"></p>
             <button class="lb-all-toggle" id="lbAllToggle" aria-expanded="false" aria-controls="lbRest"><span id="lbAllLabel">Все игроки</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
@@ -822,7 +923,7 @@
 
           <div class="lb-stats" id="lbStats">
             <div class="lb-stat" id="lbPlayersCell">
-              <span class="lb-stat-lab"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span id="lbPlayersLab">Игроков сыграло</span></span>
+              <span class="lb-stat-lab"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span id="lbPlayersLab">Игроков в спринте</span></span>
               <b id="lbPlayersVal">—</b>
             </div>
             <div class="lb-stat" id="lbBattlesCell">
@@ -958,6 +1059,43 @@
       </div>
     </div>
 
+    <!-- ======== SPRINT SCREEN: one phrase against the clock (the leaderboard mode) ======== -->
+    <div id="screen-sprint" class="hidden">
+      <div class="topbar">
+        <button class="icon-btn" id="sprintBack" type="button" aria-label="На главную"><svg class="ic" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
+        <div class="top-title"><span class="roomchip sp-chip"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span id="sprintTitle">Спринт</span></span></div>
+        <button class="icon-btn" id="sprintSkip" type="button" aria-label="Другая фраза" title="Другая фраза"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg></button>
+      </div>
+      <div class="sp-body">
+        <div class="sp-play" id="sprintPlay">
+          <div class="sp-status"><span class="sp-timer"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span id="sprintTimer"></span></span><span id="sprintProg">0/0</span></div>
+          <p class="vh" id="sprintPhraseSr"></p>
+          <div class="sp-phrase" id="sprintPhrase" aria-hidden="true"></div>
+          <input type="text" id="sprintInput" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-describedby="sprintPhraseSr" />
+          <div class="paste-note" id="sprintNote" aria-live="polite"></div>
+          <p class="sp-hint" id="sprintHint"></p>
+        </div>
+        <div class="sp-result hidden" id="sprintResult">
+          <h2 class="sp-res-head" id="spResHead"></h2>
+          <div class="sp-big"><b id="spResCpm">0</b><span id="spResUnit">сим/мин</span></div>
+          <div class="sp-grid">
+            <div class="sp-cell"><span id="spLabWpm">Слов/мин</span><b id="spResWpm">0</b></div>
+            <div class="sp-cell"><span id="spLabAcc">Точность</span><b id="spResAcc">0</b></div>
+            <div class="sp-cell"><span id="spLabTime">Время</span><b id="spResTime">0</b></div>
+            <div class="sp-cell"><span id="spLabErr">Ошибки</span><b id="spResErr">0</b></div>
+            <div class="sp-cell"><span id="spLabCorr">Исправления</span><b id="spResCorr">0</b></div>
+            <div class="sp-cell"><span id="spLabLen">Символов</span><b id="spResLen">0</b></div>
+          </div>
+          <p class="sp-res-line" id="spResLine" aria-live="polite"></p>
+          <p class="sp-res-sub" id="spResSub"></p>
+          <div class="sp-actions">
+            <button class="btn btn-me" id="sprintAgain" type="button"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span id="sprintAgainLabel">Ещё раз</span></button>
+            <button class="btn btn-ghost" id="sprintHome" type="button"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span id="sprintHomeLabel">На главную</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ======== RESET CONFIRM MODAL ======== -->
     <div class="overlay hidden" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal">
@@ -1038,8 +1176,8 @@
     ru: {
       title: "Кто быстрее печатает",
       heroTitle: "TYPE BATTLE",
-      heroText: "Замер от первой буквы до отправки — соло или батл на двоих.",
-      soloBtn: "Играть соло",
+      sprintBtn: "Спринт", sprintBtnSub: "Одна фраза на время · таблица лидеров", soloTitle: "Соло-чат", soloSub: "Свободный набор с замером, без таблицы", sprintTitle: "Спринт", sprintSkip: "Другая фраза", spIdle: "Время пойдёт с первой буквы", spPh: "Печатай фразу здесь…", spInputAria: "Набери фразу", spPhraseLab: "Фраза: ", spPbTitle: "Новый рекорд!", spDoneTitle: "Финиш!", spVoidTitle: "Попытка не засчитана", spLabWpm: "Слов/мин", spLabAcc: "Точность", spLabTime: "Время", spLabErr: "Ошибки", spLabCorr: "Исправления", spLabLen: "Символов", spWhy_paste: "Вставленный текст не засчитывается — фразу нужно напечатать по буквам.", spWhy_auto: "Диктовка, подсказки клавиатуры, свайп и автозамена не засчитываются — печатай по буквам.", spWhy_script: "Текст пришёл не с клавиатуры (скрипт) — такая попытка в зачёт не идёт.", spWhy_robot: "Слишком ровный ритм — похоже на автотайпер. Печатай сам.", spWhy_fast: "Быстрее 1500 симв/мин — нереально, попытка не засчитана.", spVoidSub: "Жми «Ещё раз» — будет новая фраза, время пойдёт с первой буквы.", spSaving: "Отправляем в таблицу лидеров…", spRank: "Место в таблице: #{n}", spSaved: "Рекорд в таблице лидеров", spLocal: "Рекорд сохранён на этом устройстве — в таблицу отправим, когда она будет доступна.", spBest: "Твой рекорд: {n}", spSlow: "Медленнее 10 симв/мин — в таблицу не идёт.", spAgain: "Ещё раз", spAccShort: "точность", bestChat: "в чате: {n}", spAutoWarn: "Похоже на автоввод — печатай по буквам, иначе попытка не засчитается.", spHint: "Финиш — сам, когда фраза совпадёт полностью · Esc — выход · ⟲ — другая фраза",
+      heroText: "Спринт: одна фраза на время — попади в таблицу лидеров. Или свободный чат: соло и батл на двоих.",
       soloLabel: "Соло-замер", backBtn: "На главную",
       modalTextSolo: "Скорость, символы и число сообщений обнулятся. Сообщения в истории останутся.",
       resetDoneSolo: "Счёт сброшен",
@@ -1051,14 +1189,14 @@
       codeLabel: "Код комнаты",
       joinBtn: "Подключиться", joining: "Подключаемся…",
       howtoTitle: "Как считается скорость",
-      howto1: "Время сообщения считается от первой набранной буквы до нажатия «Отправить». Скорость сообщения — его длина, делённая на это время.",
-      howto2: "Наверху — не бегущая шкала, а максимум каждого: скорость его лучшего сообщения за игру. Нажми на полосу игроков — увидишь последнее сообщение, среднюю, символы и число сообщений.",
-      howto3: "У каждого игрока подписана платформа, с которой он печатает: устройство, система и браузер.",
-      howto4: "Вставленный текст в скорость не идёт и помечается в чате — читерить не выйдет.",
-      howto7: "Засчитывается только набор по буквам: диктовка, подсказки клавиатуры, свайп и автоввод помечаются «автоввод · вне зачёта».",
-      howto8: "В рекорд и таблицу лидеров идут сообщения от 15 символов; короче — скорость видна, но максимум не меняется. Больше 1500 симв/мин — нереально, такое сообщение не засчитывается.",
-      howto5: "Проверяются слова: сообщение из случайных букв («абракадабра» от тапов по одной клавише) в рекорд и статистику не идёт и помечается в чате. Засчитываются только сообщения из настоящих слов.",
-      howto6: "Под каждым сообщением — скорость, слова в минуту и ритм. Нажми на сообщение — увидишь детали замера: время, средний интервал между нажатиями, самый быстрый рывок, исправления (⌫) и точность, график скорости и платформу.",
+      howto1: "Спринт — режим таблицы лидеров: случайная фраза на языке интерфейса. Время идёт от первой набранной буквы до момента, когда набранное полностью совпало с фразой, — финиш сам, без Enter. Ошибки можно стирать.",
+      howto2: "Скорость = (длина фразы − 1) / время, в символах в минуту; слова в минуту (WPM) = скорость / 5. Точность — доля нажатий, оставшихся во фразе: каждая ошибка и её исправление её снижают.",
+      howto3: "В таблицу идёт лучший спринт устройства. Сервер сам знает фразу и пересчитывает скорость по её длине и времени; больше 1500 симв/мин не принимается.",
+      howto4: "Вставка, диктовка, подсказки клавиатуры, свайп, автозамена, автотайпер и ввод скриптом аннулируют попытку спринта — печатать нужно по буквам.",
+      howto7: "Нажми на сообщение в чате — увидишь детали замера: время, интервал между нажатиями, самый быстрый рывок, исправления (⌫) и точность, график скорости и платформу.",
+      howto8: "Парный батл выигрывает тот, у кого выше максимум за батл; победы копятся в «Лидере парных батлов». У каждого игрока подписана платформа: устройство, система и браузер.",
+      howto5: "Соло-чат и батл на двоих — свободный набор: сообщение замеряется от первой буквы до отправки, а наверху — максимум каждого, скорость его лучшего сообщения. В таблицу лидеров чат не идёт.",
+      howto6: "В чате вставленный текст, автоввод и наборы случайных букв помечаются и в скорость не идут. Максимум ставят сообщения от 15 символов; больше 1500 симв/мин не засчитывается.",
       exWpm: "слов/мин", exInt: "инт.", exMs: "мс", exBurst: "рывок", exRhythm: "ритм", exAcc: "точн.",
       wpmUnit: " сл/мин", chipInt: "интервал",
       waitCreatedTitle: "Комната создана!",
@@ -1102,23 +1240,23 @@
       pasteNote: "Вставленный текст в скорость не засчитывается и будет помечен в чате.",
       copyOk: "Код комнаты скопирован", copyFail: "Не вышло скопировать — скопируй вручную",
       invitedSub: "Тебя пригласили в комнату {code}. Жми «Подключиться» — и в игру.",
-      lbTitle: "Лидеры — топ 3",
+      lbTitle: "Спринт — топ 3",
       lbSaved: "Ник сохранён",
-      lbEmpty: "Пока пусто — стань первым.",
-      lbUnavail: "Рекорды скоро появятся — сыграй первым",
+      lbEmpty: "Пока пусто — пройди спринт первым.",
+      lbUnavail: "Таблица скоро появится — пройди спринт первым",
       lbAll: "Все игроки",
-      lbPlayers: "Игроков сыграло", lbBattles: "Парных батлов", lbPairLeader: "Лидер парных батлов",
+      lbPlayers: "Игроков в спринте", lbBattles: "Парных батлов", lbPairLeader: "Лидер парных батлов",
       lbWins: "побед", lbPairTitle: "Парные батлы — победы",
-      nickTitle: "Придумай ник", nickText: "Под этим ником ты попадёшь в таблицу лидеров, и его увидит соперник в батле. Устройство запомнит ник — дальше старт в один тап.",
+      nickTitle: "Придумай ник", nickText: "Под этим ником ты попадёшь в таблицу лидеров спринта, и его увидит соперник в батле. Устройство запомнит ник — дальше старт в один тап.",
       nickChangeTitle: "Сменить ник", nickChangeText: "Новый ник встанет везде вместо старого: таблица лидеров, статистика и батлы привязаны к этому устройству, поэтому дублей не будет.",
       nickLabel: "Ник", nickPh: "Твой ник", nickGo: "Играть", nickSaveBtn: "Сохранить", nickChange: "Сменить ник", nickErrEmpty: "Введи ник — пустой не пойдёт.",
-      tagline: "Печать • Батл • Рекорды", slogan: "Печатай быстро. Побеждай.", createPill: "На двоих", lbTitle10: "Лидеры — топ 10", lbFree: "Свободно", plat_pc: "ПК", plat_phone: "Телефон", plat_tablet: "Планшет", platUnknown: "Платформа неизвестна", nickField: "Ник", nickHint: "Ник видят другие игроки", nickPick: "Придумай ник", bestLabel: "Твой лучший: {n}", bestNone: "Сыграй соло, чтобы поставить рекорд", bestSub: "Рекорд этого устройства", shareLink: "Поделиться ссылкой", linkCopied: "Ссылка скопирована", shareText: "Го в Type Battle! Код комнаты: {code}", menuAria: "Меню", homeLabel: "На главную", leaveTitle: "Выйти из батла?", leaveText: "Соединение с соперником прервётся. Вернуться в эту комнату не получится.", leaveStay: "Остаться", leaveGo: "Выйти", typingShort: "печатает", chatEmptyTitle: "Напиши первым", copyRoomAria: "Скопировать код комнаты", tooFastChip: "нереально быстро · вне зачёта", tooShortChip: "слишком короткое · вне зачёта", tooFastToast: "Не засчитано: нереально быстро", scoreAria: "Подробная статистика игроков", inputAria: "Сообщение", joinAria: "Подключиться к комнате", autoNote: "🎤 Диктовка, подсказки и свайп не засчитываются — печатай по буквам.", autoChip: "автоввод · вне зачёта", autoToast: "Не засчитано: автоввод", minRecChip: "коротко для рекорда", errBusy: "Комната уже занята: в ней играют двое. Попроси новый код."
+      tagline: "Печать • Батл • Рекорды", slogan: "Печатай быстро. Побеждай.", createPill: "На двоих", lbTitle10: "Спринт — топ 10", lbFree: "Свободно", plat_pc: "ПК", plat_phone: "Телефон", plat_tablet: "Планшет", platUnknown: "Платформа неизвестна", nickField: "Ник", nickHint: "Ник видят другие игроки", nickPick: "Придумай ник", bestLabel: "Рекорд спринта: {n}", bestNone: "Пройди спринт, чтобы поставить рекорд", bestSub: "Рекорд этого устройства", shareLink: "Поделиться ссылкой", linkCopied: "Ссылка скопирована", shareText: "Го в Type Battle! Код комнаты: {code}", menuAria: "Меню", homeLabel: "На главную", leaveTitle: "Выйти из батла?", leaveText: "Соединение с соперником прервётся. Вернуться в эту комнату не получится.", leaveStay: "Остаться", leaveGo: "Выйти", typingShort: "печатает", chatEmptyTitle: "Напиши первым", copyRoomAria: "Скопировать код комнаты", tooFastChip: "нереально быстро · вне зачёта", tooShortChip: "слишком короткое · вне зачёта", tooFastToast: "Не засчитано: нереально быстро", scoreAria: "Подробная статистика игроков", inputAria: "Сообщение", joinAria: "Подключиться к комнате", autoNote: "🎤 Диктовка, подсказки и свайп не засчитываются — печатай по буквам.", autoChip: "автоввод · вне зачёта", autoToast: "Не засчитано: автоввод", minRecChip: "коротко для рекорда", errBusy: "Комната уже занята: в ней играют двое. Попроси новый код."
     },
     en: {
       title: "Who Types Faster",
       heroTitle: "TYPE BATTLE",
-      heroText: "Timed from the first letter to send — solo or a two-player battle.",
-      soloBtn: "Play Solo",
+      sprintBtn: "Sprint", sprintBtnSub: "One phrase against the clock · leaderboard", soloTitle: "Solo chat", soloSub: "Free typing with timing, off the leaderboard", sprintTitle: "Sprint", sprintSkip: "Another phrase", spIdle: "The timer starts at the first letter", spPh: "Type the phrase here…", spInputAria: "Type the phrase", spPhraseLab: "Phrase: ", spPbTitle: "New record!", spDoneTitle: "Finish!", spVoidTitle: "Attempt not counted", spLabWpm: "WPM", spLabAcc: "Accuracy", spLabTime: "Time", spLabErr: "Errors", spLabCorr: "Fixes", spLabLen: "Characters", spWhy_paste: "Pasted text doesn't count — type the phrase letter by letter.", spWhy_auto: "Dictation, keyboard suggestions, swipe and autocorrect don't count — type letter by letter.", spWhy_script: "The text didn't come from a keyboard (a script) — this attempt doesn't count.", spWhy_robot: "The rhythm is too even — that looks like an auto-typer. Type it yourself.", spWhy_fast: "Over 1500 chars/min is unrealistic — the attempt doesn't count.", spVoidSub: "Tap Again — you'll get a new phrase, and the timer starts at the first letter.", spSaving: "Sending to the leaderboard…", spRank: "Leaderboard place: #{n}", spSaved: "Your record is on the leaderboard", spLocal: "Record saved on this device — it goes to the leaderboard once the table is available.", spBest: "Your record: {n}", spSlow: "Slower than 10 chars/min — not for the leaderboard.", spAgain: "Again", spAccShort: "accuracy", bestChat: "in chat: {n}", spAutoWarn: "This looks like auto input — type letter by letter, or the attempt won't count.", spHint: "It finishes by itself once the phrase matches exactly · Esc — exit · ⟲ — another phrase",
+      heroText: "Sprint: one phrase against the clock — get on the leaderboard. Or free chat: solo and two-player battles.",
       soloLabel: "Solo run", backBtn: "Home",
       modalTextSolo: "Speed, characters and message count will be zeroed. The message history will stay.",
       resetDoneSolo: "Score reset",
@@ -1130,14 +1268,14 @@
       codeLabel: "Room code",
       joinBtn: "Join", joining: "Connecting…",
       howtoTitle: "How speed is measured",
-      howto1: "A message is timed from the first letter you type until you tap Send. Its speed is its length divided by that time.",
-      howto2: "At the top there is no running bar — just each player's maximum: the speed of their best message of the game. Tap the player strip to see the last message, the average, characters and message count.",
-      howto3: "Each player is labeled with the platform they type from: device, system and browser.",
-      howto4: "Pasted text does not count toward speed and is marked in the chat — no cheating.",
-      howto7: "Only letter-by-letter typing counts: dictation, keyboard suggestions, swipe and auto-typing are marked “auto input · doesn't count”.",
-      howto8: "Records and the leaderboard take messages of 15+ characters; shorter ones show their speed but don't change the maximum. Over 1500 chars/min is unrealistic — such a message is not counted.",
-      howto5: "Words are checked: a message of random letters (gibberish from mashing keys) doesn't count toward the record or stats and is marked in the chat. Only messages made of real words count.",
-      howto6: "Every message shows its speed, words per minute and rhythm. Tap a message to see the details: time, average interval between keystrokes, the fastest burst, corrections (⌫) and accuracy, a speed sparkline and the platform.",
+      howto1: "Sprint is the leaderboard mode: a random phrase in the interface language. The clock runs from the first letter you type until what you typed matches the phrase exactly — it finishes by itself, no Enter. Mistakes can be erased.",
+      howto2: "Speed = (phrase length − 1) / time, in characters per minute; words per minute (WPM) = speed / 5. Accuracy is the share of key presses that stayed in the phrase: every mistake and its fix lowers it.",
+      howto3: "The leaderboard keeps each device's best sprint. The server knows the phrase and recomputes the speed from its length and the time; over 1500 chars/min is not accepted.",
+      howto4: "Paste, dictation, keyboard suggestions, swipe, autocorrect, auto-typers and script input void a sprint attempt — type letter by letter.",
+      howto7: "Tap a chat message to see the details: time, interval between keystrokes, the fastest burst, corrections (⌫) and accuracy, a speed sparkline and the platform.",
+      howto8: "A pair battle is won by the player with the higher maximum of the battle; wins add up in the Pair battle leader. Each player is labeled with their platform: device, system and browser.",
+      howto5: "Solo chat and two-player battles are free typing: a message is timed from the first letter until you send it, and the top shows each player's maximum, the speed of their best message. The chat does not go to the leaderboard.",
+      howto6: "In the chat, pasted text, auto input and random letters are marked and don't count toward speed. Messages of 15+ characters set the maximum; over 1500 chars/min doesn't count.",
       exWpm: "wpm", exInt: "int.", exMs: "ms", exBurst: "burst", exRhythm: "rhythm", exAcc: "acc.",
       wpmUnit: " wpm", chipInt: "interval",
       waitCreatedTitle: "Room created!",
@@ -1181,23 +1319,23 @@
       pasteNote: "Pasted text does not count toward speed and will be marked in the chat.",
       copyOk: "Room code copied", copyFail: "Copying failed — copy it manually",
       invitedSub: "You were invited to room {code}. Tap Join — and you're in.",
-      lbTitle: "Leaderboard — Top 3",
+      lbTitle: "Sprint — Top 3",
       lbSaved: "Nickname saved",
-      lbEmpty: "Empty so far — be the first.",
-      lbUnavail: "Records are coming soon — play first",
+      lbEmpty: "Empty so far — be the first to run a sprint.",
+      lbUnavail: "The leaderboard is coming soon — run a sprint first",
       lbAll: "All players",
-      lbPlayers: "Players played", lbBattles: "Pair battles played", lbPairLeader: "Pair battle leader",
+      lbPlayers: "Sprint players", lbBattles: "Pair battles played", lbPairLeader: "Pair battle leader",
       lbWins: "wins", lbPairTitle: "Pair battles — wins",
-      nickTitle: "Pick a nickname", nickText: "This is the name on the leaderboard, and the one your opponent sees in a battle. The device remembers it — after that, starting takes one tap.",
+      nickTitle: "Pick a nickname", nickText: "This is your name on the sprint leaderboard, and the one your opponent sees in a battle. The device remembers it — after that, starting takes one tap.",
       nickChangeTitle: "Change nickname", nickChangeText: "The new nickname replaces the old one everywhere: the leaderboard, stats and battles are tied to this device, so no duplicates appear.",
       nickLabel: "Nickname", nickPh: "Nickname", nickGo: "Play", nickSaveBtn: "Save", nickChange: "Change nickname", nickErrEmpty: "Enter a nickname — it can't be empty.",
-      tagline: "Typing • Battle • Compete", slogan: "Type fast. Win faster.", createPill: "For two", lbTitle10: "Leaderboard — Top 10", lbFree: "Free", plat_pc: "PC", plat_phone: "Mobile", plat_tablet: "Tablet", platUnknown: "Unknown platform", nickField: "Nickname", nickHint: "Your nickname is visible to other players", nickPick: "Pick a nickname", bestLabel: "Your best: {n}", bestNone: "Play solo to set your record", bestSub: "This device's record", shareLink: "Share link", linkCopied: "Link copied", shareText: "Join my Type Battle! Room code: {code}", menuAria: "Menu", homeLabel: "Home", leaveTitle: "Leave the battle?", leaveText: "The connection to your opponent will be closed. You won't be able to return to this room.", leaveStay: "Stay", leaveGo: "Leave", typingShort: "typing", chatEmptyTitle: "Write first", copyRoomAria: "Copy room code", tooFastChip: "unrealistically fast · doesn't count", tooShortChip: "too short to time · doesn't count", tooFastToast: "Not counted: unrealistically fast", scoreAria: "Detailed player stats", inputAria: "Message", joinAria: "Join the room", autoNote: "🎤 Dictation, suggestions and swipe don't count — type letter by letter.", autoChip: "auto input · doesn't count", autoToast: "Not counted: auto input", minRecChip: "too short for a record", errBusy: "This room is already taken: two players are in it. Ask for a new code."
+      tagline: "Typing • Battle • Compete", slogan: "Type fast. Win faster.", createPill: "For two", lbTitle10: "Sprint — Top 10", lbFree: "Free", plat_pc: "PC", plat_phone: "Mobile", plat_tablet: "Tablet", platUnknown: "Unknown platform", nickField: "Nickname", nickHint: "Your nickname is visible to other players", nickPick: "Pick a nickname", bestLabel: "Sprint record: {n}", bestNone: "Run a sprint to set your record", bestSub: "This device's record", shareLink: "Share link", linkCopied: "Link copied", shareText: "Join my Type Battle! Room code: {code}", menuAria: "Menu", homeLabel: "Home", leaveTitle: "Leave the battle?", leaveText: "The connection to your opponent will be closed. You won't be able to return to this room.", leaveStay: "Stay", leaveGo: "Leave", typingShort: "typing", chatEmptyTitle: "Write first", copyRoomAria: "Copy room code", tooFastChip: "unrealistically fast · doesn't count", tooShortChip: "too short to time · doesn't count", tooFastToast: "Not counted: unrealistically fast", scoreAria: "Detailed player stats", inputAria: "Message", joinAria: "Join the room", autoNote: "🎤 Dictation, suggestions and swipe don't count — type letter by letter.", autoChip: "auto input · doesn't count", autoToast: "Not counted: auto input", minRecChip: "too short for a record", errBusy: "This room is already taken: two players are in it. Ask for a new code."
     },
     uk: {
       title: "Хто швидше друкує",
       heroTitle: "TYPE BATTLE",
-      heroText: "Замір від першої літери до надсилання — соло або батл на двох.",
-      soloBtn: "Грати соло",
+      sprintBtn: "Спринт", sprintBtnSub: "Одна фраза на час · таблиця лідерів", soloTitle: "Соло-чат", soloSub: "Вільний набір із заміром, поза таблицею", sprintTitle: "Спринт", sprintSkip: "Інша фраза", spIdle: "Час піде з першої літери", spPh: "Друкуй фразу тут…", spInputAria: "Набери фразу", spPhraseLab: "Фраза: ", spPbTitle: "Новий рекорд!", spDoneTitle: "Фініш!", spVoidTitle: "Спробу не зараховано", spLabWpm: "Слів/хв", spLabAcc: "Точність", spLabTime: "Час", spLabErr: "Помилки", spLabCorr: "Виправлення", spLabLen: "Символів", spWhy_paste: "Вставлений текст не зараховується — фразу треба надрукувати по літерах.", spWhy_auto: "Диктування, підказки клавіатури, свайп і автозаміна не зараховуються — друкуй по літерах.", spWhy_script: "Текст прийшов не з клавіатури (скрипт) — така спроба в залік не йде.", spWhy_robot: "Надто рівний ритм — схоже на автотайпер. Друкуй сам.", spWhy_fast: "Швидше за 1500 симв/хв — нереально, спробу не зараховано.", spVoidSub: "Тисни «Ще раз» — буде нова фраза, час піде з першої літери.", spSaving: "Надсилаємо в таблицю лідерів…", spRank: "Місце в таблиці: #{n}", spSaved: "Рекорд у таблиці лідерів", spLocal: "Рекорд збережено на цьому пристрої — у таблицю надішлемо, щойно вона стане доступна.", spBest: "Твій рекорд: {n}", spSlow: "Повільніше за 10 симв/хв — у таблицю не йде.", spAgain: "Ще раз", spAccShort: "точність", bestChat: "у чаті: {n}", spAutoWarn: "Схоже на автовведення — друкуй по літерах, інакше спробу не буде зараховано.", spHint: "Фініш — сам, коли фраза збіжиться повністю · Esc — вихід · ⟲ — інша фраза",
+      heroText: "Спринт: одна фраза на час — потрап у таблицю лідерів. Або вільний чат: соло і батл на двох.",
       soloLabel: "Соло-замір", backBtn: "На головну",
       modalTextSolo: "Швидкість, символи та кількість повідомлень обнуляться. Повідомлення в історії залишаться.",
       resetDoneSolo: "Рахунок скинуто",
@@ -1209,14 +1347,14 @@
       codeLabel: "Код кімнати",
       joinBtn: "Підключитися", joining: "Підключаємося…",
       howtoTitle: "Як рахується швидкість",
-      howto1: "Час повідомлення рахується від першої набраної літери до натискання «Надіслати». Швидкість повідомлення — його довжина, поділена на цей час.",
-      howto2: "Зверху — не бігуча шкала, а максимум кожного: швидкість його найкращого повідомлення за гру. Натисни на смугу гравців — побачиш останнє повідомлення, середню, символи та кількість повідомлень.",
-      howto3: "У кожного гравця підписана платформа, з якої він друкує: пристрій, система і браузер.",
-      howto4: "Вставлений текст у швидкість не йде і позначається в чаті — читерити не вийде.",
-      howto7: "Зараховується лише набір по літерах: диктування, підказки клавіатури, свайп і автовведення позначаються «автовведення · поза заліком».",
-      howto8: "У рекорд і таблицю лідерів ідуть повідомлення від 15 символів; коротші показують швидкість, але максимум не змінюють. Понад 1500 симв/хв — нереально, таке повідомлення не зараховується.",
-      howto5: "Перевіряються слова: повідомлення з випадкових літер («абракадабра» від тапів по одній клавіші) у рекорд і статистику не йде і позначається в чаті. Зараховуються лише повідомлення зі справжніх слів.",
-      howto6: "Під кожним повідомленням — швидкість, слова за хвилину і ритм. Натисни на повідомлення — побачиш деталі заміру: час, середній інтервал між натисканнями, найшвидший ривок, виправлення (⌫) і точність, графік швидкості та платформу.",
+      howto1: "Спринт — режим таблиці лідерів: випадкова фраза мовою інтерфейсу. Час іде від першої набраної літери до моменту, коли набране повністю збіглося з фразою, — фініш сам, без Enter. Помилки можна стирати.",
+      howto2: "Швидкість = (довжина фрази − 1) / час, у символах за хвилину; слова за хвилину (WPM) = швидкість / 5. Точність — частка натискань, що залишилися у фразі: кожна помилка та її виправлення її знижують.",
+      howto3: "У таблицю йде найкращий спринт пристрою. Сервер сам знає фразу і перераховує швидкість за її довжиною та часом; понад 1500 симв/хв не приймається.",
+      howto4: "Вставка, диктування, підказки клавіатури, свайп, автозаміна, автотайпер і введення скриптом анулюють спробу спринту — друкувати треба по літерах.",
+      howto7: "Натисни на повідомлення в чаті — побачиш деталі заміру: час, інтервал між натисканнями, найшвидший ривок, виправлення (⌫) і точність, графік швидкості та платформу.",
+      howto8: "Парний батл виграє той, у кого вищий максимум за батл; перемоги накопичуються в «Лідері парних батлів». У кожного гравця підписана платформа: пристрій, система і браузер.",
+      howto5: "Соло-чат і батл на двох — вільний набір: повідомлення заміряється від першої літери до надсилання, а зверху — максимум кожного, швидкість його найкращого повідомлення. У таблицю лідерів чат не йде.",
+      howto6: "У чаті вставлений текст, автовведення і набори випадкових літер позначаються і в швидкість не йдуть. Максимум ставлять повідомлення від 15 символів; понад 1500 симв/хв не зараховується.",
       exWpm: "слів/хв", exInt: "інт.", exMs: "мс", exBurst: "ривок", exRhythm: "ритм", exAcc: "точн.",
       wpmUnit: " сл/хв", chipInt: "інтервал",
       waitCreatedTitle: "Кімнату створено!",
@@ -1260,17 +1398,17 @@
       pasteNote: "Вставлений текст у швидкість не зараховується і буде позначений у чаті.",
       copyOk: "Код кімнати скопійовано", copyFail: "Не вийшло скопіювати — скопіюй вручну",
       invitedSub: "Тебе запросили до кімнати {code}. Тисни «Підключитися» — і в гру.",
-      lbTitle: "Лідери — топ 3",
+      lbTitle: "Спринт — топ 3",
       lbSaved: "Нік збережено",
-      lbEmpty: "Поки порожньо — стань першим.",
-      lbUnavail: "Рекорди скоро зʼявляться — зіграй першим",
+      lbEmpty: "Поки порожньо — пройди спринт першим.",
+      lbUnavail: "Таблиця скоро зʼявиться — пройди спринт першим",
       lbAll: "Всі гравці",
-      lbPlayers: "Гравців зіграло", lbBattles: "Парних батлів зіграно", lbPairLeader: "Лідер парних батлів",
+      lbPlayers: "Гравців у спринті", lbBattles: "Парних батлів зіграно", lbPairLeader: "Лідер парних батлів",
       lbWins: "перемог", lbPairTitle: "Парні батли — перемоги",
-      nickTitle: "Вигадай нік", nickText: "Під цим ніком ти потрапиш у таблицю лідерів, і його побачить суперник у батлі. Пристрій запамʼятає нік — далі старт в один тап.",
+      nickTitle: "Вигадай нік", nickText: "Під цим ніком ти потрапиш у таблицю лідерів спринту, і його побачить суперник у батлі. Пристрій запамʼятає нік — далі старт в один тап.",
       nickChangeTitle: "Змінити нік", nickChangeText: "Новий нік стане всюди замість старого: таблиця лідерів, статистика і батли привʼязані до цього пристрою, тому дублів не буде.",
       nickLabel: "Нік", nickPh: "Твій нік", nickGo: "Грати", nickSaveBtn: "Зберегти", nickChange: "Змінити нік", nickErrEmpty: "Введи нік — порожній не піде.",
-      tagline: "Друк • Батл • Рекорди", slogan: "Друкуй швидко. Перемагай.", createPill: "На двох", lbTitle10: "Лідери — топ 10", lbFree: "Вільно", plat_pc: "ПК", plat_phone: "Телефон", plat_tablet: "Планшет", platUnknown: "Платформа невідома", nickField: "Нік", nickHint: "Нік бачать інші гравці", nickPick: "Вигадай нік", bestLabel: "Твій найкращий: {n}", bestNone: "Зіграй соло, щоб поставити рекорд", bestSub: "Рекорд цього пристрою", shareLink: "Поділитися посиланням", linkCopied: "Посилання скопійовано", shareText: "Го в Type Battle! Код кімнати: {code}", menuAria: "Меню", homeLabel: "На головну", leaveTitle: "Вийти з батлу?", leaveText: "Зʼєднання із суперником перерветься. Повернутися в цю кімнату не вийде.", leaveStay: "Залишитися", leaveGo: "Вийти", typingShort: "друкує", chatEmptyTitle: "Напиши першим", copyRoomAria: "Скопіювати код кімнати", tooFastChip: "нереально швидко · поза заліком", tooShortChip: "закоротке · поза заліком", tooFastToast: "Не зараховано: нереально швидко", scoreAria: "Детальна статистика гравців", inputAria: "Повідомлення", joinAria: "Підключитися до кімнати", autoNote: "🎤 Диктування, підказки і свайп не зараховуються — друкуй по літерах.", autoChip: "автовведення · поза заліком", autoToast: "Не зараховано: автовведення", minRecChip: "закоротко для рекорду", errBusy: "Кімната вже зайнята: у ній грають двоє. Попроси новий код."
+      tagline: "Друк • Батл • Рекорди", slogan: "Друкуй швидко. Перемагай.", createPill: "На двох", lbTitle10: "Спринт — топ 10", lbFree: "Вільно", plat_pc: "ПК", plat_phone: "Телефон", plat_tablet: "Планшет", platUnknown: "Платформа невідома", nickField: "Нік", nickHint: "Нік бачать інші гравці", nickPick: "Вигадай нік", bestLabel: "Рекорд спринту: {n}", bestNone: "Пройди спринт, щоб поставити рекорд", bestSub: "Рекорд цього пристрою", shareLink: "Поділитися посиланням", linkCopied: "Посилання скопійовано", shareText: "Го в Type Battle! Код кімнати: {code}", menuAria: "Меню", homeLabel: "На головну", leaveTitle: "Вийти з батлу?", leaveText: "Зʼєднання із суперником перерветься. Повернутися в цю кімнату не вийде.", leaveStay: "Залишитися", leaveGo: "Вийти", typingShort: "друкує", chatEmptyTitle: "Напиши першим", copyRoomAria: "Скопіювати код кімнати", tooFastChip: "нереально швидко · поза заліком", tooShortChip: "закоротке · поза заліком", tooFastToast: "Не зараховано: нереально швидко", scoreAria: "Детальна статистика гравців", inputAria: "Повідомлення", joinAria: "Підключитися до кімнати", autoNote: "🎤 Диктування, підказки і свайп не зараховуються — друкуй по літерах.", autoChip: "автовведення · поза заліком", autoToast: "Не зараховано: автовведення", minRecChip: "закоротко для рекорду", errBusy: "Кімната вже зайнята: у ній грають двоє. Попроси новий код."
     }
   };
   var LANG = "ru";
@@ -1346,7 +1484,7 @@
     // Times are performance.now() (monotonic). keyChars = letters that really
     // arrived one by one from the keyboard; bulkChars = text that landed in
     // chunks (dictation, suggestions, swipe, undo/redo, unknown input types).
-    draft: { startAt: 0, pasted: false, keys: [], corr: 0, ins: 0, kdDelTs: 0, prevLen: 0, keyChars: 0, bulkChars: 0, bigBulk: false, untrusted: false },
+    draft: newDraft(),
     lastTypingSentAt: 0, lastTypingState: false,
     brokerTimer: null
   };
@@ -1365,37 +1503,31 @@
     var sec = ms/1000;
     return (sec < 10 ? sec.toFixed(1) : Math.round(sec)) + t("secUnit");
   }
-  // Called on every real character insertion into the draft.
-  function noteTyped(n){
+  // One measured draft: a chat message (S.draft) or a sprint attempt (SP.d).
+  function newDraft(){
+    return { startAt: 0, pasted: false, keys: [], corr: 0, ins: 0, kdDelTs: 0, prevLen: 0,
+             keyChars: 0, bulkChars: 0, bigBulk: false, untrusted: false, justPasted: false };
+  }
+  // Called on every real character insertion into a draft.
+  function noteTyped(d, n){
     var now = performance.now();
-    if (!S.draft.startAt){ S.draft.startAt = now; }
-    S.draft.keys.push(now);
-    S.draft.ins += n || 1;
-    S.draft.keyChars += n || 1;
-    maybeSendTyping();
-    renderDraftLine();
+    if (!d.startAt){ d.startAt = now; }
+    d.keys.push(now);
+    d.ins += n || 1;
+    d.keyChars += n || 1;
   }
   function resetDraft(){
-    S.draft.startAt = 0;
-    S.draft.pasted = false;
-    S.draft.keys = [];
-    S.draft.corr = 0;
-    S.draft.ins = 0;
-    S.draft.kdDelTs = 0;
-    S.draft.prevLen = 0;
-    S.draft.keyChars = 0;
-    S.draft.bulkChars = 0;
-    S.draft.bigBulk = false;
-    S.draft.untrusted = false;
+    var f = newDraft();
+    for (var k in f) S.draft[k] = f[k];
   }
   // Auto input: an untrusted (script) event, a draft that is more than 10 %
   // chunks (dictation / suggestions / swipe / undo), or a robot rhythm.
-  function draftBulky(){
-    var d = S.draft;
+  function draftBulky(d){
+    d = d || S.draft;
     return d.untrusted || d.bulkChars > Math.max(2, 0.1 * (d.keyChars + d.bulkChars));
   }
-  function draftRobotic(){
-    var keys = S.draft.keys, iv = [], i, sum = 0;
+  function draftRobotic(d){
+    var keys = (d || S.draft).keys, iv = [], i, sum = 0;
     for (i=1;i<keys.length;i++){ var dd = keys[i] - keys[i-1]; iv.push(dd); sum += dd; }
     if (iv.length >= 10){
       var tiny = 0;
@@ -1421,8 +1553,9 @@
      - corr / acc: backspace count and accuracy = ins / (ins + corr)
      - spark: per-interval speeds (capped), downsampled to <=24 points
        for the mini sparkline under the message */
-  function draftMetrics(cpm){
-    var keys = S.draft.keys, iv = [], i, j, d, sum = 0;
+  function draftMetrics(cpm, dr){
+    dr = dr || S.draft;
+    var keys = dr.keys, iv = [], i, j, d, sum = 0;
     for (i=1;i<keys.length;i++){
       d = keys[i] - keys[i-1];
       if (d > 0){ iv.push(d); sum += d; }
@@ -1457,10 +1590,10 @@
       }
       spark = out;
     }
-    var total = S.draft.ins + S.draft.corr;
-    var acc = total > 0 ? Math.round(S.draft.ins / total * 100) : 100;
+    var total = dr.ins + dr.corr;
+    var acc = total > 0 ? Math.round(dr.ins / total * 100) : 100;
     return { avgInt: avgInt, burst: burst, rhythm: rhythm, wpm: Math.round(cpm / 5),
-             corr: S.draft.corr, acc: acc, spark: spark, intSum: sum, intCount: iv.length };
+             corr: dr.corr, acc: acc, spark: spark, intSum: sum, intCount: iv.length };
   }
   function myAvgInt(){ return S.me.intCount ? Math.round(S.me.intSum / S.me.intCount) : 0; }
   function myRhythm(){ return S.me.rhythmN ? Math.round(S.me.rhythmSum / S.me.rhythmN) : 0; }
@@ -1501,8 +1634,10 @@
     $("screen-start").classList.toggle("hidden", name!=="start");
     $("screen-wait").classList.toggle("hidden", name!=="wait");
     $("screen-game").classList.toggle("hidden", name!=="game");
-    document.body.classList.toggle("locked", name==="game");
+    $("screen-sprint").classList.toggle("hidden", name!=="sprint");
+    document.body.classList.toggle("locked", name==="game" || name==="sprint");
     if (name==="game"){ syncShell(); $("input").focus(); }
+    if (name==="sprint") syncShell();
   }
   // The start-screen error remembers its STR key so a language switch re-renders it.
   function startError(msg){
@@ -1565,7 +1700,7 @@
   /* ---------------- Nickname gate ----------------
      One identity for the whole game: the nickname in localStorage
      (wtf_nick) plus the device token (wtf_token). There is no nickname
-     form on the home screen: pressing PLAY SOLO, Create Room or Join
+     form on the home screen: pressing Sprint, Solo chat, Create Room or Join
      asks for the nick right there — once. After that the device
      remembers it and every start is a single tap; the nick can be
      changed from the small line under the leaderboard. S.myName in
@@ -2317,10 +2452,11 @@
     autoGrow();
     renderDraftLine();
     renderStats(); forceStatsSend();
+    // The chat best stays on this device only (shown on the "your record"
+    // card); the leaderboard takes sprint results only.
     if (cpm > 0 && n >= MIN_RECORD_CHARS && cpm <= CPM_CAP){
-      if (cpm > (Number(lbStore("wtf_best_local")) || 0)) lbStore("wtf_best_local", String(cpm));
+      if (cpm > (Number(lbStore("wtf_best_local")) || 0)){ lbStore("wtf_best_local", String(cpm)); renderBest(); }
     }
-    lbFlush();   // a new record, or a pending one that failed earlier
     inp.focus();
   }
 
@@ -2330,18 +2466,6 @@
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight + 3, 120) + "px"; // +3: the 1.5px frame
   }
-  // The draft timer starts on the very first inserted character
-  // (beforeinput fires before the character lands) and stops at send.
-  input.addEventListener("beforeinput", function(e){
-    var it = e.inputType || "";
-    if (it === "insertText" || it === "insertCompositionText" || it === "insertLineBreak" || it === "insertParagraph"){
-      if (!S.draft.startAt) S.draft.startAt = performance.now();
-    } else if (it.indexOf("delete") === 0){
-      // Correction (backspace). On desktop the keydown handler fires
-      // first and stamps kdDelTs — don't count the same press twice.
-      if (performance.now() - S.draft.kdDelTs > 80){ S.draft.corr++; }
-    }
-  });
   // Input is accounted by the GROWTH of the text, not by events: one trusted
   // insertText / composition step adding 1-2 characters (2 = auto space after
   // a full stop) is typing; any bigger chunk or any other input type is bulk
@@ -2362,50 +2486,87 @@
     }
     return EMOJI_ONE ? EMOJI_ONE.test(str) : false;
   }
-  input.addEventListener("input", function(e){
-    autoGrow();
-    var it = e.inputType || "";
-    var len = input.value.length;
-    var delta = len - S.draft.prevLen;
-    S.draft.prevLen = len;
-    if (e.isTrusted === false) S.draft.untrusted = true;
-    if (it === "insertFromPaste" || it === "insertFromDrop" || it === "insertFromPasteAsQuotation" || (S.justPasted && delta > 0)){
-      S.draft.pasted = true;
-    } else if (delta > 0){
-      var keyLike = e.isTrusted && (
-        ((it === "insertText" || it === "insertCompositionText") && delta <= 2) ||
-        (it === "insertText" && delta <= 16 && typeof e.data === "string" && e.data.length === delta && oneGrapheme(e.data)) ||
-        ((it === "insertLineBreak" || it === "insertParagraph") && delta <= 2));
-      if (keyLike){
-        noteTyped(delta);
-      } else {
-        // A chunk of 3+ visible characters at once is what dictation /
-        // suggestions / swipe look like: the hint shows right away.
-        var vis = (typeof e.data === "string" && e.data) ? e.data.replace(/\s+/g, "").length : delta;
-        if (vis >= 3) S.draft.bigBulk = true;
-        S.draft.bulkChars += delta;
-        if (!S.draft.startAt) S.draft.startAt = performance.now();
-        maybeSendTyping();
+  /* One input accounting for every measured field (chat composer, sprint):
+     - the clock starts on the very first inserted character (beforeinput
+       fires before the character lands);
+     - a correction is a Backspace / delete that really removes something
+       (on desktop keydown fires first and stamps kdDelTs, so beforeinput
+       does not count the same press twice);
+     - text is accounted by its growth, as described above; a script-made
+       (untrusted) event marks the whole draft as auto input.
+     getD() returns the draft to account into (null = not measuring);
+     hooks.input(e, kind, delta) runs after every change, kind is
+     "key" | "bulk" | "paste" | "" (deletion / same-size change). */
+  function attachMeter(field, getD, hooks){
+    field.addEventListener("beforeinput", function(e){
+      var d = getD(); if (!d) return;
+      var it = e.inputType || "";
+      if (it === "insertText" || it === "insertCompositionText" || it === "insertLineBreak" || it === "insertParagraph"){
+        if (!d.startAt) d.startAt = performance.now();
+      } else if (it.indexOf("delete") === 0){
+        if (performance.now() - d.kdDelTs > 80){ d.corr++; }
       }
-    }
-    S.justPasted = false;
-    // Draft fully erased -> the next letter starts a fresh measurement.
-    if (input.value.length === 0){
-      var wasTyping = !!S.draft.startAt;
-      resetDraft();
-      $("pasteNote").textContent = "";
-      if (wasTyping) sendTyping(false);
-    }
-    renderDraftLine();
-  });
-  input.addEventListener("paste", function(){
-    S.justPasted = true;
-    S.draft.pasted = true;
-    $("pasteNote").textContent = t("pasteNote");
-  });
-  input.addEventListener("keydown", function(e){
-    if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
-    else if (e.key === "Backspace"){ S.draft.corr++; S.draft.kdDelTs = performance.now(); }
+    });
+    field.addEventListener("input", function(e){
+      var d = getD(); if (!d) return;
+      var it = e.inputType || "";
+      var len = field.value.length;
+      var delta = len - d.prevLen, kind = "";
+      d.prevLen = len;
+      if (e.isTrusted === false) d.untrusted = true;
+      if (it === "insertFromPaste" || it === "insertFromDrop" || it === "insertFromPasteAsQuotation" || (d.justPasted && delta > 0)){
+        d.pasted = true; kind = "paste";
+      } else if (delta > 0){
+        var keyLike = e.isTrusted && (
+          ((it === "insertText" || it === "insertCompositionText") && delta <= 2) ||
+          (it === "insertText" && delta <= 16 && typeof e.data === "string" && e.data.length === delta && oneGrapheme(e.data)) ||
+          ((it === "insertLineBreak" || it === "insertParagraph") && delta <= 2));
+        if (keyLike){
+          noteTyped(d, delta); kind = "key";
+        } else {
+          // A chunk of 3+ visible characters at once is what dictation /
+          // suggestions / swipe look like: the hint shows right away.
+          var vis = (typeof e.data === "string" && e.data) ? e.data.replace(/\s+/g, "").length : delta;
+          if (vis >= 3) d.bigBulk = true;
+          d.bulkChars += delta;
+          if (!d.startAt) d.startAt = performance.now();
+          kind = "bulk";
+        }
+      }
+      d.justPasted = false;
+      if (hooks.input) hooks.input(e, kind, delta);
+    });
+    field.addEventListener("paste", function(){
+      var d = getD(); if (!d) return;
+      d.justPasted = true;
+      d.pasted = true;
+      if (hooks.paste) hooks.paste();
+    });
+    field.addEventListener("keydown", function(e){
+      var d = getD();
+      if (d && e.key === "Backspace"){
+        // Backspace in an empty field (or at its very start) removes nothing.
+        var a = field.selectionStart, b = field.selectionEnd;
+        if (field.value.length && !(a === 0 && b === 0)){ d.corr++; d.kdDelTs = performance.now(); }
+      }
+      if (hooks.keydown) hooks.keydown(e);
+    });
+  }
+  attachMeter(input, function(){ return S.draft; }, {
+    input: function(e, kind){
+      autoGrow();
+      if (kind === "key" || kind === "bulk") maybeSendTyping();
+      // Draft fully erased -> the next letter starts a fresh measurement.
+      if (input.value.length === 0){
+        var wasTyping = !!S.draft.startAt;
+        resetDraft();
+        $("pasteNote").textContent = "";
+        if (wasTyping) sendTyping(false);
+      }
+      renderDraftLine();
+    },
+    paste: function(){ $("pasteNote").textContent = t("pasteNote"); },
+    keydown: function(e){ if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); } }
   });
   $("sendBtn").addEventListener("click", sendMessage);
 
@@ -2641,6 +2802,7 @@
     if (!$("nickModal").classList.contains("hidden")){ closeNickModal(); return; }
     var ids = ["resetModal", "leaveModal", "howtoModal"];
     for (var i=0;i<ids.length;i++){ if (!$(ids[i]).classList.contains("hidden")){ $(ids[i]).classList.add("hidden"); return; } }
+    if (!$("screen-sprint").classList.contains("hidden")){ e.preventDefault(); exitSprint(); return; }
     closeMenu();
   });
   /* Dialogs and the ⋯ menu: on open the focus goes to the first meaningful
@@ -2782,6 +2944,339 @@
   window.addEventListener("orientationchange", function(){ setTimeout(syncShell, 120); setTimeout(syncShell, 450); });
   syncShell();
 
+  /* ---------------- Sprint: one fixed phrase against the clock ----------------
+     The leaderboard mode. A random phrase in the interface language; the
+     clock runs from the first typed character (performance.now) to the
+     moment the field matches the phrase exactly — the finish is automatic,
+     Backspace is allowed. Input goes through the same accounting as the chat
+     (attachMeter): paste, chunks (dictation / suggestions / swipe /
+     autocorrect), script events and an auto-typer rhythm void the attempt.
+     Only a new personal best goes to the server, as {phraseId, ms, keys,
+     corr}: the server keeps the same phrase list and recomputes the speed.
+     The list below must stay identical to api/phrases.js:
+     node scripts/check-phrases.mjs */
+  var PHRASES = /* PHRASES:BEGIN */{
+    "en": {
+      "en01": "The morning bus was late again, so we walked to school and talked about music.",
+      "en02": "My little brother really wants a dog, but our flat is too small for a big one.",
+      "en03": "We stayed up late watching a movie and forgot to finish our homework for today.",
+      "en04": "She always orders the same pizza, even when the menu has something new and fun.",
+      "en05": "After the rain stopped, the whole street smelled like wet grass and fresh coffee.",
+      "en06": "I lost my phone on the train and found it later under the seat in front of me.",
+      "en07": "Our team trained every evening this week, and the coach finally looked happy.",
+      "en08": "He said the test would be easy, but the last question took me twenty minutes.",
+      "en09": "Let us meet near the old cinema at six and decide where to go for dinner.",
+      "en10": "The new game looks great, but my laptop gets really hot after about an hour.",
+      "en11": "Grandma sent us a box of apples from her garden and a long letter written by hand.",
+      "en12": "Every summer we go to the lake, swim until dark and cook dinner on a small fire.",
+      "en13": "I tried to learn the guitar last year, but my fingers hurt after every lesson.",
+      "en14": "The library is quiet in the morning, so I usually read there before my classes.",
+      "en15": "My friend can solve the cube in less than a minute without looking at any notes.",
+      "en16": "We missed the last train home and had to wait for a taxi in the cold wind.",
+      "en17": "Please send me the photos from the party, I want to print a few of them.",
+      "en18": "The cat sleeps on my keyboard every time I try to write something important.",
+      "en19": "If the weather is nice tomorrow, we can ride our bikes along the river together.",
+      "en20": "Nobody in our class knew the answer, so the teacher gave us one more day.",
+      "en21": "I made pancakes for breakfast, but half of them stuck to the old frying pan.",
+      "en22": "The concert was so loud that my ears were ringing all the way back home.",
+      "en23": "Our neighbor plays the piano every night, and honestly it sounds very nice.",
+      "en24": "I always forget my umbrella on the days when it rains the most, like today.",
+      "en25": "We built a small robot for the science fair, and it almost worked on the first try.",
+      "en26": "My sister painted her room bright green, and now she already wants to change it.",
+      "en27": "The shop near our house sells fresh bread, sweet buns and very good black tea.",
+      "en28": "Last winter the snow was so deep that our school was closed for three whole days.",
+      "en29": "He practiced his speech in front of the mirror until he knew every single word.",
+      "en30": "When the lights went out, we told scary stories and drank hot tea in the dark.",
+      "en31": "I want to visit a big city one day and walk around it for a whole week.",
+      "en32": "The football match ended late, so the streets were full of loud and happy fans."
+    },
+    "uk": {
+      "uk01": "Зранку автобус знову запізнився, тому ми пішли до школи пішки й балакали.",
+      "uk02": "Мій молодший брат дуже хоче собаку, але наша квартира для неї замала.",
+      "uk03": "Ми довго дивилися фільм і зовсім забули про домашнє завдання на завтра.",
+      "uk04": "Після дощу на вулиці пахло мокрою травою, свіжим хлібом і гарячою кавою.",
+      "uk05": "Я забув телефон у метро, але добра людина віддала його мені на виході.",
+      "uk06": "Наша команда тренувалася щовечора, і тренер нарешті задоволено усміхнувся.",
+      "uk07": "Учитель обіцяв простий тест, але останнє питання забрало в мене пів години.",
+      "uk08": "Давай зустрінемося біля старого кінотеатру о шостій і вирішимо, де вечеряти.",
+      "uk09": "Нова гра виглядає чудово, але мій ноутбук дуже гріється вже за годину.",
+      "uk10": "Бабуся надіслала нам коробку яблук із саду і довгий лист, написаний від руки.",
+      "uk11": "Щоліта ми їздимо на озеро, купаємося до темряви і смажимо картоплю.",
+      "uk12": "Торік я вчився грати на гітарі, але дуже швидко втомився від довгих уроків.",
+      "uk13": "У бібліотеці вранці дуже тихо, тому я зазвичай читаю там перед заняттями.",
+      "uk14": "Мій друг збирає кубик менш ніж за хвилину і навіть не дивиться на нього.",
+      "uk15": "Ми спізнилися на останній потяг і довго чекали таксі на холодному вітрі.",
+      "uk16": "Надішли мені, будь ласка, фотографії зі свята, хочу роздрукувати кілька.",
+      "uk17": "Кіт завжди спить на клавіатурі, коли мені треба терміново написати лист.",
+      "uk18": "Якщо завтра буде гарна погода, ми всі разом поїдемо кататися на велосипедах.",
+      "uk19": "Ніхто в класі не знав відповіді, тому вчитель дав нам ще один тиждень.",
+      "uk20": "Я приготував млинці на сніданок, але половина прилипла до старої пательні.",
+      "uk21": "Концерт був такий гучний, що в мене дзвеніло у вухах аж до самого дому.",
+      "uk22": "Сусід грає на піаніно щовечора, і чесно кажучи, звучить це дуже гарно.",
+      "uk23": "Я завжди забуваю парасольку саме тоді, коли починається сильний дощ.",
+      "uk24": "Ми зібрали маленького робота для шкільної виставки, і він майже працював.",
+      "uk25": "Сестра пофарбувала стіни у своїй кімнаті в яскравий колір і вже шкодує.",
+      "uk26": "У магазині біля дому завжди свіжий хліб, солодкі булочки і смачний чай.",
+      "uk27": "Минулої зими було так багато снігу, що школу закрили на цілих три дні.",
+      "uk28": "Він репетирував промову перед дзеркалом, доки не вивчив кожне слово.",
+      "uk29": "Коли вимкнули світло, ми розповідали страшні історії і пили гарячий чай.",
+      "uk30": "Колись я хочу поїхати у велике місто і гуляти ним цілий тиждень поспіль.",
+      "uk31": "Футбольний матч закінчився пізно, і на вулицях було повно вболівальників.",
+      "uk32": "Мама попросила купити молоко, але я повернувся додому з морозивом і сиром."
+    },
+    "ru": {
+      "ru01": "Утром автобус опять опоздал, поэтому мы пошли в школу пешком и болтали.",
+      "ru02": "Мой младший брат очень хочет собаку, но наша квартира слишком маленькая.",
+      "ru03": "Мы долго смотрели фильм и совсем забыли про домашнее задание на завтра.",
+      "ru04": "После дождя на улице пахло мокрой травой, свежим хлебом и горячим кофе.",
+      "ru05": "Я забыл телефон в метро, но добрый человек отдал его мне на выходе.",
+      "ru06": "Наша команда тренировалась каждый вечер, и тренер наконец улыбнулся.",
+      "ru07": "Учитель обещал простой тест, но последний вопрос занял у меня полчаса.",
+      "ru08": "Давай встретимся у старого кинотеатра в шесть и решим, где поужинать.",
+      "ru09": "Новая игра выглядит отлично, но мой ноутбук сильно греется через час.",
+      "ru10": "Бабушка прислала нам коробку яблок из сада и длинное письмо от руки.",
+      "ru11": "Каждое лето мы ездим на озеро, купаемся до темноты и жарим картошку.",
+      "ru12": "В прошлом году я учился играть на гитаре, но быстро устал от уроков.",
+      "ru13": "В библиотеке утром очень тихо, поэтому я читаю там перед занятиями.",
+      "ru14": "Мой друг собирает кубик меньше чем за минуту и даже не смотрит на него.",
+      "ru15": "Мы опоздали на последний поезд и долго ждали такси на холодном ветру.",
+      "ru16": "Пришли мне, пожалуйста, фотографии с праздника, хочу распечатать пару.",
+      "ru17": "Кот всегда спит на клавиатуре, когда мне нужно срочно написать письмо.",
+      "ru18": "Если завтра будет хорошая погода, мы поедем кататься на велосипедах.",
+      "ru19": "Никто в классе не знал ответа, поэтому учитель дал нам время до пятницы.",
+      "ru20": "Я приготовил блины на завтрак, но половина прилипла к старой сковороде.",
+      "ru21": "Концерт был таким громким, что у меня звенело в ушах до самого дома.",
+      "ru22": "Сосед играет на пианино каждый вечер, и честно говоря, звучит красиво.",
+      "ru23": "Я всегда забываю зонтик именно в те дни, когда начинается сильный дождь.",
+      "ru24": "Мы собрали маленького робота для школьной выставки, и он почти работал.",
+      "ru25": "Сестра покрасила стены в своей комнате в яркий цвет и уже жалеет об этом.",
+      "ru26": "В магазине рядом с домом всегда свежий хлеб, сладкие булочки и хороший чай.",
+      "ru27": "Прошлой зимой было так много снега, что школу закрыли на целых три дня.",
+      "ru28": "Он репетировал речь перед зеркалом, пока не выучил каждое слово наизусть.",
+      "ru29": "Когда отключили свет, мы рассказывали страшные истории и пили горячий чай.",
+      "ru30": "Однажды я хочу поехать в большой город и гулять по нему целую неделю.",
+      "ru31": "Футбольный матч закончился поздно, и на улицах было много болельщиков.",
+      "ru32": "Мама попросила купить молоко, но я вернулся домой с мороженым и сыром."
+    }
+  }/* PHRASES:END */;
+  var SP = { id: "", text: "", d: newDraft(), errs: 0, state: "idle", recent: [], tick: 0, res: null, lastRank: 0 };
+  var spInput = $("sprintInput");
+  // ё = е and the apostrophe family are the same key for this comparison.
+  function spNorm(str){ return String(str).replace(/ё/g, "е").replace(/Ё/g, "Е").replace(/[’ʼ‘`]/g, "'"); }
+  function phraseText(id){
+    var pool = PHRASES[String(id).slice(0, 2)];
+    return (pool && Object.prototype.hasOwnProperty.call(pool, id)) ? pool[id] : "";
+  }
+  // A random phrase of the interface language, not one of the last dozen.
+  function spPick(){
+    var pool = PHRASES[LANG] || PHRASES.en, ids = Object.keys(pool), fresh = [], i;
+    for (i=0;i<ids.length;i++){ if (SP.recent.indexOf(ids[i]) < 0) fresh.push(ids[i]); }
+    if (!fresh.length) fresh = ids;
+    var id = fresh[Math.floor(Math.random() * fresh.length)];
+    SP.recent.push(id);
+    if (SP.recent.length > 12) SP.recent.shift();
+    return id;
+  }
+  // This device's best sprint (wtf_sprint_best_local): everything the server
+  // needs to accept it again, so a rename or a late resend can repeat it.
+  function spBest(){
+    var o = null;
+    try { o = JSON.parse(lbStore("wtf_sprint_best_local") || "null"); } catch(e){}
+    if (!o || typeof o !== "object" || !phraseText(o.phraseId)) return null;
+    var cpm = Math.round(+o.cpm), ms = Math.round(+o.ms), keys = Math.round(+o.keys), corr = Math.round(+o.corr);
+    if (!(cpm >= 10 && cpm <= CPM_CAP) || !(ms > 0) || !(keys > 0) || !(corr >= 0)) return null;
+    return { phraseId: o.phraseId, ms: ms, keys: keys, corr: corr, cpm: cpm, acc: Math.round(+o.acc) || 0 };
+  }
+  function enterSprint(){
+    S.mode = "sprint";
+    showScreen("sprint");
+    spNew();
+  }
+  function spStop(){
+    clearInterval(SP.tick); SP.tick = 0;
+    spInput.blur();
+    spInput.disabled = true;
+  }
+  function spNew(){
+    clearInterval(SP.tick); SP.tick = 0;
+    SP.id = spPick(); SP.text = phraseText(SP.id);
+    SP.d = newDraft(); SP.errs = 0; SP.state = "ready"; SP.res = null;
+    spInput.disabled = false;
+    spInput.value = "";
+    spInput.maxLength = SP.text.length + 10;
+    $("sprintPlay").classList.remove("hidden");
+    $("sprintResult").classList.add("hidden");
+    $("sprintNote").textContent = "";
+    $("sprintPhraseSr").textContent = t("spPhraseLab") + SP.text;
+    $("sprintPhrase").scrollTop = 0;
+    spRender(); spRenderStatus();
+    focusEl(spInput);   // synchronously, inside the tap: the phone keyboard opens
+  }
+  function exitSprint(){
+    spStop();
+    SP.state = "idle";
+    S.mode = null;
+    showScreen("start");
+    renderBest(); renderLB();
+    focusEl($("sprintBtn"));
+  }
+  // Length of the correctly typed beginning of the phrase.
+  function spGood(v){
+    var i = 0, n = Math.min(v.length, SP.text.length);
+    while (i < n && spNorm(v.charAt(i)) === spNorm(SP.text.charAt(i))) i++;
+    return i;
+  }
+  // The phrase, character by character: typed right (lime), typed wrong
+  // (red, underlined), the caret position, then what is left to type.
+  function spRender(){
+    var box = $("sprintPhrase"), v = spInput.value, tx = SP.text;
+    var frag = document.createDocumentFragment(), word = null, cur = null;
+    var n = Math.max(tx.length, v.length);
+    for (var i=0;i<n;i++){
+      var ch = i < tx.length ? tx.charAt(i) : v.charAt(i), cls = "sp-c";
+      if (i < v.length) cls += (i < tx.length && spNorm(v.charAt(i)) === spNorm(ch)) ? " ok" : " bad";
+      if (i >= tx.length) cls += " extra";
+      if (i === v.length) cls += " cur";
+      var c = el("span", cls, ch);
+      if (i === v.length) cur = c;
+      if (ch === " "){ word = null; frag.appendChild(c); }
+      else { if (!word){ word = el("span", "sp-w"); frag.appendChild(word); } word.appendChild(c); }
+    }
+    box.textContent = "";
+    box.appendChild(frag);
+    // Keep the caret line visible when the card is squeezed by the keyboard.
+    if (cur && box.scrollHeight > box.clientHeight){
+      var top = cur.offsetTop, bottom = top + cur.offsetHeight;
+      if (top < box.scrollTop) box.scrollTop = Math.max(0, top - 8);
+      else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight + 8;
+    }
+  }
+  function spRenderStatus(){
+    var tm = $("sprintTimer");
+    tm.textContent = "";
+    if (SP.state === "run" && SP.d.startAt) tm.appendChild(el("b", null, fmtSec(performance.now() - SP.d.startAt)));
+    else tm.textContent = t("spIdle");
+    $("sprintProg").textContent = spGood(spInput.value) + "/" + SP.text.length;
+    var note = (SP.state === "run" && SP.d.bulkChars > 0) ? t("spAutoWarn") : "";
+    if ($("sprintNote").textContent !== note) $("sprintNote").textContent = note;
+  }
+  attachMeter(spInput, function(){ return (SP.state === "ready" || SP.state === "run") ? SP.d : null; }, {
+    input: function(e, kind, delta){
+      if (SP.state !== "ready" && SP.state !== "run") return;
+      var d = SP.d, v = spInput.value, i;
+      // Errors: every typed character that did not match its place.
+      if (kind === "key"){
+        var end = typeof spInput.selectionStart === "number" ? spInput.selectionStart : v.length;
+        for (i = Math.max(0, end - delta); i < end; i++){
+          if (i >= SP.text.length || spNorm(v.charAt(i)) !== spNorm(SP.text.charAt(i))) SP.errs++;
+        }
+      }
+      if (d.startAt && SP.state === "ready"){ SP.state = "run"; SP.tick = setInterval(spRenderStatus, 100); }
+      if (d.pasted) return spVoid("paste");
+      if (d.untrusted) return spVoid("script");
+      if (d.bigBulk) return spVoid("auto");
+      spRender(); spRenderStatus();
+      if (spNorm(v) === spNorm(SP.text)) spFinish();
+    },
+    keydown: function(e){ if (e.key === "Enter") e.preventDefault(); }   // no Enter: the finish is automatic
+  });
+  function spVoid(why){
+    spStop();
+    SP.state = "void";
+    SP.res = { void: why };
+    spShowResult(true);
+  }
+  function spFinish(){
+    var d = SP.d, len = SP.text.length;
+    var end = d.keys.length ? d.keys[d.keys.length - 1] : performance.now();
+    var ms = Math.round(end - d.startAt);
+    // Fewer counted presses than characters = part of the phrase came from
+    // autocorrect / suggestions; the server would refuse it as well.
+    if (draftBulky(d) || d.keyChars < len) return spVoid("auto");
+    if (draftRobotic(d)) return spVoid("robot");
+    var cpm = ms > 0 ? Math.round((len - 1) / (ms / 60000)) : Infinity;
+    if (cpm > CPM_CAP) return spVoid("fast");
+    spStop();
+    var keys = d.keyChars, corr = Math.min(d.corr, keys);
+    var best = spBest();
+    var res = { phraseId: SP.id, ms: ms, keys: keys, corr: corr, cpm: cpm, acc: Math.round(100 * len / keys),
+                errs: SP.errs, len: len, slow: cpm < 10, pb: false, server: "", rank: 0, best: best };
+    if (!res.slow && (!best || cpm > best.cpm)){
+      res.pb = true;
+      lbStore("wtf_sprint_best_local", JSON.stringify({ phraseId: res.phraseId, ms: ms, keys: keys, corr: corr, cpm: cpm, acc: res.acc }));
+      res.best = spBest();
+    }
+    SP.state = "done"; SP.res = res;
+    if (res.pb){
+      var f = lbFlush();
+      res.server = (f === "posted" || f === "busy") ? "wait" : "local";
+    }
+    spShowResult(true);
+    renderBest();
+  }
+  // Server answer for a submitted best: rank in the table, or "saved locally".
+  function spServer(b, st, d){
+    if (d && d.rank) SP.lastRank = d.rank;
+    var r = SP.res;
+    if (!r || r.void || r.phraseId !== b.phraseId || r.ms !== b.ms || r.cpm !== b.cpm) return;
+    r.server = st;
+    if (d && d.rank) r.rank = d.rank;
+    if (SP.state === "done") spShowResult(false);
+  }
+  // Where this device's best stands in the loaded table (by nick and speed).
+  function spKnownRank(best){
+    if (SP.lastRank) return SP.lastRank;
+    var nk = lbNick(), list = (LB && LB.scores) || [];
+    for (var i=0;i<list.length;i++){ if (list[i].nick === nk && list[i].cpm === best.cpm) return i + 1; }
+    return 0;
+  }
+  function spShowResult(first){
+    var r = SP.res;
+    if (!r) return;
+    var box = $("sprintResult");
+    $("sprintPlay").classList.add("hidden");
+    box.classList.remove("hidden");
+    box.classList.toggle("annul", !!r.void);
+    var head = $("spResHead");
+    head.textContent = "";
+    head.appendChild(icon(r.void ? "alert" : (r.pb ? "trophy" : "flag")));
+    head.appendChild(el("span", null, t(r.void ? "spVoidTitle" : (r.pb ? "spPbTitle" : "spDoneTitle"))));
+    var line = $("spResLine"), sub = $("spResSub"), lt = "", st = "";
+    line.classList.toggle("pb", !!r.pb);
+    if (r.void){
+      lt = t("spWhy_" + r.void);
+      st = t("spVoidSub");
+    } else {
+      $("spResCpm").textContent = r.cpm;
+      $("spResUnit").textContent = t("cpmUnit").trim();
+      $("spResWpm").textContent = Math.round(r.cpm / 5);
+      $("spResAcc").textContent = r.acc + "%";
+      $("spResTime").textContent = fmtSec(r.ms);
+      $("spResErr").textContent = r.errs;
+      $("spResCorr").textContent = r.corr;
+      $("spResLen").textContent = r.len;
+      if (r.slow) lt = t("spSlow");
+      else if (r.pb){
+        lt = r.server === "wait" ? t("spSaving") :
+             r.server === "ok" ? (r.rank ? t("spRank").replace("{n}", r.rank) : t("spSaved")) : t("spLocal");
+      } else if (r.best){
+        lt = t("spBest").replace("{n}", r.best.cpm + t("cpmUnit"));
+        var rk = spKnownRank(r.best);
+        if (rk) lt += " · " + t("spRank").replace("{n}", rk);
+      }
+    }
+    line.textContent = lt;
+    sub.textContent = st;
+    if (first) focusEl($("sprintAgain"));
+  }
+  $("sprintBtn").addEventListener("click", function(){ ensureNick(enterSprint); });
+  $("sprintBack").addEventListener("click", exitSprint);
+  $("sprintHome").addEventListener("click", exitSprint);
+  $("sprintAgain").addEventListener("click", spNew);
+  $("sprintSkip").addEventListener("click", spNew);
+  // A tap on the phrase card puts the focus back into the field.
+  $("sprintPhrase").addEventListener("click", function(){ if (!spInput.disabled) focusEl(spInput); });
+
   /* ---------------- Language switching ---------------- */
   function setLang(lang, persist){
     if (!STR[lang]) lang = "ru";
@@ -2799,7 +3294,25 @@
     setText("heroText", t("heroText"));
     setText("tagline", t("tagline"));
     setText("slogan", t("slogan"));
-    setText("soloBtnLabel", t("soloBtn"));
+    setText("sprintBtnLabel", t("sprintBtn"));
+    setText("sprintBtnSub", t("sprintBtnSub"));
+    setText("soloTitle", t("soloTitle"));
+    setText("soloSub", t("soloSub"));
+    setText("sprintTitle", t("sprintTitle"));
+    setAttr("sprintBack", "aria-label", t("backBtn"));
+    setAttr("sprintSkip", "aria-label", t("sprintSkip"));
+    setAttr("sprintSkip", "title", t("sprintSkip"));
+    setAttr("sprintInput", "placeholder", t("spPh"));
+    setAttr("sprintInput", "aria-label", t("spInputAria"));
+    ["spLabWpm", "spLabAcc", "spLabTime", "spLabErr", "spLabCorr", "spLabLen"].forEach(function(k){ setText(k, t(k)); });
+    setText("sprintAgainLabel", t("spAgain"));
+    setText("sprintHint", t("spHint"));
+    setText("sprintHomeLabel", t("homeLabel"));
+    if (typeof SP !== "undefined" && SP && SP.text){
+      setText("sprintPhraseSr", t("spPhraseLab") + SP.text);
+      if (SP.state === "ready" || SP.state === "run") spRenderStatus();
+      else if (SP.res) spShowResult(false);
+    }
     setText("soloLabel", t("soloLabel"));
     setAttr("backBtn", "aria-label", t("backBtn"));
     setText("createTitle", t("createTitle"));
@@ -2902,12 +3415,13 @@
   })();
 
   /* ---------------- Global leaderboard (/api/scores) ----------------
-     The records table lives on the Vercel deployment: GET /api/scores
-     returns { scores: [{nick, cpm, platform, date}], ... } and a new
-     personal best is POSTed back with the device token. On a static
-     copy without the API the panel shows an honest "unavailable" note
-     and the game itself never breaks. Pair-battle stats are read from
-     the same response when the API provides them (stats / pairs). */
+     The records table lives on the Vercel deployment and holds sprint
+     results only: GET /api/scores returns { scores: [{nick, cpm, platform,
+     date, acc}], ... } and a new sprint personal best is POSTed back with
+     the device token. On a static copy without the API the panel shows an
+     honest "unavailable" note and the game itself never breaks (the sprint
+     best is kept on the device). Pair-battle stats are read from the same
+     response when the API provides them (stats / pairs). */
   var LB = { scores: null, failed: false, stats: null, pairs: null };
   function lbStore(k, v){
     try {
@@ -2943,44 +3457,61 @@
   }
   function lbNick(){ return (lbStore("wtf_nick") || "").trim(); }
   function lbNum(k){ var v = Number(lbStore(k) || 0); return (isFinite(v) && v > 0 && v <= CPM_CAP) ? Math.round(v) : 0; }
-  var lbBestSent = lbNum("wtf_best_sent");
+  var lbBestSent = lbNum("wtf_sprint_best_sent");
   var lbInflight = 0, lbNextTry = 0, lbBackoff = 0;
-  // wtf_best_local only ever holds counted messages (15+ characters, under
-  // the cap); wtf_best_sent is what the server has confirmed. The personal
-  // best counts as "sent" only after an OK (404 locally, 503, 400/415 leave
-  // it unsent). Whatever is still unsent goes again on page load, on the
-  // "online" event and after every message — at most once per 30 s after a
-  // failure, with the wait doubling up to 10 min, so a broken API is not
-  // flooded.
-  function lbPost(cpm){
-    lbInflight = cpm;
+  // wtf_sprint_best_local holds this device's best sprint (phraseId, ms,
+  // keys, corr — what the server needs to accept it); wtf_sprint_best_sent is
+  // the speed the server has confirmed. A best counts as "sent" only after an
+  // OK (404 locally, 503 and network errors leave it unsent; 400/415 mean the
+  // server will never take it, so it is settled without retries). Whatever is
+  // still unsent goes again on page load, on the "online" event and after
+  // every new best — at most once per 30 s after a failure, with the wait
+  // doubling up to 10 min, so a broken API is not flooded.
+  // (wtf_best_local / wtf_best_sent are the old chat records: the chat best is
+  // still kept locally for the "your record" card, never submitted.)
+  function lbMarkSent(cpm){
+    if (cpm > lbBestSent){ lbBestSent = cpm; lbStore("wtf_sprint_best_sent", String(cpm)); }
+  }
+  function lbPost(b){
+    lbInflight = b.cpm;
     fetch("/api/scores", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nick: lbNick(), token: lbToken(), cpm: cpm, platform: platformText(MY_PLATFORM) }) })
+      body: JSON.stringify({ type: "sprint", nick: lbNick(), token: lbToken(), phraseId: b.phraseId,
+        ms: b.ms, keys: b.keys, corr: b.corr, platform: platformText(MY_PLATFORM) }) })
       .then(function(r){
+        if (r.status === 400 || r.status === 415){ lbMarkSent(b.cpm); spServer(b, "local", null); return; }
         if (!r.ok) throw new Error(r.status);
-        if (cpm > lbBestSent){ lbBestSent = cpm; lbStore("wtf_best_sent", String(cpm)); }
+        lbMarkSent(b.cpm);
         lbBackoff = 0; lbNextTry = 0;
         return r.json().catch(function(){ return null; });
       })
-      .then(function(d){ if (d) lbAccept(d); renderBest(); })
-      .catch(function(){
+      .then(function(d){
+        if (d === undefined) return;
+        if (d){ lbAccept(d); }
+        spServer(b, "ok", d);
+        renderBest();
+      }, function(){
         lbBackoff = lbBackoff ? Math.min(lbBackoff * 2, 600000) : 30000;
         lbNextTry = Date.now() + lbBackoff;
+        spServer(b, "local", null);
       })
-      .then(function(){ lbInflight = 0; lbFlush(); });   // a better record made meanwhile
+      .then(function(){ lbInflight = 0; lbFlush(); });   // a better result made meanwhile
   }
+  // "posted" | "busy" (another POST in flight; it flushes again when done) | "skip"
   function lbFlush(){
-    if (!lbNick() || lbInflight || typeof fetch === "undefined") return;
-    var local = lbNum("wtf_best_local");
-    if (local <= lbBestSent || Date.now() < lbNextTry) return;
-    lbPost(local);
+    if (!lbNick() || typeof fetch === "undefined") return "skip";
+    var b = spBest();
+    if (!b || b.cpm <= lbBestSent) return "skip";
+    if (lbInflight) return "busy";
+    if (Date.now() < lbNextTry) return "skip";
+    lbPost(b);
+    return "posted";
   }
   function lbRenameResubmit(){
-    // Nickname changed: re-send the best of this device (sent or still
+    // Nickname changed: re-send the best sprint of this device (sent or still
     // pending) under the new nick but with the SAME device token — the
-    // server updates this device's one record instead of adding a duplicate.
+    // server renames this device's one row instead of adding a duplicate.
     // Pair-battle results are reported under the same nick + token pair.
-    var b = Math.max(lbNum("wtf_best_local"), lbBestSent);
+    var b = spBest();
     if (!b || typeof fetch === "undefined") return;
     lbPost(b);
   }
@@ -3057,7 +3588,9 @@
         var cv = (typeof sc.cpm === "number" || (typeof sc.cpm === "string" && sc.cpm.trim() !== "")) ? Number(sc.cpm) : NaN;
         if (!isFinite(cv) || cv <= 0) continue;
         var nk = (typeof sc.nick === "string" || typeof sc.nick === "number") ? String(sc.nick).trim().slice(0, 24) : "";
-        rows.push({ nick: nk || "?", cpm: Math.round(cv), platform: typeof sc.platform === "string" ? sc.platform : "", date: sc.date });
+        var ac = Number(sc.acc);
+        rows.push({ nick: nk || "?", cpm: Math.round(cv), platform: typeof sc.platform === "string" ? sc.platform : "", date: sc.date,
+                    acc: (isFinite(ac) && ac > 0 && ac <= 100) ? Math.round(ac) : null });
       }
       LB.scores = rows;
     }
@@ -3121,7 +3654,7 @@
     if (top){
       var pl = el("div", "t10-plat");
       pl.appendChild(icon(platIconName(k)));
-      pl.appendChild(el("span", null, k === "unknown" ? t("platUnknown") : t("plat_" + k)));
+      pl.appendChild(el("span", null, (k === "unknown" ? t("platUnknown") : t("plat_" + k)) + (s.acc ? " · " + s.acc + "%" : "")));
       who.appendChild(pl);
     }
     row.appendChild(who);
@@ -3204,15 +3737,18 @@
       $("lbLeaderCell").removeAttribute("title");
     }
   }
-  // Desktop "your best" card: the best counted message on this device.
+  // Desktop "your record" card: this device's best sprint, plus its best
+  // chat message (local only) as a footnote.
   function renderBest(){
     if (typeof LB === "undefined") return;
     var bc = $("bestCard");
     if (!bc) return;
-    var b = Math.max(Number(lbStore("wtf_best_local")) || 0, lbBestSent || 0);
+    var b = spBest(), chat = lbNum("wtf_best_local"), sub = [];
     bc.classList.toggle("none", !b);
-    $("bestVal").textContent = b ? t("bestLabel").replace("{n}", b + t("cpmUnit")) : t("bestNone");
-    $("bestSub").textContent = b ? t("bestSub") : "";
+    $("bestVal").textContent = b ? t("bestLabel").replace("{n}", b.cpm + t("cpmUnit")) : t("bestNone");
+    if (b) sub.push(t("bestSub") + (b.acc ? " · " + t("spAccShort") + " " + b.acc + "%" : ""));
+    if (chat) sub.push(t("bestChat").replace("{n}", chat + t("cpmUnit")));
+    $("bestSub").textContent = sub.join(" · ");
   }
   function loadLB(){
     if (typeof fetch === "undefined"){ LB.failed = true; renderLB(); return; }
@@ -3229,11 +3765,12 @@
     var open = $("lbPanel").classList.toggle("open");
     this.setAttribute("aria-expanded", open ? "true" : "false");
   });
+  if (lbNick()) lbToken();     // a malformed saved token is replaced right away
   renderNickStatus();
   renderLB();
   renderBest();
   loadLB();
-  setTimeout(lbFlush, 1500);   // a record that never reached the server
+  setTimeout(lbFlush, 1500);   // a sprint best that never reached the server
   /* ---------------- Deep link: ?room=CODE or #CODE ---------------- */
   (function initFromURL(){
     var code = "";
