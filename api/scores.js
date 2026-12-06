@@ -39,7 +39,10 @@ import { put, list } from "@vercel/blob";
 import { createHash } from "node:crypto";
 import { PHRASE_TEXT } from "./phrases.js";
 
-const BLOB_NAME = "leaderboard.json";
+// Preview deployments share the Blob store with production, so they keep
+// their own file: testing a branch never touches the live leaderboard.
+const BLOB_NAME =
+  process.env.VERCEL_ENV === "preview" ? "leaderboard-preview.json" : "leaderboard.json";
 const MAX_ENTRIES = 200;
 const MAX_SEEN = 500; // remembered battle ids, for duplicate protection
 const MAX_CPM = 1500; // pair battles (free chat): above this is not human typing
