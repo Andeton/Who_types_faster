@@ -460,7 +460,11 @@ export default async function handler(req, res) {
       return res.status(200).json(publicView(board));
     }
     if (req.method === "POST") {
-      const wait = rateLimited(clientIp(req));
+      const ip = clientIp(req);
+      const wait = rateLimited(ip);
+      const used = (rlHits.get(ip) || []).length;
+      res.setHeader("X-RateLimit-Limit", String(RL_MAX_POSTS));
+      res.setHeader("X-RateLimit-Remaining", ip === "unknown" ? "-1" : String(Math.max(0, RL_MAX_POSTS - used)));
       if (wait) {
         res.setHeader("Retry-After", String(wait));
         return res.status(429).json({ error: "rate_limited" });
