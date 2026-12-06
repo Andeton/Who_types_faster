@@ -231,10 +231,12 @@
       .lb-stat-lab .ic{ display:inline-block; width:14px; height:14px; margin-right:3px; vertical-align:-2px; color:var(--me); }
       #lbPlayersCell .lb-stat-lab .ic{ color:var(--opp); }
       .lb-stat > b{ max-width:100%; font:700 20px/1.1 "Unbounded",sans-serif; color:var(--me); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .lb-leader{ display:flex; align-items:baseline; justify-content:center; gap:5px; max-width:100%; min-width:0; line-height:1.1; }
+      .lb-leader{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:2px 5px; max-width:100%; min-width:0; line-height:1.1; }
+      #lbLeaderVal{ max-width:100%; }
       #lbLeaderVal{ min-width:0; font:800 14px "Manrope",sans-serif; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       #lbLeaderWins{ flex:0 0 auto; font:700 18px "Unbounded",sans-serif; color:var(--opp); }
       #lbLeaderWins:empty{ display:none; }
+      #lbLeaderWins small{ margin-left:3px; font:700 11px "Manrope",sans-serif; color:var(--muted); }
 
       .my-nick{ display:flex; justify-content:center; }
       .my-nick.no-nick{ display:none; }
@@ -278,6 +280,13 @@
       .mode-pill{ display:none; }
       .join-row{ display:flex; gap:8px; margin-top:auto; }
       #joinCode{ flex:1; min-width:0; height:48px; min-height:48px; padding:8px 4px; }
+      /* Narrow phones: all 6 code characters must fit the field. */
+      @media (max-width:374px){ input.code-in#joinCode{ font-size:15px; letter-spacing:.02em; padding:8px 2px; } }
+      @media (max-width:359px){
+        .join-row{ flex-wrap:wrap; }
+        .join-row input.code-in#joinCode{ flex:1 1 100%; letter-spacing:.08em; }
+        .join-row #joinBtn{ flex:1 1 100%; width:auto; }
+      }
       #joinBtn{
         flex:0 0 48px; width:48px; height:48px; border:none; border-radius:12px; background:var(--me); color:var(--me-ink);
         display:flex; align-items:center; justify-content:center;
@@ -497,7 +506,12 @@
         .sc-main{ position:relative; }
         .badge-leader{ position:absolute; top:-8px; left:26px; z-index:1; padding:2px; border-radius:50%; background:var(--panel); }
         .scorecard.opp .badge-leader{ left:auto; right:26px; }
-        body.kb .badge-leader{ top:-7px; left:18px; } body.kb .scorecard.opp .badge-leader{ left:auto; right:18px; }
+        /* Compact strip (keyboard / low height): the small avatar's corner is
+           where the nick starts, so the crown sits on top of the avatar. */
+        body.kb .badge-leader{ top:-13px; left:5px; } body.kb .scorecard.opp .badge-leader{ left:auto; right:5px; }
+      }
+      @media (max-width:899px) and (max-height:500px){
+        .badge-leader{ top:-13px; left:4px; } .scorecard.opp .badge-leader{ left:auto; right:4px; }
       }
       .sc-typing{ display:none; align-items:center; justify-content:flex-end; gap:3px; margin-top:3px; font:700 12px "Manrope",sans-serif; color:var(--opp); }
       .sc-typing i{ width:4px; height:4px; border-radius:50%; background:currentColor; animation:dot 1s infinite; }
@@ -588,6 +602,7 @@
       }
       #sendBtn.idle{ background:var(--panel2); color:var(--muted); box-shadow:none; }
       #sendBtn svg{ width:24px; height:24px; }
+      #sendBtn:focus-visible, #sendBtn.idle:focus-visible, #joinBtn:focus-visible{ outline:none; box-shadow:var(--focus), 0 0 0 5px rgba(198,245,46,.18); }
 
       /* Keyboard open: everything secondary folds, the chat keeps the space. */
       body.kb .topbar{ height:calc(44px + env(safe-area-inset-top)); }
@@ -827,6 +842,7 @@
         <ol class="howto-list" id="howtoList">
           <li id="howto1"></li><li id="howto2"></li><li id="howto3"></li>
           <li id="howto4"></li><li id="howto5"></li><li id="howto6"></li>
+          <li id="howto7"></li><li id="howto8"></li>
         </ol>
       </details>
     </main>
@@ -1038,7 +1054,9 @@
       howto1: "Время сообщения считается от первой набранной буквы до нажатия «Отправить». Скорость сообщения — его длина, делённая на это время.",
       howto2: "Наверху — не бегущая шкала, а максимум каждого: скорость его лучшего сообщения за игру. Нажми на полосу игроков — увидишь последнее сообщение, среднюю, символы и число сообщений.",
       howto3: "У каждого игрока подписана платформа, с которой он печатает: устройство, система и браузер.",
-      howto4: "Вставленный текст (paste) в скорость не идёт и помечается в чате — читерить не выйдет. Нереально быстрые сообщения (больше 1500 симв/мин) тоже не засчитываются.",
+      howto4: "Вставленный текст в скорость не идёт и помечается в чате — читерить не выйдет.",
+      howto7: "Засчитывается только набор по буквам: диктовка, подсказки клавиатуры, свайп и автоввод помечаются «автоввод · вне зачёта».",
+      howto8: "В рекорд и таблицу лидеров идут сообщения от 15 символов; короче — скорость видна, но максимум не меняется. Больше 1500 симв/мин — нереально, такое сообщение не засчитывается.",
       howto5: "Проверяются слова: сообщение из случайных букв («абракадабра» от тапов по одной клавише) в рекорд и статистику не идёт и помечается в чате. Засчитываются только сообщения из настоящих слов.",
       howto6: "Под каждым сообщением — скорость, слова в минуту и ритм. Нажми на сообщение — увидишь детали замера: время, средний интервал между нажатиями, самый быстрый рывок, исправления (⌫) и точность, график скорости и платформу.",
       exWpm: "слов/мин", exInt: "инт.", exMs: "мс", exBurst: "рывок", exRhythm: "ритм", exAcc: "точн.",
@@ -1079,7 +1097,7 @@
       errNetwork: "Сервер PeerJS сейчас недоступен — соединение не установилось. Проверь интернет и попробуй через минуту.",
       errIncompat: "Этот браузер не поддерживает WebRTC. Открой страницу в современном Chrome, Safari или Firefox.",
       connectedToast: "Соединение установлено!",
-      inGame: " в игре", oppDisconnected: "Соперник отключился",
+      inGame: " в игре", oppDisconnected: "Соперник отключился", newBattle: "Новый батл — счёт с нуля",
       oppResetToast: "Соперник сбросил счёт", resetDoneToast: "Счёт сброшен у обоих",
       pasteNote: "Вставленный текст в скорость не засчитывается и будет помечен в чате.",
       copyOk: "Код комнаты скопирован", copyFail: "Не вышло скопировать — скопируй вручную",
@@ -1115,7 +1133,9 @@
       howto1: "A message is timed from the first letter you type until you tap Send. Its speed is its length divided by that time.",
       howto2: "At the top there is no running bar — just each player's maximum: the speed of their best message of the game. Tap the player strip to see the last message, the average, characters and message count.",
       howto3: "Each player is labeled with the platform they type from: device, system and browser.",
-      howto4: "Pasted text does not count toward speed and is marked in the chat — no cheating. Unrealistically fast messages (over 1500 chars/min) don't count either.",
+      howto4: "Pasted text does not count toward speed and is marked in the chat — no cheating.",
+      howto7: "Only letter-by-letter typing counts: dictation, keyboard suggestions, swipe and auto-typing are marked “auto input · doesn't count”.",
+      howto8: "Records and the leaderboard take messages of 15+ characters; shorter ones show their speed but don't change the maximum. Over 1500 chars/min is unrealistic — such a message is not counted.",
       howto5: "Words are checked: a message of random letters (gibberish from mashing keys) doesn't count toward the record or stats and is marked in the chat. Only messages made of real words count.",
       howto6: "Every message shows its speed, words per minute and rhythm. Tap a message to see the details: time, average interval between keystrokes, the fastest burst, corrections (⌫) and accuracy, a speed sparkline and the platform.",
       exWpm: "wpm", exInt: "int.", exMs: "ms", exBurst: "burst", exRhythm: "rhythm", exAcc: "acc.",
@@ -1156,7 +1176,7 @@
       errNetwork: "The PeerJS server is unavailable right now — the connection was not established. Check your internet and try again in a minute.",
       errIncompat: "This browser does not support WebRTC. Open the page in a modern Chrome, Safari or Firefox.",
       connectedToast: "Connected!",
-      inGame: " joined the game", oppDisconnected: "The opponent disconnected",
+      inGame: " joined the game", oppDisconnected: "The opponent disconnected", newBattle: "New battle — scores start from zero",
       oppResetToast: "The opponent reset the score", resetDoneToast: "Score reset for both",
       pasteNote: "Pasted text does not count toward speed and will be marked in the chat.",
       copyOk: "Room code copied", copyFail: "Copying failed — copy it manually",
@@ -1192,7 +1212,9 @@
       howto1: "Час повідомлення рахується від першої набраної літери до натискання «Надіслати». Швидкість повідомлення — його довжина, поділена на цей час.",
       howto2: "Зверху — не бігуча шкала, а максимум кожного: швидкість його найкращого повідомлення за гру. Натисни на смугу гравців — побачиш останнє повідомлення, середню, символи та кількість повідомлень.",
       howto3: "У кожного гравця підписана платформа, з якої він друкує: пристрій, система і браузер.",
-      howto4: "Вставлений текст (paste) у швидкість не йде і позначається в чаті — читерити не вийде. Нереально швидкі повідомлення (понад 1500 симв/хв) теж не зараховуються.",
+      howto4: "Вставлений текст у швидкість не йде і позначається в чаті — читерити не вийде.",
+      howto7: "Зараховується лише набір по літерах: диктування, підказки клавіатури, свайп і автовведення позначаються «автовведення · поза заліком».",
+      howto8: "У рекорд і таблицю лідерів ідуть повідомлення від 15 символів; коротші показують швидкість, але максимум не змінюють. Понад 1500 симв/хв — нереально, таке повідомлення не зараховується.",
       howto5: "Перевіряються слова: повідомлення з випадкових літер («абракадабра» від тапів по одній клавіші) у рекорд і статистику не йде і позначається в чаті. Зараховуються лише повідомлення зі справжніх слів.",
       howto6: "Під кожним повідомленням — швидкість, слова за хвилину і ритм. Натисни на повідомлення — побачиш деталі заміру: час, середній інтервал між натисканнями, найшвидший ривок, виправлення (⌫) і точність, графік швидкості та платформу.",
       exWpm: "слів/хв", exInt: "інт.", exMs: "мс", exBurst: "ривок", exRhythm: "ритм", exAcc: "точн.",
@@ -1233,7 +1255,7 @@
       errNetwork: "Сервер PeerJS зараз недоступний — зʼєднання не встановилося. Перевір інтернет і спробуй за хвилину.",
       errIncompat: "Цей браузер не підтримує WebRTC. Відкрий сторінку в сучасному Chrome, Safari або Firefox.",
       connectedToast: "Зʼєднання встановлено!",
-      inGame: " у грі", oppDisconnected: "Суперник відключився",
+      inGame: " у грі", oppDisconnected: "Суперник відключився", newBattle: "Новий батл — рахунок з нуля",
       oppResetToast: "Суперник скинув рахунок", resetDoneToast: "Рахунок скинуто в обох",
       pasteNote: "Вставлений текст у швидкість не зараховується і буде позначений у чаті.",
       copyOk: "Код кімнати скопійовано", copyFail: "Не вийшло скопіювати — скопіюй вручну",
@@ -1316,7 +1338,7 @@
     myName: "", oppName: "",
     code: "",
     me: freshStats(),
-    opp: { name:"", max:0, last:0, lastSec:0, avg:0, total:0, msgs:0, typing:false, typingAt:0, platform:"", avgInt:0, burst:0, rhythm:0, acc:0, corr:0 },
+    opp: freshOpp(),
     // Current draft measurement: starts at the FIRST typed letter,
     // stops at send. Nothing is scored live. keys[] holds the timestamp
     // of every inserted character (for interval/burst/rhythm stats),
@@ -1324,11 +1346,12 @@
     // Times are performance.now() (monotonic). keyChars = letters that really
     // arrived one by one from the keyboard; bulkChars = text that landed in
     // chunks (dictation, suggestions, swipe, undo/redo, unknown input types).
-    draft: { startAt: 0, pasted: false, keys: [], corr: 0, ins: 0, kdDelTs: 0, prevLen: 0, keyChars: 0, bulkChars: 0, untrusted: false },
+    draft: { startAt: 0, pasted: false, keys: [], corr: 0, ins: 0, kdDelTs: 0, prevLen: 0, keyChars: 0, bulkChars: 0, bigBulk: false, untrusted: false },
     lastTypingSentAt: 0, lastTypingState: false,
     brokerTimer: null
   };
   function freshStats(){ return { total:0, timed:0, totalMs:0, msgs:0, max:0, last:0, lastSec:0, intSum:0, intCount:0, burst:0, rhythmSum:0, rhythmN:0, corr:0, ins:0 }; }
+  function freshOpp(){ return { name:"", max:0, last:0, lastSec:0, avg:0, total:0, msgs:0, typing:false, typingAt:0, platform:"", avgInt:0, burst:0, rhythm:0, acc:0, corr:0 }; }
 
   // Speed = timed characters / time. The clock starts AT the first letter,
   // so a message of N letters spans N-1 inter-key gaps: timed = N-1.
@@ -1362,6 +1385,7 @@
     S.draft.prevLen = 0;
     S.draft.keyChars = 0;
     S.draft.bulkChars = 0;
+    S.draft.bigBulk = false;
     S.draft.untrusted = false;
   }
   // Auto input: an untrusted (script) event, a draft that is more than 10 %
@@ -1754,8 +1778,18 @@
       try {
         var pc = conn.peerConnection;
         if (pc && pc.addEventListener){
+          var discTimer = 0;
           pc.addEventListener("connectionstatechange", function(){
-            if (S.conn === conn && (pc.connectionState === "failed" || pc.connectionState === "closed")) onConnLost();
+            if (S.conn !== conn) return;
+            var st = pc.connectionState;
+            clearTimeout(discTimer);
+            if (st === "failed" || st === "closed") onConnLost();
+            // "disconnected" that lasts 4 s is a gone peer (an older client
+            // closes without a bye and never pings); not for a peer that
+            // said it went to the background — it has the long grace period.
+            else if (st === "disconnected") discTimer = setTimeout(function(){
+              if (S.conn === conn && !S.peerAway && pc.connectionState !== "connected") onConnLost();
+            }, 4000);
           });
         }
       } catch(e){}
@@ -1798,21 +1832,42 @@
   /* Heartbeat: {type:"ping"} every 3 s (older clients ignore unknown types).
      Only once the peer has proven it pings too do we time it out after 10 s
      of silence — an older peer that never pings is never dropped this way.
-     A peer going to the background says so ({away:true}) and is not timed
-     out until it speaks again (background tabs throttle their timers). */
+     A peer going to the background says so ({away:true}); background tabs
+     throttle their timers, so it gets a longer grace period (45 s), never an
+     endless one. A closing tab says {type:"bye"} and closes the channel, so
+     the other side ends the battle at once (older peers see the close). */
+  var HB_TIMEOUT_MS = 10000, HB_AWAY_TIMEOUT_MS = 45000;
+  function dropConn(){
+    var c = S.conn;
+    onConnLost();
+    try { if (c) c.close(); } catch(e){}
+  }
   setInterval(function(){
     if (!S.connected || !S.conn) return;
     send({ type:"ping" });
-    if (S.peerPings && !S.peerAway && Date.now() - S.lastRxAt > 10000){
-      var c = S.conn;
-      onConnLost();
-      try { c.close(); } catch(e){}
-    }
+    var limit = S.peerAway ? HB_AWAY_TIMEOUT_MS : HB_TIMEOUT_MS;
+    if (S.peerPings && Date.now() - S.lastRxAt > limit) dropConn();
   }, 3000);
   document.addEventListener("visibilitychange", function(){
     if (!S.connected) return;
     send(document.hidden ? { type:"ping", away:true } : { type:"ping" });
   });
+  var byeSent = false;
+  function sayBye(){
+    if (byeSent) return;
+    byeSent = true;
+    if (S.conn && S.connected){
+      try { S.conn.send({ type:"bye" }); } catch(e){}
+    }
+    var c = S.conn, pr = S.peer;
+    // A data channel sends what is queued before it closes, so the bye
+    // still leaves; the close itself also reaches older peers.
+    try { if (c) c.close(); } catch(e){}
+    try { if (pr) pr.destroy(); } catch(e){}
+  }
+  window.addEventListener("pagehide", function(){ reportPairBattle(); sayBye(); });
+  window.addEventListener("beforeunload", function(){ reportPairBattle(); sayBye(); });
+  window.addEventListener("pageshow", function(e){ if (e.persisted) byeSent = false; });
   function send(obj){
     if (S.conn && S.connected){ try{ S.conn.send(obj); }catch(e){} }
   }
@@ -1820,11 +1875,15 @@
   function onData(data){
     if (!data || typeof data !== "object") return;
     if (data.type === "ping"){ S.peerPings = true; S.peerAway = !!data.away; return; }
+    if (data.type === "bye"){ dropConn(); return; }
     if (data.type === "busy"){ if (S.role === "guest") roomBusy(); return; }
     S.peerAway = false;
     if (S.awaitHost) enterFromConn();
     if (data.type === "hello"){
-      S.oppName = String(data.name || t("opponent")).slice(0,20);
+      var hn = String(data.name || t("opponent")).slice(0,20);
+      if (S.prevOppName && hn.toLowerCase() !== S.prevOppName.toLowerCase()){ S.opp.name = hn; startNewBattle(); }
+      S.prevOppName = "";
+      S.oppName = hn;
       S.opp.name = S.oppName;
       if (data.platform) S.opp.platform = normPlatform(data.platform);
       sysMsg(S.oppName + t("inGame") + (S.opp.platform ? " · " + platformText(S.opp.platform) : ""));
@@ -1896,10 +1955,33 @@
     renderStats();
   }
 
-  function enterGame(){
-    S.mode = "room";
+  /* One battle = one meeting of two players. A reconnect in the same room
+     continues the battle only if it has not been reported yet and the same
+     opponent is back; after a report, or with someone else, both sides'
+     numbers start from zero under a new battleId — a meeting is never
+     reported twice and old maxima never leak into the next battle. */
+  function newBattleId(){
     S.battleId = (S.code || "room") + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     S.pairReported = false;
+  }
+  function startNewBattle(){
+    var name = S.opp.name, plat = S.opp.platform;
+    S.me = freshStats();
+    S.opp = freshOpp();
+    S.opp.name = name; S.opp.platform = plat;
+    S.oppVerifiedMax = 0;
+    newBattleId();
+    sysMsg(t("newBattle"));
+    renderStats(); forceStatsSend();
+  }
+  function enterGame(){
+    var reconnect = !!S.hadConn;
+    S.hadConn = true;
+    S.mode = "room";
+    S.prevOppName = "";
+    if (!reconnect) newBattleId();
+    else if (S.pairReported) startNewBattle();
+    else S.prevOppName = S.oppName || "";   // same opponent back -> same battle
     $("roomChipCode").textContent = S.code;
     showScreen("game");
     renderStats();
@@ -2235,10 +2317,10 @@
     autoGrow();
     renderDraftLine();
     renderStats(); forceStatsSend();
-    if (cpm > 0 && n >= MIN_RECORD_CHARS){
+    if (cpm > 0 && n >= MIN_RECORD_CHARS && cpm <= CPM_CAP){
       if (cpm > (Number(lbStore("wtf_best_local")) || 0)) lbStore("wtf_best_local", String(cpm));
-      lbSubmit(cpm, platformText(MY_PLATFORM));
     }
+    lbFlush();   // a new record, or a pending one that failed earlier
     inp.focus();
   }
 
@@ -2266,6 +2348,20 @@
   // (dictation, a suggestion, swipe, undo/redo). Same-size autocorrect and
   // deletions are not penalised. A script-made (untrusted) event marks the
   // whole draft as auto input.
+  // One key press = one grapheme cluster: an emoji with a skin tone or a
+  // ZWJ family (👍🏽, 👨‍👩‍👧) is one insertText longer than 2 UTF-16 units.
+  var graphemeSeg = null;
+  try { if (window.Intl && Intl.Segmenter) graphemeSeg = new Intl.Segmenter(undefined, { granularity: "grapheme" }); } catch(e){}
+  var EMOJI_ONE = null;
+  try { EMOJI_ONE = new RegExp("^(?:\\p{RI}\\p{RI}|\\p{Extended_Pictographic}[\\uFE0F\\u20E3]?(?:\\p{EMod})?(?:\\u200D\\p{Extended_Pictographic}[\\uFE0F]?(?:\\p{EMod})?)*|[\\s\\S]\\uFE0F?\\u20E3?)$", "u"); } catch(e){}
+  function oneGrapheme(str){
+    if (!str) return false;
+    if (graphemeSeg){
+      var it = graphemeSeg.segment(str)[Symbol.iterator](), a = it.next();
+      return !a.done && it.next().done;
+    }
+    return EMOJI_ONE ? EMOJI_ONE.test(str) : false;
+  }
   input.addEventListener("input", function(e){
     autoGrow();
     var it = e.inputType || "";
@@ -2276,9 +2372,17 @@
     if (it === "insertFromPaste" || it === "insertFromDrop" || it === "insertFromPasteAsQuotation" || (S.justPasted && delta > 0)){
       S.draft.pasted = true;
     } else if (delta > 0){
-      if (e.isTrusted && (it === "insertText" || it === "insertCompositionText") && delta <= 2){
+      var keyLike = e.isTrusted && (
+        ((it === "insertText" || it === "insertCompositionText") && delta <= 2) ||
+        (it === "insertText" && delta <= 16 && typeof e.data === "string" && e.data.length === delta && oneGrapheme(e.data)) ||
+        ((it === "insertLineBreak" || it === "insertParagraph") && delta <= 2));
+      if (keyLike){
         noteTyped(delta);
       } else {
+        // A chunk of 3+ visible characters at once is what dictation /
+        // suggestions / swipe look like: the hint shows right away.
+        var vis = (typeof e.data === "string" && e.data) ? e.data.replace(/\s+/g, "").length : delta;
+        if (vis >= 3) S.draft.bigBulk = true;
         S.draft.bulkChars += delta;
         if (!S.draft.startAt) S.draft.startAt = performance.now();
         maybeSendTyping();
@@ -2342,7 +2446,7 @@
       var note = "";
       var dv = input.value.trim();
       if (S.draft.pasted && input.value.length) note = t("pasteNote");
-      else if (input.value.length && (S.draft.bulkChars > 0 || S.draft.untrusted)) note = t("autoNote");
+      else if (input.value.length && (S.draft.bigBulk || draftBulky())) note = t("autoNote");
       else if (dv.length >= 5 && !validateMessage(dv).valid) note = t("invalidNote");
       if (pn.textContent !== note) pn.textContent = note;
     }
@@ -2539,6 +2643,69 @@
     for (var i=0;i<ids.length;i++){ if (!$(ids[i]).classList.contains("hidden")){ $(ids[i]).classList.add("hidden"); return; } }
     closeMenu();
   });
+  /* Dialogs and the ⋯ menu: on open the focus goes to the first meaningful
+     control, Tab / Shift+Tab stay inside the top-most layer, and on close
+     the focus returns to the control that opened it (the menu button when
+     the dialog was opened from the menu). Arrow keys move through the menu. */
+  var LAYER_IDS = ["nickModal", "resetModal", "leaveModal", "howtoModal", "gameMenu"];
+  var LAYER_HOME = { nickModal: "nickChangeBtn", resetModal: "menuBtn", leaveModal: "backBtn", howtoModal: "menuBtn", gameMenu: "menuBtn" };
+  var lastOuterFocus = null;
+  function layerOpen(e){ return e && !e.classList.contains("hidden"); }
+  function visibleEl(e){ return !!(e && e.isConnected && e.getClientRects().length); }
+  function focusables(root){
+    var all = root.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'), out = [];
+    for (var i=0;i<all.length;i++){ if (visibleEl(all[i])) out.push(all[i]); }
+    return out;
+  }
+  function topLayer(){
+    for (var i=0;i<LAYER_IDS.length;i++){ var e = $(LAYER_IDS[i]); if (layerOpen(e)) return e; }
+    return null;
+  }
+  function inAnyLayer(n){
+    for (var i=0;i<LAYER_IDS.length;i++){ if ($(LAYER_IDS[i]).contains(n)) return true; }
+    return false;
+  }
+  function focusEl(e){ try { e.focus({ preventScroll: true }); } catch(x){ e.focus(); } }
+  document.addEventListener("focusin", function(e){ if (!inAnyLayer(e.target)) lastOuterFocus = e.target; });
+  LAYER_IDS.forEach(function(id){
+    var layer = $(id), was = layerOpen(layer);
+    if (!layer || !window.MutationObserver) return;
+    new MutationObserver(function(){
+      var now = layerOpen(layer);
+      if (now === was) return;
+      was = now;
+      if (now){
+        var op = lastOuterFocus;
+        if (!visibleEl(op)) op = $(LAYER_HOME[id]);
+        layer._opener = op;
+        if (!layer.contains(document.activeElement)){
+          var f = focusables(layer)[0];
+          if (f) focusEl(f);
+        }
+      } else {
+        var back = layer._opener; layer._opener = null;
+        var ae = document.activeElement;
+        if (topLayer()) return;              // another layer took over
+        if ((!ae || ae === document.body || layer.contains(ae)) && visibleEl(back)) focusEl(back);
+      }
+    }).observe(layer, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.addEventListener("keydown", function(e){
+    var layer = topLayer();
+    if (!layer) return;
+    var f = focusables(layer);
+    if (!f.length) return;
+    var ae = document.activeElement, i = f.indexOf(ae);
+    if (e.key === "Tab"){
+      if (e.shiftKey && (i <= 0)){ e.preventDefault(); focusEl(f[f.length - 1]); }
+      else if (!e.shiftKey && (i === -1 || i === f.length - 1)){ e.preventDefault(); focusEl(f[0]); }
+    } else if (layer.id === "gameMenu" && (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End")){
+      e.preventDefault();
+      var n = e.key === "Home" ? 0 : e.key === "End" ? f.length - 1 :
+              e.key === "ArrowDown" ? (i + 1) % f.length : (i <= 0 ? f.length - 1 : i - 1);
+      focusEl(f[n]);
+    }
+  });
   /* Player capsule: a tap unfolds the secondary stats (phone). */
   function toggleScore(){
     var sb = $("scoreboard");
@@ -2647,6 +2814,7 @@
     setText("howto3", t("howto3")); setText("howto4", t("howto4"));
     setText("howto5", t("howto5"));
     setText("howto6", t("howto6"));
+    setText("howto7", t("howto7")); setText("howto8", t("howto8"));
     setText("copyCodeLabel", t("copyCode"));
     setText("shareLabel", t("shareLink"));
     setAttr("waitCode", "aria-label", t("copyCode"));
@@ -2699,6 +2867,7 @@
     var btns = document.querySelectorAll(".lang-btn");
     for (var i=0;i<btns.length;i++){
       btns[i].classList.toggle("on", btns[i].getAttribute("data-lang") === lang);
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-lang") === lang ? "true" : "false");
     }
     setBusy(!!S.busyState);
     if (S.startErrKey && !$("startError").classList.contains("hidden")) renderStartError(t(S.startErrKey));
@@ -2773,61 +2942,93 @@
     return tk;
   }
   function lbNick(){ return (lbStore("wtf_nick") || "").trim(); }
-  var lbBestSent = Number(lbStore("wtf_best_sent") || 0);
-  var lbInflight = 0;
-  // The personal best counts as "sent" only once the server said OK
-  // (404 locally, 503 storage_unavailable, 400/415 — all leave it unsent,
-  // so the next better message tries again).
-  function lbSubmit(cpm, platform){
-    if (!lbNick() || !cpm || cpm > CPM_CAP || cpm <= lbBestSent || cpm <= lbInflight || typeof fetch === "undefined") return;
+  function lbNum(k){ var v = Number(lbStore(k) || 0); return (isFinite(v) && v > 0 && v <= CPM_CAP) ? Math.round(v) : 0; }
+  var lbBestSent = lbNum("wtf_best_sent");
+  var lbInflight = 0, lbNextTry = 0, lbBackoff = 0;
+  // wtf_best_local only ever holds counted messages (15+ characters, under
+  // the cap); wtf_best_sent is what the server has confirmed. The personal
+  // best counts as "sent" only after an OK (404 locally, 503, 400/415 leave
+  // it unsent). Whatever is still unsent goes again on page load, on the
+  // "online" event and after every message — at most once per 30 s after a
+  // failure, with the wait doubling up to 10 min, so a broken API is not
+  // flooded.
+  function lbPost(cpm){
     lbInflight = cpm;
     fetch("/api/scores", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nick: lbNick(), token: lbToken(), cpm: cpm, platform: platform || "" }) })
+      body: JSON.stringify({ nick: lbNick(), token: lbToken(), cpm: cpm, platform: platformText(MY_PLATFORM) }) })
       .then(function(r){
         if (!r.ok) throw new Error(r.status);
         if (cpm > lbBestSent){ lbBestSent = cpm; lbStore("wtf_best_sent", String(cpm)); }
+        lbBackoff = 0; lbNextTry = 0;
         return r.json().catch(function(){ return null; });
       })
-      .then(function(d){ if (d) lbAccept(d); })
-      .catch(function(){})
-      .then(function(){ if (lbInflight === cpm) lbInflight = 0; });
+      .then(function(d){ if (d) lbAccept(d); renderBest(); })
+      .catch(function(){
+        lbBackoff = lbBackoff ? Math.min(lbBackoff * 2, 600000) : 30000;
+        lbNextTry = Date.now() + lbBackoff;
+      })
+      .then(function(){ lbInflight = 0; lbFlush(); });   // a better record made meanwhile
+  }
+  function lbFlush(){
+    if (!lbNick() || lbInflight || typeof fetch === "undefined") return;
+    var local = lbNum("wtf_best_local");
+    if (local <= lbBestSent || Date.now() < lbNextTry) return;
+    lbPost(local);
   }
   function lbRenameResubmit(){
-    // Nickname changed: re-send the best this device already submitted,
-    // under the new nick but with the SAME device token — the server
-    // updates this device's one record instead of adding a duplicate.
+    // Nickname changed: re-send the best of this device (sent or still
+    // pending) under the new nick but with the SAME device token — the
+    // server updates this device's one record instead of adding a duplicate.
     // Pair-battle results are reported under the same nick + token pair.
-    if (!lbBestSent || typeof fetch === "undefined") return;
-    fetch("/api/scores", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nick: lbNick(), token: lbToken(), cpm: lbBestSent, platform: platformText(MY_PLATFORM) }) })
-      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json().catch(function(){ return null; }); })
-      .then(function(d){ if (d) lbAccept(d); })
-      .catch(function(){});
+    var b = Math.max(lbNum("wtf_best_local"), lbBestSent);
+    if (!b || typeof fetch === "undefined") return;
+    lbPost(b);
   }
-  // Pair-battle result: reported once, by the host only, when the battle
-  // ends (disconnect, leaving, page hide). Both players must have a
-  // counted maximum; the winner is whoever has the higher maximum.
-  // Uses the same unified nickname (wtf_nick via lbNick()/S.myName)
-  // and device token (wtf_token) as the records table.
+  window.addEventListener("online", function(){ lbNextTry = 0; lbFlush(); });
+  // Pair-battle result: reported once per battle, by the host only, when
+  // the battle ends (disconnect, leaving, page hide). Both players must
+  // have a counted maximum within 10..1500 and different nicks; the winner
+  // is whoever has the higher maximum. Uses the same unified nickname
+  // (wtf_nick via lbNick()/S.myName) and device token (wtf_token) as the
+  // records table. A network failure (or 5xx) gets exactly one more try —
+  // after 5 s, or right away with keepalive if the page is being hidden —
+  // with the same body and battleId, so the server can never count it twice.
+  var pairRetry = null;
+  function pairMaxOk(v){ return v >= 10 && v <= CPM_CAP; }
+  function postPair(body, attempt){
+    if (typeof fetch === "undefined") return;
+    fetch("/api/scores", { method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json" }, body: body })
+      .then(function(r){
+        if (r.status >= 500) throw new Error(r.status);
+        return r.ok ? r.json().catch(function(){ return null; }) : null;   // 4xx: final
+      })
+      .then(function(d){ if (d) lbAccept(d); })
+      .catch(function(){
+        if (attempt >= 2) return;
+        var rt = { body: body, timer: 0 };
+        rt.timer = setTimeout(function(){ if (pairRetry === rt){ pairRetry = null; postPair(body, 2); } }, 5000);
+        pairRetry = rt;
+      });
+  }
   function reportPairBattle(){
     try {
+      if (pairRetry){                     // the one retry of an earlier failure
+        var rt = pairRetry; pairRetry = null; clearTimeout(rt.timer);
+        postPair(rt.body, 2);
+      }
       if (S.mode !== "room" || S.role !== "host" || S.pairReported) return;
-      var hostNick = lbNick() || S.myName;
-      var oppMax = S.oppVerifiedMax || 0;
-      if (!S.me.max || !oppMax || !hostNick || !S.oppName) return;
+      var hostNick = lbNick() || S.myName, guestNick = S.oppName || "";
+      var hostMax = S.me.max || 0, oppMax = S.oppVerifiedMax || 0;
+      if (!hostNick || !guestNick || hostNick.toLowerCase() === guestNick.toLowerCase()) return;
+      if (!pairMaxOk(hostMax) || !pairMaxOk(oppMax)) return;
       S.pairReported = true;
-      var winner = S.me.max === oppMax ? null : (S.me.max > oppMax ? hostNick : S.oppName);
-      fetch("/api/scores", { method: "POST", keepalive: true,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "pair", battleId: S.battleId || "", token: lbToken(),
-          hostNick: hostNick, guestNick: S.oppName,
-          hostMax: S.me.max, guestMax: oppMax, winnerNick: winner }) })
-        .then(function(r){ return r.ok ? r.json().catch(function(){ return null; }) : null; })
-        .then(function(d){ if (d) lbAccept(d); })
-        .catch(function(){});
+      var winner = hostMax === oppMax ? null : (hostMax > oppMax ? hostNick : guestNick);
+      postPair(JSON.stringify({ type: "pair", battleId: S.battleId || "", token: lbToken(),
+        hostNick: hostNick, guestNick: guestNick,
+        hostMax: hostMax, guestMax: oppMax, winnerNick: winner }), 1);
     } catch(e){}
   }
-  window.addEventListener("pagehide", reportPairBattle);
   function pickNum(arr){
     for (var i=0;i<arr.length;i++){
       var v = arr[i];
@@ -2838,13 +3039,28 @@
   function normLeader(o){
     if (!o || typeof o !== "object") return null;
     var nick = o.nick || o.name || "";
+    if (typeof nick !== "string" && typeof nick !== "number") return null;
+    nick = String(nick).trim();
     if (!nick) return null;
     var wins = (o.wins != null ? o.wins : (o.victories != null ? o.victories : o.count));
     return { nick: String(nick).slice(0, 24), wins: (wins != null && isFinite(+wins)) ? +wins : null };
   }
   function lbAccept(d){
     if (!d || typeof d !== "object") return;
-    if (Array.isArray(d.scores)) LB.scores = d.scores;
+    // Rows from the API are not trusted blindly: a missing nick shows as
+    // "?", a row without a numeric speed is not shown at all.
+    if (Array.isArray(d.scores)){
+      var rows = [];
+      for (var si=0; si<d.scores.length; si++){
+        var sc = d.scores[si];
+        if (!sc || typeof sc !== "object") continue;
+        var cv = (typeof sc.cpm === "number" || (typeof sc.cpm === "string" && sc.cpm.trim() !== "")) ? Number(sc.cpm) : NaN;
+        if (!isFinite(cv) || cv <= 0) continue;
+        var nk = (typeof sc.nick === "string" || typeof sc.nick === "number") ? String(sc.nick).trim().slice(0, 24) : "";
+        rows.push({ nick: nk || "?", cpm: Math.round(cv), platform: typeof sc.platform === "string" ? sc.platform : "", date: sc.date });
+      }
+      LB.scores = rows;
+    }
     var st = (d.stats && typeof d.stats === "object") ? d.stats : d;
     LB.stats = {
       players: pickNum([st.players, st.totalPlayers, st.playersPlayed, d.players]),
@@ -2975,7 +3191,12 @@
     $("lbBattlesVal").textContent = battles != null ? battles : (LB.scores ? 0 : "—");
     if (leader){
       $("lbLeaderVal").textContent = leader.nick;
-      $("lbLeaderWins").textContent = leader.wins != null ? String(leader.wins) : "";
+      var lw = $("lbLeaderWins");
+      lw.textContent = "";
+      if (leader.wins != null){
+        lw.appendChild(document.createTextNode(String(leader.wins)));
+        lw.appendChild(el("small", null, t("lbWins")));
+      }
       $("lbLeaderCell").title = leader.nick + (leader.wins != null ? " · " + leader.wins + " " + t("lbWins") : "");
     } else {
       $("lbLeaderVal").textContent = "—";
@@ -3012,6 +3233,7 @@
   renderLB();
   renderBest();
   loadLB();
+  setTimeout(lbFlush, 1500);   // a record that never reached the server
   /* ---------------- Deep link: ?room=CODE or #CODE ---------------- */
   (function initFromURL(){
     var code = "";
