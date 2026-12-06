@@ -162,9 +162,22 @@
       .lb-pairs{ margin-top:16px; }
       .lb-pairs h4{ font-family:"Unbounded",sans-serif; font-size:13.5px; font-weight:700; margin:0 0 4px; }
 
-      .lb-nickrow{ display:flex; gap:8px; align-items:flex-end; margin-top:16px; }
-      .lb-nickrow label.f{ flex:1; min-width:0; }
-      .lb-nickrow .btn{ flex:0 0 auto; min-height:50px; }
+      /* Current nickname: one quiet line under the leaderboard — avatar,
+         nick and a small change link. The nick itself is asked for at game
+         start (nick modal), never in a standalone form on the home screen. */
+      .my-nick{ display:flex; align-items:center; justify-content:center; gap:8px; }
+      .my-nick-av{
+        flex:0 0 auto; width:26px; height:26px; border-radius:50%;
+        background:linear-gradient(135deg,#e6ff7a,#a8e10c); color:var(--me-ink);
+        display:flex; align-items:center; justify-content:center;
+        font-family:"Unbounded",sans-serif; font-weight:900; font-size:12px;
+      }
+      .my-nick-name{ font-weight:800; font-size:14.5px; }
+      .my-nick-edit{
+        background:none; border:none; color:var(--muted); font:inherit; font-size:13px; font-weight:700;
+        text-decoration:underline; text-underline-offset:3px; padding:4px 2px; cursor:pointer;
+      }
+      .modal .nick-err{ color:#ffb3b3; font-size:13.5px; font-weight:700; margin:10px 0 0; }
 
       /* ---------- Mode cards ---------- */
       .cards{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
@@ -439,8 +452,6 @@
         .lb-stat b{ font-size:16px; }
         .lb-stat #lbLeaderVal{ font-size:13.5px; }
         .lb-stat-lab{ font-size:9px; }
-        .lb-nickrow{ flex-direction:column; align-items:stretch; }
-        .lb-nickrow .btn{ width:100%; }
         .cards{ gap:12px; }
         .card{ padding:14px; gap:10px; border-radius:16px; }
         .card h2{ font-size:14px; }
@@ -482,7 +493,7 @@
       /* ---------- HOME REDESIGN v10: strictly by the approved mock ----------
          One screen on a phone: TYPE BATTLE in one line, podium Top-3 right
          under it (empty slots included), All players dropdown, stats strip,
-         one compact nickname row, big PLAY SOLO pill, Create / Join cards
+         big PLAY SOLO pill, Create / Join cards
          side by side, language pills at the bottom. ID-scoped so it wins
          over the generic desktop/mobile rules above. */
       #screen-start{ max-width:780px; padding:12px 12px 30px; }
@@ -533,16 +544,6 @@
       #screen-start .lb-stat #lbLeaderVal{ font-size:13px; }
       #screen-start .lb-leader-wins{ font-size:11px; margin-top:1px; }
       #screen-start .lb-pairs{ margin-top:12px; }
-      #screen-start .lb-nickrow{ display:flex; flex-direction:row; align-items:center; gap:8px; margin-top:10px; }
-      #screen-start .lb-nickrow label.f{ flex:1; min-width:0; gap:0; }
-      #screen-start .lb-nickrow label.f > span{ display:none; }
-      #screen-start .lb-nickrow input[type="text"]{
-        min-height:40px; height:40px; padding:8px 12px; font-size:15px; border-radius:11px;
-      }
-      #screen-start .lb-nickrow .btn{
-        flex:0 0 auto; width:auto; min-height:40px; height:40px; padding:8px 15px;
-        font-size:14px; border-radius:11px;
-      }
       #screen-start .play-solo{
         width:100%; min-height:54px; border:none; border-radius:999px;
         background:linear-gradient(135deg,#dcff66,var(--me)); color:var(--me-ink);
@@ -623,13 +624,13 @@
             <div id="lbPairsBody"></div>
           </div>
 
-          <div class="lb-nickrow">
-            <label class="f"><span id="lbNickLabel">Твой ник</span>
-              <input type="text" id="lbNick" maxlength="20" autocomplete="off" placeholder="Твой ник" />
-            </label>
-            <button class="btn btn-me" id="lbSave">Сохранить</button>
-          </div>
         </section>
+
+        <div class="my-nick hidden" id="myNickLine">
+          <span class="my-nick-av" id="myNickAv" aria-hidden="true">?</span>
+          <span class="my-nick-name" id="myNickName"></span>
+          <button class="my-nick-edit" id="nickChangeBtn" type="button">✎ <span id="nickChangeLabel">Сменить ник</span></button>
+        </div>
 
         <button class="play-solo" id="soloBtn">▶ Играть соло</button>
 
@@ -640,18 +641,12 @@
             <section class="card" id="card-create">
               <h2 id="createTitle">＋ Создать комнату</h2>
               <p class="sub" id="createSub">Приватная комната для двоих</p>
-              <label class="f"><span id="hostNameLabel">Твоё имя</span>
-                <input type="text" id="hostName" maxlength="20" placeholder="Твоё имя" autocomplete="off" />
-              </label>
               <button class="btn btn-me" id="createBtn">Создать комнату</button>
             </section>
 
             <section class="card" id="card-join">
               <h2 id="joinTitle">🔗 Войти по коду</h2>
               <p class="sub" id="joinSub">Введи код от первого игрока</p>
-              <label class="f"><span id="guestNameLabel">Твоё имя</span>
-                <input type="text" id="guestName" maxlength="20" placeholder="Твоё имя" autocomplete="off" />
-              </label>
               <label class="f"><span id="joinCodeLabel">Код комнаты</span>
                 <input type="text" id="joinCode" class="code-in" maxlength="6" placeholder="------" autocomplete="off" autocapitalize="characters" />
               </label>
@@ -682,12 +677,6 @@
         </ol>
       </div>
 
-      <div class="howto">
-        <h3 id="takeTitle">Забрать игру с собой</h3>
-        <p id="takeText1">Вся игра — один файл: код страницы и библиотека связи уже внутри, свой сервер не нужен — игроки соединяются напрямую, а знакомит их публичный сервис PeerJS. Скачай файл и положи его на любой хостинг статических страниц — например, GitHub Pages: создай репозиторий, загрузи файл под именем <code>index.html</code> и включи Pages в настройках (Settings → Pages → ветка main). Игра заработает по адресу вида <code>имя.github.io/репозиторий</code> — оттуда создавай комнату и присылай второму игроку её код.</p>
-        <button class="btn btn-ghost" id="downloadBtn"><span id="downloadLabel">⬇ Скачать игру одним файлом (.html)</span></button>
-        <p id="takeText2">Тот же файл можно просто открыть в браузере на компьютере — игра запустится и так, нужен только интернет: через него сервис PeerJS сводит игроков, а дальше сообщения идут напрямую между устройствами.</p>
-      </div>
     </main>
     <!-- ======== WAITING SCREEN ======== -->
     <main class="wrap hidden" id="screen-wait">
@@ -795,6 +784,22 @@
       </div>
     </div>
 
+    <!-- ======== NICKNAME MODAL: asked once, at game start ======== -->
+    <div class="overlay hidden" id="nickModal">
+      <div class="modal">
+        <h3 id="nickModalTitle">Придумай ник</h3>
+        <p id="nickModalText">Под этим ником ты попадёшь в таблицу лидеров, и его увидит соперник в батле. Устройство запомнит ник — дальше старт в один тап.</p>
+        <label class="f"><span id="nickInputLabel">Ник</span>
+          <input type="text" id="nickInput" maxlength="20" autocomplete="off" placeholder="Твой ник" />
+        </label>
+        <p class="nick-err hidden" id="nickErr"></p>
+        <div class="row" style="margin-top:16px">
+          <button class="btn btn-ghost" id="nickCancel">Отмена</button>
+          <button class="btn btn-me" id="nickGo">Играть</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" role="status"></div>
 
 <script>
@@ -839,10 +844,6 @@
       howto6: "Под каждым сообщением — детали замера: средний интервал между нажатиями, самый быстрый рывок, ритм, слова в минуту, исправления (⌫) и точность, плюс график скорости по ходу сообщения. Те же итоги — одной строкой в карточке игрока.",
       exWpm: "слов/мин", exInt: "инт.", exMs: "мс", exBurst: "рывок", exRhythm: "ритм", exAcc: "точн.",
       wpmUnit: " слов/мин", chipInt: "интервал",
-      takeTitle: "Забрать игру с собой",
-      takeText1: 'Вся игра — один файл: код страницы и библиотека связи уже внутри, свой сервер не нужен — игроки соединяются напрямую, а знакомит их публичный сервис PeerJS. Скачай файл и положи его на любой хостинг статических страниц — например, GitHub Pages: создай репозиторий, загрузи файл под именем <code>index.html</code> и включи Pages в настройках (Settings → Pages → ветка main). Игра заработает по адресу вида <code>имя.github.io/репозиторий</code> — оттуда создавай комнату и присылай второму игроку её код.',
-      downloadBtn: "⬇ Скачать игру одним файлом (.html)",
-      takeText2: "Тот же файл можно просто открыть в браузере на компьютере — игра запустится и так, нужен только интернет: через него сервис PeerJS сводит игроков, а дальше сообщения идут напрямую между устройствами.",
       waitCreatedTitle: "Комната создана!",
       waitCreatedText: "Отправь второму игроку код комнаты. Как только он подключится, чат откроется сам.",
       waitJoinTitle: "Подключаемся…",
@@ -885,8 +886,7 @@
       oppResetToast: "Соперник сбросил счёт", resetDoneToast: "Счёт сброшен у обоих",
       pasteNote: "Вставленный текст в скорость не засчитывается и будет помечен в чате.",
       copyOk: "Код комнаты скопирован", copyFail: "Не вышло скопировать — скопируй вручную",
-      downloadToast: "Файл игры скачан — это вся игра целиком",
-      invitedSub: "Тебя пригласили в комнату {code}. Введи своё имя — и подключайся.",
+      invitedSub: "Тебя пригласили в комнату {code}. Жми «Подключиться» — и в игру.",
       lbTitle: "🏆 Лидеры — топ 3",
       lbSub: "Ник вводится один раз и запоминается на этом устройстве. Без почты и пароля.",
       lbNick: "Твой ник", lbSave: "Сохранить", lbNickPh: "Твой ник", lbSaved: "Ник сохранён",
@@ -895,7 +895,10 @@
       lbUnavail: "Таблица доступна в Vercel-версии игры.",
       lbAll: "Все игроки",
       lbPlayers: "Игроков сыграло", lbBattles: "Парных батлов", lbPairLeader: "Лидер парных батлов",
-      lbWins: "побед", lbPairTitle: "⚔️ Парные батлы — победы"
+      lbWins: "побед", lbPairTitle: "⚔️ Парные батлы — победы",
+      nickTitle: "Придумай ник", nickText: "Под этим ником ты попадёшь в таблицу лидеров, и его увидит соперник в батле. Устройство запомнит ник — дальше старт в один тап.",
+      nickChangeTitle: "Сменить ник", nickChangeText: "Новый ник встанет везде вместо старого: таблица лидеров, статистика и батлы привязаны к этому устройству, поэтому дублей не будет.",
+      nickLabel: "Ник", nickPh: "Твой ник", nickGo: "Играть", nickSaveBtn: "Сохранить", nickChange: "Сменить ник", nickErrEmpty: "Введи ник — пустой не пойдёт."
     },
     en: {
       title: "Who Types Faster",
@@ -926,10 +929,6 @@
       howto6: "Under each message — the measurement details: average interval between keystrokes, the fastest burst, rhythm, words per minute, corrections (⌫) and accuracy, plus a sparkline of speed across the message. The same totals appear as one line in the player's card.",
       exWpm: "wpm", exInt: "int.", exMs: "ms", exBurst: "burst", exRhythm: "rhythm", exAcc: "acc.",
       wpmUnit: " wpm", chipInt: "interval",
-      takeTitle: "Take the game with you",
-      takeText1: 'The whole game is a single file: the page code and the connection library are already inside, no server of your own is needed — players connect directly, introduced by the public PeerJS service. Download the file and put it on any static hosting — for example GitHub Pages: create a repository, upload the file as <code>index.html</code> and enable Pages in settings (Settings → Pages → main branch). The game will run at an address like <code>name.github.io/repository</code> — create a room there and send its code to the second player.',
-      downloadBtn: "⬇ Download the game as one file (.html)",
-      takeText2: "You can also just open the same file in a computer browser — the game runs that way too, it only needs internet: PeerJS introduces the players through it, and then messages go directly between the devices.",
       waitCreatedTitle: "Room created!",
       waitCreatedText: "Send the room code to the second player. As soon as they connect, the chat opens by itself.",
       waitJoinTitle: "Connecting…",
@@ -972,8 +971,7 @@
       oppResetToast: "The opponent reset the score", resetDoneToast: "Score reset for both",
       pasteNote: "Pasted text does not count toward speed and will be marked in the chat.",
       copyOk: "Room code copied", copyFail: "Copying failed — copy it manually",
-      downloadToast: "Game file downloaded — that is the whole game",
-      invitedSub: "You were invited to room {code}. Enter your name — and join.",
+      invitedSub: "You were invited to room {code}. Tap Join — and you're in.",
       lbTitle: "🏆 Leaderboard — Top 3",
       lbSub: "Pick a nickname once; this device remembers it. No email, no password.",
       lbNick: "Nickname", lbSave: "Save", lbNickPh: "Nickname", lbSaved: "Nickname saved",
@@ -982,7 +980,10 @@
       lbUnavail: "The leaderboard is available in the Vercel version.",
       lbAll: "All players",
       lbPlayers: "Players played", lbBattles: "Pair battles played", lbPairLeader: "Pair battle leader",
-      lbWins: "wins", lbPairTitle: "⚔️ Pair battles — wins"
+      lbWins: "wins", lbPairTitle: "⚔️ Pair battles — wins",
+      nickTitle: "Pick a nickname", nickText: "This is the name on the leaderboard, and the one your opponent sees in a battle. The device remembers it — after that, starting takes one tap.",
+      nickChangeTitle: "Change nickname", nickChangeText: "The new nickname replaces the old one everywhere: the leaderboard, stats and battles are tied to this device, so no duplicates appear.",
+      nickLabel: "Nickname", nickPh: "Nickname", nickGo: "Play", nickSaveBtn: "Save", nickChange: "Change nickname", nickErrEmpty: "Enter a nickname — it can't be empty."
     },
     uk: {
       title: "Хто швидше друкує",
@@ -1013,10 +1014,6 @@
       howto6: "Під кожним повідомленням — деталі заміру: середній інтервал між натисканнями, найшвидший ривок, ритм, слова за хвилину, виправлення (⌫) і точність, плюс графік швидкості по ходу повідомлення. Ті самі підсумки — одним рядком у картці гравця.",
       exWpm: "слів/хв", exInt: "інт.", exMs: "мс", exBurst: "ривок", exRhythm: "ритм", exAcc: "точн.",
       wpmUnit: " слів/хв", chipInt: "інтервал",
-      takeTitle: "Забрати гру з собою",
-      takeText1: 'Вся гра — один файл: код сторінки і бібліотека звʼязку вже всередині, власний сервер не потрібен — гравці зʼєднуються напряму, а знайомить їх публічний сервіс PeerJS. Завантаж файл і поклади його на будь-який хостинг статичних сторінок — наприклад, GitHub Pages: створи репозиторій, завантаж файл під імʼям <code>index.html</code> і увімкни Pages у налаштуваннях (Settings → Pages → гілка main). Гра запрацює за адресою виду <code>імʼя.github.io/репозиторій</code> — звідти створюй кімнату і надсилай другому гравцю її код.',
-      downloadBtn: "⬇ Завантажити гру одним файлом (.html)",
-      takeText2: "Той самий файл можна просто відкрити в браузері на компʼютері — гра запуститься і так, потрібен лише інтернет: через нього сервіс PeerJS зводить гравців, а далі повідомлення йдуть напряму між пристроями.",
       waitCreatedTitle: "Кімнату створено!",
       waitCreatedText: "Надішли другому гравцю код кімнати. Щойно він підключиться, чат відкриється сам.",
       waitJoinTitle: "Підключаємося…",
@@ -1059,8 +1056,7 @@
       oppResetToast: "Суперник скинув рахунок", resetDoneToast: "Рахунок скинуто в обох",
       pasteNote: "Вставлений текст у швидкість не зараховується і буде позначений у чаті.",
       copyOk: "Код кімнати скопійовано", copyFail: "Не вийшло скопіювати — скопіюй вручну",
-      downloadToast: "Файл гри завантажено — це вся гра цілком",
-      invitedSub: "Тебе запросили до кімнати {code}. Введи своє імʼя — і підключайся.",
+      invitedSub: "Тебе запросили до кімнати {code}. Тисни «Підключитися» — і в гру.",
       lbTitle: "🏆 Лідери — топ 3",
       lbSub: "Нік вводиться один раз і запам'ятовується на цьому пристрої. Без пошти й пароля.",
       lbNick: "Твій нік", lbSave: "Зберегти", lbNickPh: "Твій нік", lbSaved: "Нік збережено",
@@ -1069,7 +1065,10 @@
       lbUnavail: "Таблиця доступна у Vercel-версії гри.",
       lbAll: "Всі гравці",
       lbPlayers: "Гравців зіграло", lbBattles: "Парних батлів зіграно", lbPairLeader: "Лідер парних батлів",
-      lbWins: "перемог", lbPairTitle: "⚔️ Парні батли — перемоги"
+      lbWins: "перемог", lbPairTitle: "⚔️ Парні батли — перемоги",
+      nickTitle: "Вигадай нік", nickText: "Під цим ніком ти потрапиш у таблицю лідерів, і його побачить суперник у батлі. Пристрій запамʼятає нік — далі старт в один тап.",
+      nickChangeTitle: "Змінити нік", nickChangeText: "Новий нік стане всюди замість старого: таблиця лідерів, статистика і батли привʼязані до цього пристрою, тому дублів не буде.",
+      nickLabel: "Нік", nickPh: "Твій нік", nickGo: "Грати", nickSaveBtn: "Зберегти", nickChange: "Змінити нік", nickErrEmpty: "Введи нік — порожній не піде."
     }
   };
   var LANG = "ru";
@@ -1294,6 +1293,77 @@
     showScreen("start");
   }
 
+  /* ---------------- Nickname gate ----------------
+     One identity for the whole game: the nickname in localStorage
+     (wtf_nick) plus the device token (wtf_token). There is no nickname
+     form on the home screen: pressing PLAY SOLO, Create Room or Join
+     asks for the nick right there — once. After that the device
+     remembers it and every start is a single tap; the nick can be
+     changed from the small line under the leaderboard. S.myName in
+     solo and in rooms, and every leaderboard / pair-battle submission,
+     read the same lbNick()/lbToken() pair, so the name in a battle,
+     the records table, the stats strip and the pair-battle table
+     always agree — and a rename updates this device's single record
+     (same token) instead of creating a duplicate. */
+  var pendingStart = null;
+  function renderNickStatus(){
+    var line = $("myNickLine");
+    if (!line) return;
+    var n = lbNick();
+    line.classList.toggle("hidden", !n);
+    if (n){
+      $("myNickAv").textContent = n.charAt(0).toUpperCase();
+      $("myNickName").textContent = n;
+    }
+  }
+  function openNickModal(mode, after){
+    pendingStart = after || null;
+    $("nickModalTitle").textContent = t(mode === "change" ? "nickChangeTitle" : "nickTitle");
+    $("nickModalText").textContent = t(mode === "change" ? "nickChangeText" : "nickText");
+    $("nickGo").textContent = t(mode === "change" ? "nickSaveBtn" : "nickGo");
+    $("nickErr").classList.add("hidden");
+    $("nickInput").value = mode === "change" ? lbNick() : "";
+    $("nickModal").classList.remove("hidden");
+    setTimeout(function(){ var i = $("nickInput"); i.focus(); i.select(); }, 40);
+  }
+  function closeNickModal(){
+    $("nickModal").classList.add("hidden");
+    pendingStart = null;
+  }
+  function saveNickFromModal(){
+    var v = $("nickInput").value.trim().slice(0, 20);
+    if (!v){
+      var e = $("nickErr");
+      e.textContent = t("nickErrEmpty");
+      e.classList.remove("hidden");
+      $("nickInput").focus();
+      return;
+    }
+    var old = lbNick();
+    var after = pendingStart;
+    lbStore("wtf_nick", v);
+    lbToken();
+    $("nickModal").classList.add("hidden");
+    pendingStart = null;
+    renderNickStatus();
+    renderLB();
+    if (old && old !== v) lbRenameResubmit();
+    if (after) after();
+    else toast(t("lbSaved"));
+  }
+  function ensureNick(after){
+    if (lbNick()) after();
+    else openNickModal("start", after);
+  }
+  function startSolo(){ ensureNick(enterSolo); }
+  function startCreate(){ ensureNick(createRoom); }
+  function startJoin(){
+    var code = $("joinCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length !== 6){ startError(t("errCodeLen")); $("joinCode").focus(); return; }
+    startError(null);
+    ensureNick(joinRoom);
+  }
+
   /* ---------------- Host flow ---------------- */
   function setBusy(b){
     S.busyState = b;
@@ -1303,8 +1373,8 @@
   }
 
   function createRoom(){
-    var name = $("hostName").value.trim();
-    if (!name){ startError(t("errName")); $("hostName").focus(); return; }
+    var name = lbNick();
+    if (!name){ openNickModal("start", createRoom); return; }
     startError(null);
     S.role = "host"; S.myName = name.slice(0,20); S.code = makeCode();
     setBusy(true);
@@ -1338,10 +1408,10 @@
 
   /* ---------------- Guest flow ---------------- */
   function joinRoom(){
-    var name = $("guestName").value.trim();
+    var name = lbNick();
     var code = $("joinCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
-    if (!name){ startError(t("errName")); $("guestName").focus(); return; }
     if (code.length !== 6){ startError(t("errCodeLen")); $("joinCode").focus(); return; }
+    if (!name){ openNickModal("start", joinRoom); return; }
     startError(null);
     S.role = "guest"; S.myName = name.slice(0,20); S.code = code;
     setBusy(true);
@@ -1389,10 +1459,8 @@
     // other errors (e.g. negotiation) surface via conn close handling
   }
   function createRoomRetry(){
-    // re-run host creation with the already-set name
-    var fake = { value: S.myName };
-    var old = $("hostName").value; $("hostName").value = S.myName;
-    createRoom(); $("hostName").value = old || S.myName;
+    // Re-run host creation; the name comes from the saved nickname.
+    createRoom();
   }
 
   /* ---------------- Connection ---------------- */
@@ -1479,7 +1547,7 @@
      connection), so the scoreboard shows only your own card. */
   function enterSolo(){
     S.mode = "solo";
-    S.myName = "";
+    S.myName = lbNick();
     $("screen-game").classList.add("solo");
     $("roomChip").classList.add("hidden");
     $("soloChip").classList.remove("hidden");
@@ -1926,7 +1994,7 @@
       tl.textContent = t("noConn");
     }
 
-    $("statNameMe").textContent = S.mode === "solo" ? t("you") : myName + t("youSuffix");
+    $("statNameMe").textContent = S.mode === "solo" ? myName : myName + t("youSuffix");
     $("statNameOpp").textContent = opName;
     $("avMe").textContent = (myName || "?").charAt(0).toUpperCase();
     $("avOpp").textContent = (opName || "?").charAt(0).toUpperCase();
@@ -1968,30 +2036,22 @@
   });
 
   /* ---------------- Buttons ---------------- */
-  $("downloadBtn").addEventListener("click", function(){
-    // The whole game is this one document (PeerJS is inlined above),
-    // so serializing the live DOM yields a complete standalone file.
-    var html = "<!doctype html>\n" + document.documentElement.outerHTML;
-    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "kto-bystree-pechataet.html";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    toast(t("downloadToast"));
-  });
-  $("soloBtn").addEventListener("click", enterSolo);
+  $("soloBtn").addEventListener("click", startSolo);
   $("backBtn").addEventListener("click", function(){ reportPairBattle(); window.location.assign(window.location.pathname); });
-  $("createBtn").addEventListener("click", createRoom);
-  $("joinBtn").addEventListener("click", joinRoom);
+  $("createBtn").addEventListener("click", startCreate);
+  $("joinBtn").addEventListener("click", startJoin);
   $("copyCodeBtn").addEventListener("click", function(){ copyText(S.code, t("copyOk")); });
   $("cancelWaitBtn").addEventListener("click", function(){ window.location.assign(window.location.pathname); });
   $("discBtn").addEventListener("click", function(){ reportPairBattle(); window.location.assign(window.location.pathname); });
-  $("hostName").addEventListener("keydown", function(e){ if (e.key==="Enter") createRoom(); });
-  $("guestName").addEventListener("keydown", function(e){ if (e.key==="Enter") joinRoom(); });
-  $("joinCode").addEventListener("keydown", function(e){ if (e.key==="Enter") joinRoom(); });
+  $("joinCode").addEventListener("keydown", function(e){ if (e.key==="Enter") startJoin(); });
+  $("nickGo").addEventListener("click", saveNickFromModal);
+  $("nickCancel").addEventListener("click", closeNickModal);
+  $("nickChangeBtn").addEventListener("click", function(){ openNickModal("change", null); });
+  $("nickInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter") saveNickFromModal();
+    else if (e.key === "Escape") closeNickModal();
+  });
+  $("nickModal").addEventListener("click", function(e){ if (e.target === this) closeNickModal(); });
 
   /* ---------------- App shell sizing: follow the visual viewport ----------------
      The game screen is a fixed shell whose height and top offset come from
@@ -2048,34 +2108,28 @@
     setText("backBtn", t("backBtn"));
     setText("createTitle", t("createTitle"));
     setText("createSub", t("createSub"));
-    setText("hostNameLabel", t("yourName"));
-    setText("guestNameLabel", t("yourName"));
     setText("joinTitle", t("joinTitle"));
     setText("joinSub", t("joinSub"));
     setText("joinCodeLabel", t("codeLabel"));
-    $("hostName").placeholder = t("hostPh");
-    $("guestName").placeholder = t("guestPh");
     setText("howtoTitle", t("howtoTitle"));
     setText("howto1", t("howto1")); setText("howto2", t("howto2"));
     setText("howto3", t("howto3")); setText("howto4", t("howto4"));
     setText("howto5", t("howto5"));
     setText("howto6", t("howto6"));
-    setText("takeTitle", t("takeTitle"));
-    setHTML("takeText1", t("takeText1"));
-    setText("downloadLabel", t("downloadBtn"));
-    setHTML("takeText2", t("takeText2"));
     setText("copyCodeBtn", t("copyCode"));
     setText("lbTitle", t("lbTitle"));
     setText("lbSub", t("lbSub"));
-    setText("lbNickLabel", t("lbNick"));
-    setText("lbSave", t("lbSave"));
+    setText("nickChangeLabel", t("nickChange"));
+    setText("nickInputLabel", t("nickLabel"));
+    setText("nickCancel", t("modalCancel"));
+    var nickInpEl = $("nickInput"); if (nickInpEl) nickInpEl.placeholder = t("nickPh");
     setText("lbAllLabel", t("lbAll"));
     setText("lbPlayersLab", t("lbPlayers"));
     setText("lbBattlesLab", t("lbBattles"));
     setText("lbPairLeaderLab", t("lbPairLeader"));
     setText("lbPairTitle", t("lbPairTitle"));
-    var lbNickInp = $("lbNick"); if (lbNickInp) lbNickInp.placeholder = t("lbNickPh");
     renderLB();
+    renderNickStatus();
     setText("cancelWaitBtn", t("cancelWait"));
     setText("roomLabel", t("roomLabel"));
     setText("resetBtn", t("resetBtn"));
@@ -2160,19 +2214,34 @@
       .then(function(d){ lbAccept(d); })
       .catch(function(){});
   }
+  function lbRenameResubmit(){
+    // Nickname changed: re-send the best this device already submitted,
+    // under the new nick but with the SAME device token — the server
+    // updates this device's one record instead of adding a duplicate.
+    // Pair-battle results are reported under the same nick + token pair.
+    if (!lbBestSent || typeof fetch === "undefined") return;
+    fetch("/api/scores", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nick: lbNick(), token: lbToken(), cpm: lbBestSent, platform: platformText(MY_PLATFORM) }) })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ lbAccept(d); })
+      .catch(function(){});
+  }
   // Pair-battle result: reported once, by the host only, when the battle
   // ends (disconnect, leaving, page hide). Both players must have a
   // counted maximum; the winner is whoever has the higher maximum.
+  // Uses the same unified nickname (wtf_nick via lbNick()/S.myName)
+  // and device token (wtf_token) as the records table.
   function reportPairBattle(){
     try {
       if (S.mode !== "room" || S.role !== "host" || S.pairReported) return;
-      if (!S.me.max || !S.opp.max || !S.myName || !S.oppName) return;
+      var hostNick = lbNick() || S.myName;
+      if (!S.me.max || !S.opp.max || !hostNick || !S.oppName) return;
       S.pairReported = true;
-      var winner = S.me.max === S.opp.max ? null : (S.me.max > S.opp.max ? S.myName : S.oppName);
+      var winner = S.me.max === S.opp.max ? null : (S.me.max > S.opp.max ? hostNick : S.oppName);
       fetch("/api/scores", { method: "POST", keepalive: true,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "pair", battleId: S.battleId || "", token: lbToken(),
-          hostNick: S.myName, guestNick: S.oppName,
+          hostNick: hostNick, guestNick: S.oppName,
           hostMax: S.me.max, guestMax: S.opp.max, winnerNick: winner }) })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){ if (d) lbAccept(d); })
@@ -2252,8 +2321,6 @@
     if (typeof LB === "undefined") return; // setLang runs before this module initializes
     var panel = $("lbPanel");
     if (!panel) return;
-    var inp = $("lbNick");
-    if (inp && document.activeElement !== inp) inp.value = lbNick();
     var pod = $("lbPodium"), rest = $("lbRest"), toggle = $("lbAllToggle");
     var note = $("lbEmptyNote");
     pod.innerHTML = ""; rest.innerHTML = "";
@@ -2329,29 +2396,11 @@
     }).then(function(d){ lbAccept(d || {}); })
       .catch(function(){ LB.failed = true; renderLB(); });
   }
-  $("lbSave").addEventListener("click", function(){
-    var v = $("lbNick").value.trim().slice(0, 20);
-    if (v){
-      lbStore("wtf_nick", v);
-      lbToken();
-      if (!$("hostName").value) $("hostName").value = v;
-      if (!$("guestName").value) $("guestName").value = v;
-      toast(t("lbSaved"));
-    }
-    renderLB();
-  });
-  $("lbNick").addEventListener("keydown", function(e){ if (e.key === "Enter") $("lbSave").click(); });
   $("lbAllToggle").addEventListener("click", function(){
     var open = $("lbPanel").classList.toggle("open");
     this.setAttribute("aria-expanded", open ? "true" : "false");
   });
-  (function(){
-    var n = lbNick();
-    if (n){
-      if (!$("hostName").value) $("hostName").value = n;
-      if (!$("guestName").value) $("guestName").value = n;
-    }
-  })();
+  renderNickStatus();
   renderLB();
   loadLB();
   /* ---------------- Deep link: ?room=CODE or #CODE ---------------- */
@@ -2366,7 +2415,7 @@
       $("joinCode").value = code.slice(0,6);
       $("card-join").classList.add("hot");
       $("card-join").querySelector(".sub").textContent = t("invitedSub").replace("{code}", code.slice(0,6));
-      setTimeout(function(){ $("guestName").focus(); }, 60);
+      setTimeout(function(){ $("joinBtn").focus(); }, 60);
     }
   })();
 })();
