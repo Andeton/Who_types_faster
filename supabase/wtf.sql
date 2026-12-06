@@ -86,3 +86,8 @@ revoke all on function public.wtf_hit(text, text, integer) from public;
 grant execute on function public.wtf_get(text, text) to anon;
 grant execute on function public.wtf_cas(text, text, bigint, text) to anon;
 grant execute on function public.wtf_hit(text, text, integer) to anon;
+-- Supabase grants EXECUTE on new public functions to "authenticated" by
+-- default; signed-in users of other apps in this project have no business here.
+revoke execute on function public.wtf_get(text, text) from authenticated;
+revoke execute on function public.wtf_cas(text, text, bigint, text) from authenticated;
+revoke execute on function public.wtf_hit(text, text, integer) from authenticated;
